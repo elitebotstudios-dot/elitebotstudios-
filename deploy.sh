@@ -6,7 +6,21 @@
 #   GITHUB_TOKEN=xxx ./deploy.sh uses the token from the environment instead
 #
 # The token needs: repo (classic) or Contents: Read and write (fine-grained).
+#
+# Deploying means publishing to production: Vercel builds from main. The owner
+# required explicit approval before this happens, so the script refuses to push
+# unless it is told that approval was given:
+#
+#   ./deploy.sh --approved        # owner has reviewed and approved the build
+#
 set -euo pipefail
+
+if [ "${1:-}" != "--approved" ]; then
+  echo "STOP: this would publish to production (elitebotstudios.me)." >&2
+  echo "The rebuild must be reviewed and approved first." >&2
+  echo "When approval has been given, run:  ./deploy.sh --approved" >&2
+  exit 1
+fi
 
 REPO_URL="https://github.com/elitebotstudios-dot/elitebotstudios-.git"
 TOKEN_FILE="${HOME}/.deploy-token"

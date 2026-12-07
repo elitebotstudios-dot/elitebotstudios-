@@ -8,24 +8,51 @@
  *   CONTACT_FROM    – verified sender, defaults to Resend's test sender
  *
  * Without those variables the endpoint answers 503 "not_configured" and the
- * website falls back to opening a local email draft. It never pretends a
- * message was delivered.
+ * website tells the visitor the truth: nothing was sent, email instead. It never
+ * pretends a message was delivered.
  *
- * No message bodies are logged; only status codes.
+ * No message bodies are logged anywhere; only status codes.
  */
 
-const MAX = { name: 100, email: 254, organization: 120, category: 80, message: 1200 };
-const CATEGORIES = [
-  'Engineering collaboration',
-  'Academic or research discussion',
-  'Research opportunity',
-  'Internship or job opportunity',
-  'Hardware project inquiry',
-  'General question'
+const MAX = { name: 100, email: 254, company: 120, service: 40, budget: 40, message: 4000 };
+
+/* The service slugs are exactly the values submitted by /contact.html.
+   Anything outside this list is rejected rather than stored loosely. */
+const SERVICES = [
+  'ai-agents',
+  'workflow-automation',
+  'lead-management',
+  'customer-support',
+  'crm-integrations',
+  'not-sure'
 ];
 
+const BUDGETS = ['', 'under-2k', '2k-5k', '5k-15k', '15k-plus', 'retainer'];
+
+/* Human-readable labels for the notification email. */
+const SERVICE_LABELS = {
+  'ai-agents': 'AI agent development',
+  'workflow-automation': 'Business workflow automation',
+  'lead-management': 'Lead management automation',
+  'customer-support': 'AI customer support',
+  'crm-integrations': 'CRM & business integrations',
+  'not-sure': 'Not sure yet — help me decide'
+};
+
+const BUDGET_LABELS = {
+  '': 'Not provided',
+  'under-2k': 'Under $2,000',
+  '2k-5k': '$2,000 – $5,000',
+  '5k-15k': '$5,000 – $15,000',
+  '15k-plus': '$15,000+',
+  'retainer': 'Ongoing retainer'
+};
+
 function clean(value, limit) {
-  return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit);
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .trim()
+    .slice(0, limit);
 }
 
 function validEmail(value) {
@@ -36,6 +63,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
     res.status(405).json({ ok: false, error: 'method_not_allowed' });
     return;
   }
@@ -49,7 +77,8 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  /* Honeypot: real visitors never fill this hidden field. */
+  /* Honeypot: real visitors never fill this hidden field. Answer 200 so a bot
+     cannot tell that it was filtered. */
   if (clean(body.website, 200)) {
     res.status(200).json({ ok: true, delivered: false });
     return;
@@ -57,15 +86,17 @@ module.exports = async function handler(req, res) {
 
   const name = clean(body.name, MAX.name);
   const email = clean(body.email, MAX.email);
-  const organization = clean(body.organization, MAX.organization);
-  const category = clean(body.category, MAX.category);
+  const company = clean(body.company, MAX.company);
+  const service = clean(body.service, MAX.service);
+  const budget = clean(body.budget, MAX.budget);
   const message = clean(body.message, MAX.message);
 
   const errors = {};
   if (name.length < 2) errors.name = 'Enter your name.';
-  if (!validEmail(email)) errors.email = 'Enter a valid email address.';
-  if (message.length < 20) errors.message = 'Please add at least 20 characters.';
-  if (CATEGORIES.indexOf(category) === -1) errors.category = 'Choose an inquiry type.';
+  if (!validEmail(email)) errors.email = 'Enter a valid business email address.';
+  if (SERVICES.indexOf(service) === -1) errors.service = 'Choose the service you need.';
+  if (message.length < 20) errors.message = 'Please describe the process (at least 20 characters).';
+  if (BUDGETS.indexOf(budget) === -1) errors.budget = 'Choose a budget range from the list, or leave it blank.';
 
   if (Object.keys(errors).length) {
     res.status(422).json({ ok: false, error: 'validation', fields: errors });
@@ -82,11 +113,16 @@ module.exports = async function handler(req, res) {
   }
 
   const text = [
+    'New enquiry — elitebotstudios.me',
+    '',
     'Name: ' + name,
     'Email: ' + email,
-    'Organization: ' + (organization || 'Not provided'),
-    'Inquiry: ' + category,
+    'Company: ' + (company || 'Not provided'),
+    'Service: ' + (SERVICE_LABELS[service] || service),
+    'Budget: ' + (BUDGET_LABELS[budget] || 'Not provided'),
+    'Received: ' + new Date().toISOString(),
     '',
+    'Process description:',
     message
   ].join('\n');
 
@@ -101,7 +137,7 @@ module.exports = async function handler(req, res) {
         from,
         to: [to],
         reply_to: email,
-        subject: 'Elite Bot Studios — ' + category,
+        subject: 'New enquiry — ' + (SERVICE_LABELS[service] || service) + (company ? ' — ' + company : ''),
         text
       })
     });

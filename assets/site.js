@@ -1,332 +1,320 @@
-/* ==========================================================================
-   Elite Bot Studios — shared page behaviour
-   Nav menu, scroll reveal, and the project grid. No dependencies.
-   ========================================================================== */
-'use strict';
+/* Elite Bot Studios — site behaviour
+   ------------------------------------------------------------------------
+   Vanilla JS, no dependencies. Every feature degrades to a working static
+   page if this file fails to load.
 
-/* ------------------------------------------------------------------ nav -- */
-(function nav() {
-  var toggle = document.getElementById('navToggle');
-  var menu = document.getElementById('mobileMenu');
-  if (!toggle || !menu) return;
+   1. sticky header state
+   2. mobile navigation
+   3. scroll reveal (respects prefers-reduced-motion)
+   4. footer year
+   5. contact form -> POST /api/contact, with honest error states
+   6. lead qualification demo (transparent, deterministic, local)
+   ===================================================================== */
+(function () {
+  'use strict';
 
-  function setOpen(open) {
-    menu.setAttribute('data-open', open ? 'true' : 'false');
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  }
-
-  toggle.addEventListener('click', function () {
-    setOpen(menu.getAttribute('data-open') !== 'true');
-  });
-  menu.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') setOpen(false);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setOpen(false);
-  });
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 900) setOpen(false);
-  });
-
-  /* close when the pointer goes down outside the menu and the toggle */
-  document.addEventListener('pointerdown', function (e) {
-    if (menu.getAttribute('data-open') !== 'true') return;
-    if (menu.contains(e.target) || toggle.contains(e.target)) return;
-    setOpen(false);
-  });
-
-  /* a tap on the page background should also dismiss it on touch devices */
-  document.addEventListener('click', function (e) {
-    if (menu.getAttribute('data-open') !== 'true') return;
-    if (menu.contains(e.target) || toggle.contains(e.target)) return;
-    setOpen(false);
-  });
-
-  /* mark the current section for assistive tech */
-  var here = location.pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '');
-  Array.prototype.forEach.call(document.querySelectorAll('.nav-links a, .mobile-menu a'), function (a) {
-    if ((a.getAttribute('href') || '').replace(/\/$/, '') === here) a.setAttribute('aria-current', 'page');
-  });
-}());
-
-/* --------------------------------------------------------------- reveal -- */
-(function reveal() {
-  var items = document.querySelectorAll('.reveal');
-  if (!items.length) return;
-
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window)) {
-    Array.prototype.forEach.call(items, function (el) { el.classList.add('in'); });
-    return;
-  }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  Array.prototype.forEach.call(items, function (el) { io.observe(el); });
-}());
-
-/* ------------------------------------------------- project card renderer --
-   Top level rather than hidden inside the page bootstrap, for two reasons:
-   the grid must render whether or not the fetch succeeds, and
-   tests/projects.test.js exercises exactly this code path.
-   -------------------------------------------------------------------------- */
-var PROJECT_STATUS_CLASS = {
-  'designed': 'chip-teal',
-  'concept': 'chip-amber', 'simulation': 'chip-amber', 'design-completed': 'chip-amber',
-  'prototype-in-progress': 'chip-amber', 'bench-tested': 'chip-teal', 'complete': 'chip-teal'
-};
-var PROJECT_STATUS_LABEL = {
-  'designed': 'Software verified · hardware designed · not built',
-  'concept': 'Concept', 'simulation': 'In simulation', 'design-completed': 'Design completed',
-  'prototype-in-progress': 'Prototype in progress', 'bench-tested': 'Bench tested', 'complete': 'Completed'
-};
-
-function ebsEsc(v) {
-  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
-}
-
-function ebsBlock(label, value) {
-  if (!value) return '';
-  return '<div><dt>' + label + '</dt><dd>' + ebsEsc(value) + '</dd></div>';
-}
-
-function ebsBom(items) {
-  if (!items || !items.length) return '';
-  return '<div><dt>Hardware / BOM</dt><ul class="bom">' + items.map(function (b) {
-    if (typeof b === 'string') return '<li><span>' + ebsEsc(b) + '</span></li>';
-    return '<li><span>' + ebsEsc(b.part || '') + '</span><span>' + ebsEsc(b.detail || '') + '</span></li>';
-  }).join('') + '</ul></div>';
-}
-
-function ebsList(label, items) {
-  if (!items || !items.length) return '';
-  return '<div><dt>' + label + '</dt><dd>' + items.map(ebsEsc).join(' · ') + '</dd></div>';
-}
-
-/* Status split and launch target, shared by the projects grid and the homepage
-   preview. Both are rendered from /projects.json in the browser; if these
-   helpers did not exist, the client-rendered cards would silently drop the
-   launch button and the software/hardware split that the static HTML carries. */
-function ebsStages(p) {
-  var rows = '';
-  if (p.software_status) {
-    rows += '<li data-state="done"><span>Software</span><b>' + ebsEsc(p.software_status) + '</b></li>';
-  }
-  if (p.hardware_status) {
-    rows += '<li data-state="pending"><span>Hardware</span><b>' + ebsEsc(p.hardware_status) + '</b></li>';
-  }
-  return rows ? '<ul class="proj-stages">' + rows + '</ul>' : '';
-}
-function ebsDemoLink(p, primaryClass) {
-  var url = p.demo_url;
-  if (!url || !(/^\/(?!\/)/.test(url))) return '';
-  return '<a class="btn ' + (primaryClass || 'btn-primary') + ' proj-demo" href="' + ebsEsc(url) + '">' +
-    ebsEsc(p.demo_label || 'Open the demonstration') + ' <span aria-hidden="true">\u2197</span></a>';
-}
-function ebsHardwareLink(p) {
-  var url = p.hardware_url;
-  if (!url || !(/^\/(?!\/)/.test(url))) return '';
-  return '<a class="btn btn-ghost" href="' + ebsEsc(url) + '">Hardware design <span aria-hidden="true">\u2197</span></a>';
-}
-
-function ebsProjectCard(p) {
-  var tags = (p.tags || []).map(function (t) { return '<span class="chip">' + ebsEsc(t) + '</span>'; }).join('');
-  var links = '';
-  function safeLink(url) {
-    return typeof url === 'string' && (/^https:\/\//i.test(url) || /^\/(?!\/)/.test(url));
-  }
-  var source = p.github_url || p.firmware_repo;
-  if (source && safeLink(source)) {
-    links += '<a class="btn btn-ghost" href="' + ebsEsc(source) + '" rel="noopener noreferrer">Source</a>';
-  }
-  if (p.documentation_url && safeLink(p.documentation_url)) {
-    links += '<a class="btn btn-ghost" href="' + ebsEsc(p.documentation_url) + '" rel="noopener noreferrer">Documentation</a>';
-  }
-  var caseStudyUrl = p.case_study_url || (p.case_study ? '/projects/' + (p.slug || '') + '.html' : '');
-  var demo = ebsDemoLink(p);
-  if (caseStudyUrl && safeLink(caseStudyUrl)) {
-    links += demo
-      ? ebsHardwareLink(p) + '<a class="text-link" href="' + ebsEsc(caseStudyUrl) + '">Project record <span aria-hidden="true">\u2197</span></a>'
-      : ebsHardwareLink(p) + '<a class="btn btn-ghost" href="' + ebsEsc(caseStudyUrl) + '">Open project record</a>';
-  } else {
-    links += demo;
-  }
-
-  var anchor = /^[a-z0-9-]+$/.test(p.slug || '') ? ' id="' + p.slug + '"' : '';
-  return '<article class="card proj-card reveal"' + anchor + '>'+
-    '<div class="post-meta">' +
-      '<span class="chip ' + (PROJECT_STATUS_CLASS[p.status] || '') + '">' +
-        ebsEsc(PROJECT_STATUS_LABEL[p.status] || p.status || '') + '</span>' +
-      '<span>' + ebsEsc(p.category || p.date || '') + '</span>' +
-    '</div>' +
-    '<h3>' + ebsEsc(p.title) + '</h3>' +
-    '<dl class="proj-body" style="margin:0">' +
-      ebsBlock('Objective', p.objective) +
-      ebsBlock('Context', p.problem) +
-      ebsBlock('Approach', p.approach) +
-      ebsList('Hardware', p.hardware) + ebsBom(p.bom) +
-      ebsList('Software', p.software) +
-      ebsBlock('Simulation', p.simulation) +
-      ebsBlock('Evidence', p.measured_results || p.results || p.results_note) +
-      ebsBlock('Lessons', p.lessons) +
-    '</dl>' +
-    ebsStages(p) +
-    (tags ? '<div class="chips">' + tags + '</div>' : '') +
-    (links ? '<div class="proj-links">' + links + '</div>' : '') +
-  '</article>';
-}
-
-window.EBS = window.EBS || {};
-window.EBS.renderProjectCard = ebsProjectCard;
-
-/* --------------------------------------------------------- projects page -- */
-(function projects() {
-  var mount = document.getElementById('projectsGrid');
-  if (!mount) return;
-
-  /* Shipped visible. If the fetch fails, this honest "no builds yet" state is
-     what the visitor sees — an empty grid with no explanation was the old
-     behaviour and it was wrong. */
-  var EMPTY = document.getElementById('projectsEmpty');
-
-  function afterInject() {
-    if (location.hash) {
-      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target && target.scrollIntoView) setTimeout(function () { target.scrollIntoView(); }, 0);
-    }
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var cards = mount.querySelectorAll('.reveal');
-    if (reduce || !('IntersectionObserver' in window)) {
-      Array.prototype.forEach.call(cards, function (el) { el.classList.add('in'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    Array.prototype.forEach.call(cards, function (el, i) {
-      el.style.setProperty('--d', (i * 60) + 'ms');
-      io.observe(el);
-    });
-  }
-
-  if (mount.children && mount.children.length) {
-    if (EMPTY) EMPTY.hidden = true;
-    afterInject();
-    return;
-  }
-
-  fetch('/projects.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-    .then(function (list) {
-      if (!Array.isArray(list) || !list.length) return;
-      mount.innerHTML = list.map(ebsProjectCard).join('');
-      if (EMPTY) EMPTY.hidden = true;
-      afterInject();
-    })
-    .catch(function () { /* keep the server-rendered fallback state */ });
-}());
-
-/* ----------------------------------------------------- homepage project --
-   Reuses the same verified project data as the Projects page. The server-rendered
-   static concept card remains as the no-JavaScript fallback. */
-(function homeProject() {
-  var mount = document.getElementById('featuredProject');
-  if (!mount) return;
-  fetch('/projects.json', { cache: 'no-cache' }).then(function (r) {
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  }).then(function (list) {
-    if (!Array.isArray(list) || !list.length) return;
-    var p = list[0];
-    var status = PROJECT_STATUS_LABEL[p.status] || 'In development';
-    var summary = p.summary || p.objective || p.problem || 'Project details will be published when evidence is available.';
-    var slug = /^[a-z0-9-]+$/.test(p.slug || '') ? p.slug : '';
-    var caseUrl=p.case_study_url || (p.case_study && slug ? '/projects/'+slug+'.html' : '');
-    var detailUrl = /^\/projects\/[a-z0-9-]+\.html$/.test(caseUrl) ? caseUrl : '';
-    var projectHref = detailUrl || ('/projects.html' + (slug ? '#' + slug : ''));
-    mount.innerHTML = '<article class="featured-project">'+
-      '<div class="featured-project-mark" aria-hidden="true"><svg viewBox="0 0 120 96"><path d="M10 48h22m56 0h22M32 24h56v48H32zM46 36v24m14-24v24m14-24v24M4 20h16v56H4m80-56h16v56H84"/><circle cx="60" cy="48" r="4"/></svg></div>' +
-      '<div><div class="post-meta"><span class="status-label">' + ebsEsc(status) + '</span><span>' + ebsEsc(p.category || 'Project track') + '</span></div>' +
-      '<h3>' + ebsEsc(p.title || 'Project record') + '</h3><p>' + ebsEsc(summary) + '</p>' +
-      '<div class="featured-actions">' + ebsDemoLink(p, 'btn-primary') +
-        '<a class="text-link" href="' + ebsEsc(projectHref) + '">See the project record <span aria-hidden="true">→</span></a>' +
-      '</div></div></article>';
-  }).catch(function () { /* retain the accessible static fallback */ });
-}());
-
-/* -------------------------------------------------- conceptual system map --
-   Keyboard-operable tabs explain each block and highlight its matching
-   illustrative SVG layer. This is an architecture concept, not a simulator. */
-(function systemMap() {
-  var root=document.querySelector('.system-tabs');
-  var panel=document.getElementById('systemPanel');
-  var title=document.getElementById('systemDetailTitle');
-  var text=document.getElementById('systemDetailText');
-  var kicker=document.getElementById('systemDetailKicker');
-  var artwork=document.querySelector('.hero-artwork');
-  if(!root||!panel||!title||!text||!kicker)return;
-  var content={
-    source:['01 / ENERGY BOUNDARY','Start with what the source can provide.','Input range, available power, and transients define the conditions every later block must respect. Those are design constraints—not decorative numbers.'],
-    converter:['02 / POWER CONVERSION','Move energy between voltage domains.','A DC–DC stage uses switching and energy-storage elements to change a DC voltage level. Topology, device stress, control method, and thermal behavior depend on the actual input and load.'],
-    controller:['03 / EMBEDDED CONTROL','Measure, decide, and command.','A microcontroller can sample signals, execute control logic, and generate outputs such as PWM. Timing, startup, fault response, and safe defaults belong in the design—not only in the firmware.'],
-    feedback:['04 / MEASUREMENT & RESPONSE','Close the loop with useful information.','Sensing and signal conditioning turn electrical behavior into data a controller can use. Range, accuracy, bandwidth, protection, and load response must be chosen for a specific system.']
+  /* ------------------------------------------------- 0. conversion events -- */
+  /* GA4 is loaded by the inline tag in the footer (deferred). Every call here is
+     a no-op if analytics has not loaded yet or is blocked. */
+  var track = function (name, params) {
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    } catch (e) { /* analytics must never break the page */ }
   };
-  function select(button,moveFocus){
-    var key=button.getAttribute('data-system-node'),entry=content[key];if(!entry)return;
-    root.querySelectorAll('[role="tab"]').forEach(function(tab){var active=tab===button;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',active?'true':'false');tab.tabIndex=active?0:-1;});
-    panel.setAttribute('aria-labelledby',button.id);kicker.textContent=entry[0];title.textContent=entry[1];text.textContent=entry[2];
-    if(artwork)artwork.setAttribute('data-selected',key);
-    if(moveFocus)button.focus();
-  }
-  root.addEventListener('click',function(event){var tab=event.target.closest('[role="tab"]');if(tab&&root.contains(tab))select(tab,false);});
-  root.addEventListener('keydown',function(event){
-    var tabs=Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));var index=tabs.indexOf(event.target);if(index<0)return;var next=null;
-    if(event.key==='ArrowRight'||event.key==='ArrowDown')next=tabs[(index+1)%tabs.length];
-    else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=tabs[(index-1+tabs.length)%tabs.length];
-    else if(event.key==='Home')next=tabs[0];else if(event.key==='End')next=tabs[tabs.length-1];
-    if(next){event.preventDefault();select(next,true);}
-  });
-}());
+  window.ebsTrack = track;
 
-/* ------------------------------------------------------ article progress -- */
-(function readingProgress() {
-  var fill=document.getElementById('readingProgress');
-  var bar=fill&&fill.parentElement;
-  if(!fill||!bar)return;
-  var pending=false;
-  function update(){
-    pending=false;
-    var root=document.documentElement;
-    var max=Math.max(0,root.scrollHeight-window.innerHeight);
-    var current=Math.max(0,window.scrollY||root.scrollTop||0);
-    var value=max?Math.min(100,Math.round(current/max*100)):0;
-    fill.style.transform='scaleX('+(value/100)+')';
-    bar.setAttribute('aria-valuenow',String(value));
-  }
-  function queue(){if(pending)return;pending=true;window.requestAnimationFrame(update);}
-  window.addEventListener('scroll',queue,{passive:true});
-  window.addEventListener('resize',queue,{passive:true});
-  update();
-}());
+  /* Book-a-call intent, from any link or button that points at the call page. */
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href*="book-call"]');
+    if (link) track('book_call_click', { link_text: (link.textContent || '').trim().slice(0, 60) });
+  }, true);
 
-/* ------------------------------------------------------------------ PWA --
-   Register the service worker so the new cache version replaces whatever is
-   already installed in a returning visitor's browser. Without this, an older
-   worker stays active indefinitely and keeps serving its own cached copy.
-   Deferred to load so it never competes with first paint.
-   -------------------------------------------------------------------------- */
-(function serviceWorker() {
-  if (!('serviceWorker' in navigator)) return;
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js').catch(function () {
-      /* registration is an enhancement — a failure must not surface */
+  /* ---------------------------------------------------- 1. header state -- */
+  var header = document.getElementById('siteHeader');
+  if (header) {
+    var onScroll = function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ------------------------------------------------------- 2. mobile nav -- */
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  if (toggle && links) {
+    var setOpen = function (open) {
+      links.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
     });
-  });
+    links.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 880) setOpen(false);
+    });
+  }
+
+  /* ---------------------------------------------------------- 3. reveal -- */
+  /* Animation is an enhancement. Elements are only hidden once JavaScript has
+     confirmed it can reveal them again, and a timeout un-hides everything if
+     the observer never reports back. */
+  var reduces = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var targets = document.querySelectorAll('.reveal');
+  if (targets.length && !reduces && 'IntersectionObserver' in window) {
+    var pending = [];
+    var show = function (el) { el.classList.remove('is-pending'); };
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          show(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+
+    Array.prototype.forEach.call(targets, function (el) {
+      /* Anything already in view is left alone: no flash, no wasted frame. */
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+        el.classList.add('is-pending');
+        pending.push(el);
+        io.observe(el);
+      }
+    });
+
+    /* Safety net: if anything is still hidden a few seconds after load (an
+       observer that never fired, a print render, an extension interfering),
+       reveal it rather than leaving a blank section. */
+    setTimeout(function () {
+      pending.forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 1.5) show(el);
+      });
+    }, 4000);
+    window.addEventListener('beforeprint', function () {
+      Array.prototype.forEach.call(targets, show);
+    });
+  }
+
+  /* ------------------------------------------------------------ 4. year -- */
+  var year = document.getElementById('year');
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ----------------------------------------------------------- 5. contact -- */
+  var form = document.getElementById('contactForm');
+  if (form) {
+    var status = document.getElementById('formStatus');
+    var submit = form.querySelector('button[type="submit"]');
+    var show = function (tone, html) {
+      if (!status) return;
+      status.setAttribute('data-tone', tone);
+      status.innerHTML = html;
+      status.classList.add('is-shown');
+      status.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    };
+    var clearFieldErrors = function () {
+      Array.prototype.forEach.call(form.querySelectorAll('.has-error'), function (f) {
+        f.classList.remove('has-error');
+        var msg = f.querySelector('.field-error');
+        if (msg) msg.remove();
+      });
+    };
+    var markError = function (input, message) {
+      var field = input.closest('.field');
+      if (!field) return;
+      field.classList.add('has-error');
+      var msg = document.createElement('span');
+      msg.className = 'field-error';
+      msg.textContent = message;
+      field.appendChild(msg);
+    };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearFieldErrors();
+      if (status) status.classList.remove('is-shown');
+
+      var data = {
+        name: (form.elements.name.value || '').trim(),
+        email: (form.elements.email.value || '').trim(),
+        company: (form.elements.company.value || '').trim(),
+        service: (form.elements.service.value || '').trim(),
+        budget: (form.elements.budget.value || '').trim(),
+        message: (form.elements.message.value || '').trim(),
+        website: (form.elements.website.value || '').trim() /* honeypot */
+      };
+
+      var problems = 0;
+      if (data.name.length < 2) { markError(form.elements.name, 'Please enter your name.'); problems++; }
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email)) {
+        markError(form.elements.email, 'Please enter a valid business email address.'); problems++;
+      }
+      if (!data.service) { markError(form.elements.service, 'Please choose the service you need.'); problems++; }
+      if (data.message.length < 20) {
+        markError(form.elements.message, 'Please describe the process you want automated (at least 20 characters).'); problems++;
+      }
+      if (problems) {
+        show('error', 'Please fix the ' + problems + ' highlighted field' + (problems > 1 ? 's' : '') + ' and send again.');
+        var first = form.querySelector('.has-error input, .has-error select, .has-error textarea');
+        if (first) first.focus();
+        return;
+      }
+
+      if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = 'Sending…'; }
+
+      fetch(form.getAttribute('action'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (json) {
+          return { ok: res.ok, status: res.status, json: json };
+        });
+      }).then(function (out) {
+        if (out.ok && out.json && out.json.ok) {
+          track('generate_lead', {
+            service: data.service || 'unspecified',
+            budget: data.budget || 'unspecified',
+            has_company: data.company ? 'yes' : 'no'
+          });
+          form.reset();
+          show('ok', '<strong>Enquiry received.</strong> We reply to business enquiries within one working day. '
+            + 'If it is urgent, email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+        } else if (out.status === 503) {
+          show('warn', '<strong>The enquiry form is not connected on this deployment yet.</strong> '
+            + 'Nothing was sent. Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> directly '
+            + 'and we will respond to your message there.');
+        } else {
+          show('error', '<strong>That did not send.</strong> '
+            + (out.json && out.json.error ? 'The server said: ' + out.json.error + '. ' : '')
+            + 'Please try again, or email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+        }
+      }).catch(function () {
+        show('error', '<strong>Network error — your message was not sent.</strong> '
+          + 'Please check your connection and try again, or email '
+          + '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+      }).then(function () {
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = submit.dataset.label || 'Send enquiry';
+        }
+        if (status && status.classList.contains('is-shown')) {
+          status.scrollIntoView({ block: 'nearest', behavior: reduces ? 'auto' : 'smooth' });
+        }
+      });
+    });
+  }
+
+  /* --------------------------------------------- 6. lead qualification demo -- */
+  /* IMPORTANT: this is a deterministic rules engine, not a language model.
+     It is published as a demonstration of the decision logic we implement in a
+     real qualification workflow. The scoring weights are visible on the page so
+     nobody has to take the output on trust. */
+  var demo = document.getElementById('leadDemo');
+  if (demo) {
+    var f = function (name) { return demo.querySelector('[name="' + name + '"]'); };
+    var outScore = demo.querySelector('[data-out="score"]');
+    var outVerdict = demo.querySelector('[data-out="verdict"]');
+    var outRoute = demo.querySelector('[data-out="route"]');
+    var outAction = demo.querySelector('[data-out="action"]');
+    var outMail = demo.querySelector('[data-out="mail"]');
+    var outBars = demo.querySelector('[data-out="bars"]');
+
+    var WEIGHTS = [
+      { key: 'budget',   label: 'Budget signal',      max: 30 },
+      { key: 'timeline', label: 'Timeline',           max: 25 },
+      { key: 'fit',      label: 'Service fit',        max: 25 },
+      { key: 'size',     label: 'Company size',       max: 12 },
+      { key: 'channel',  label: 'Source quality',     max: 8 }
+    ];
+
+    var score = function () {
+      var budgetMap = { none: 2, low: 8, mid: 20, high: 30 };
+      var timelineMap = { browsing: 2, quarter: 10, month: 18, urgent: 25 };
+      var fitMap = { unclear: 8, adjacent: 15, core: 25 };
+      var sizeMap = { solo: 4, small: 8, mid: 11, large: 12 };
+      var channelMap = { cold: 2, social: 4, search: 6, referral: 8 };
+
+      var parts = {
+        budget: budgetMap[f('budget').value] || 0,
+        timeline: timelineMap[f('timeline').value] || 0,
+        fit: fitMap[f('fit').value] || 0,
+        size: sizeMap[f('size').value] || 0,
+        channel: channelMap[f('channel').value] || 0
+      };
+      var total = 0;
+      WEIGHTS.forEach(function (w) { total += parts[w.key]; });
+
+      var verdict = total >= 78 ? 'hot' : (total >= 52 ? 'warm' : 'cold');
+      var route = {
+        hot: 'Route to a discovery call — offer the next available slot, notify the account owner, create the deal in the CRM.',
+        warm: 'Route to a nurture sequence — send the relevant case context, follow up in 3 business days, add a task in the CRM.',
+        cold: 'Route to a long-term newsletter segment — no sales notification, review again in 90 days.'
+      }[verdict];
+      var action = {
+        hot: 'Immediate: reply within 1 business hour, propose two meeting times, log the lead as a qualified opportunity.',
+        warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) with an offer to book a call.',
+        cold: 'Next step: add to the low-frequency nurture list and skip the sales notification entirely.'
+      }[verdict];
+
+      var name = (f('leadName').value || 'there').trim().split(' ')[0] || 'there';
+      var company = (f('leadCompany').value || '').trim();
+      var mail = {
+        hot: 'Subject: ' + (company ? company + ' — ' : '') + 'next steps on your automation enquiry\n\n'
+          + 'Hi ' + name + ',\n\n'
+          + 'Thanks for getting in touch. Based on what you described, the fastest path is a 20-minute discovery call '
+          + 'where we map the exact workflow, the tools it touches, and where the manual steps sit today.\n\n'
+          + 'I have two slots open — would either of these work?\n'
+          + '  • Thursday, 15:00\n  • Friday, 10:30\n\n'
+          + 'If neither suits, send me two times that do and I will make one of them work.\n\n'
+          + 'Best regards,\nElite Bot Studios',
+        warm: 'Subject: ' + (company ? company + ' — ' : '') + 'automating that workflow\n\n'
+          + 'Hi ' + name + ',\n\n'
+          + 'Thanks for the detail you shared. Before we take a call, here is the short version of how we would approach it: '
+          + 'we map the workflow end to end, identify the two or three steps that consume the most time, and automate those first.\n\n'
+          + 'If you want to see what that looks like in practice, reply with a good week and I will send over a short plan.\n\n'
+          + 'Best regards,\nElite Bot Studios',
+        cold: 'Subject: ' + (company ? company + ' — ' : '') + 'keeping the door open\n\n'
+          + 'Hi ' + name + ',\n\n'
+          + 'Thanks for reaching out. It sounds like the timing may not be right just yet, so I will not fill your inbox.\n\n'
+          + 'I will check back in a few months. In the meantime, if a specific process starts costing you real hours each week, '
+          + 'reply to this email and we will pick it up from there.\n\n'
+          + 'Best regards,\nElite Bot Studios'
+      }[verdict];
+
+      if (outScore) outScore.textContent = String(total);
+      if (outVerdict) {
+        outVerdict.textContent = verdict === 'hot' ? 'Qualified — priority' : (verdict === 'warm' ? 'Qualified — nurture' : 'Not qualified');
+        outVerdict.setAttribute('data-v', verdict);
+      }
+      if (outRoute) outRoute.textContent = route;
+      if (outAction) outAction.textContent = action;
+      if (outMail) outMail.textContent = mail;
+      if (outBars) {
+        outBars.innerHTML = WEIGHTS.map(function (w) {
+          var pct = Math.round((parts[w.key] / w.max) * 100);
+          return '<div class="demo-bar"><span>' + w.label + '</span>'
+            + '<span class="demo-bar-track"><span class="demo-bar-fill" style="width:' + pct + '%"></span></span>'
+            + '<b>' + parts[w.key] + '/' + w.max + '</b></div>';
+        }).join('');
+      }
+      return total;
+    };
+
+    demo.addEventListener('input', score);
+    demo.addEventListener('change', score);
+    score();
+  }
 }());

@@ -3,149 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Contact | Elite Bot Studios</title>
-  <meta name="description" content="Contact Muhammad Shahzaib Abbas about engineering collaboration, academic research discussion, research opportunities, internships, hardware project inquiries, or general questions." />
+  <title>Contact Elite Bot Studios — AI Automation Enquiries</title>
+  <meta name="description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
 <link rel="canonical" href="https://elitebotstudios.me/contact.html" />
+<meta property="og:url" content="https://elitebotstudios.me/contact.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
-  <meta property="og:title" content="Contact | Elite Bot Studios" />
-  <meta property="og:description" content="Contact Muhammad Shahzaib Abbas about engineering collaboration, academic research discussion, research opportunities, internships, hardware project inquiries, or general questions." />
-<meta property="og:url" content="https://elitebotstudios.me/contact.html" />
+  <meta property="og:title" content="Contact Elite Bot Studios — AI Automation Enquiries" />
+  <meta property="og:description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
   <meta property="og:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Elite Bot Studios — Power. Control. Intelligence." />
+  <meta property="og:image:alt" content="Elite Bot Studios — AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Contact | Elite Bot Studios" />
-  <meta name="twitter:description" content="Contact Muhammad Shahzaib Abbas about engineering collaboration, academic research discussion, research opportunities, internships, hardware project inquiries, or general questions." />
+  <meta name="twitter:title" content="Contact Elite Bot Studios — AI Automation Enquiries" />
+  <meta name="twitter:description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
   <meta name="twitter:image" content="https://elitebotstudios.me/assets/social-preview.png" />
-  <meta name="twitter:image:alt" content="Elite Bot Studios — Power. Control. Intelligence." />
+  <meta name="twitter:image:alt" content="Elite Bot Studios — AI automation agency" />
 
   <link rel="icon" href="/assets/favicon-32x32.png?v=f887a99b" sizes="32x32" />
   <link rel="icon" href="/assets/favicon-16x16.png?v=3a582b91" sizes="16x16" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dd9eaed5" />
-  <link rel="manifest" href="/site.webmanifest?v=f8f8f629" />
-  <meta name="theme-color" content="#080B10" />
-  <meta name="ebs-build" content="EBS-2026.11.07-R16" />
+  <link rel="manifest" href="/site.webmanifest?v=a07d5040" />
+  <meta name="theme-color" content="#07080B" />
+  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R1" />
 
-  <link rel="stylesheet" href="/assets/site.css?v=97dd0958" />
-
-  <script>
-    (function(){
-      function initContact(){
-        var form=document.getElementById('contactForm');
-        if(!form)return;
-        var status=document.getElementById('formStatus');
-        var submit=form.querySelector('button[type="submit"]');
-        var EMAIL='contact@elitebotstudios.me';
-
-        function field(el,msg){
-          var box=el.closest('.field');
-          if(!box)return false;
-          var error=box.querySelector('.err');
-          el.setAttribute('aria-invalid',msg?'true':'false');
-          if(error)error.textContent=msg||'';
-          return !msg;
-        }
-        function validate(el){
-          var v=(el.value||'').trim();
-          if(el.required&&!v)return field(el,'This field is required.');
-          if(el.type==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return field(el,'Enter a valid email address.');
-          if(el.tagName==='TEXTAREA'&&v.length<20)return field(el,'Please add at least 20 characters.');
-          return field(el,'');
-        }
-        Array.prototype.forEach.call(form.elements,function(el){
-          if(!el.name)return;
-          el.addEventListener('blur',function(){validate(el);});
-          el.addEventListener('input',function(){if(el.getAttribute('aria-invalid')==='true')validate(el);});
-        });
-
-        function draft(){
-          var data=new FormData(form);
-          var lines=['Name: '+data.get('name'),'Email: '+data.get('email'),
-                     'Organization / university: '+(data.get('organization')||'Not provided'),
-                     'Inquiry: '+data.get('category'),'','Message:',data.get('message')];
-          window.location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Elite Bot Studios — '+data.get('category'))+'&body='+encodeURIComponent(lines.join('\n'));
-          status.style.color='var(--teal)';
-          status.textContent='Direct delivery is not configured on this deployment yet, so your email app has been opened with the message ready to send. Nothing was transmitted by this website.';
-        }
-
-        form.addEventListener('submit',function(ev){
-          ev.preventDefault();
-          var ok=true,first=null;
-          Array.prototype.forEach.call(form.elements,function(el){
-            if(!el.name||!el.closest('.field'))return;
-            if(!validate(el)){ok=false;if(!first)first=el;}
-          });
-          if(!ok){status.style.color='#E5726B';status.textContent='Please review the highlighted fields.';if(first)first.focus();return;}
-
-          var payload={name:form.elements['name'].value,email:form.elements['email'].value,
-                       organization:form.elements['organization'].value,category:form.elements['category'].value,
-                       message:form.elements['message'].value,website:form.elements['website'].value};
-          var original='Send message';
-          if(submit){submit.disabled=true;submit.textContent='Sending…';}
-          status.style.color='var(--muted)';status.textContent='Sending your message…';
-
-          function restore(){if(submit){submit.disabled=false;submit.textContent=original;}}
-
-          fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-            .then(function(res){
-              return res.json().catch(function(){return null;}).then(function(body){return {status:res.status,body:body};});
-            })
-            .then(function(result){
-              restore();
-              if(result.status===200&&result.body&&result.body.delivered){
-                form.reset();
-                status.style.color='var(--teal)';
-                status.textContent='Message sent. It has been delivered to the studio inbox; you will get a reply at the address you provided.';
-                return;
-              }
-              if(result.status===422&&result.body&&result.body.fields){
-                Object.keys(result.body.fields).forEach(function(key){
-                  var el=form.elements[key];
-                  if(el)field(el,result.body.fields[key]);
-                });
-                status.style.color='#E5726B';status.textContent='Please review the highlighted fields.';
-                return;
-              }
-              if(result.status===502){
-                status.style.color='#E5726B';
-                status.textContent='The mail service did not accept the message. Please email '+EMAIL+' directly.';
-                return;
-              }
-              draft();
-            })
-            .catch(function(){restore();draft();});
-        });
-      }
-      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initContact,{once:true});else initContact();
-    }());
-  </script>
-  <!-- GA4 is queued immediately, then loaded in idle time so it does not compete with the first render. -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-HLQ4G5HBMZ');
-    (function deferAnalytics(){
-      var started = false;
-      function load() {
-        if (started) return;
-        started = true;
-        var script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-HLQ4G5HBMZ';
-        document.head.appendChild(script);
-      }
-      setTimeout(function () {
-        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2000 });
-        else load();
-      }, 6000);
-    })();
-  </script>
+  <link rel="preload" href="/assets/site.css?v=b3e45324" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=b3e45324" />
+  
   <script type="application/ld+json">
-  {
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -155,109 +43,186 @@
       "url": "https://elitebotstudios.me/",
       "email": "contact@elitebotstudios.me",
       "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "An independent engineering initiative focused on embedded systems, power electronics, and intelligent hardware, explored through practical designs, simulations, prototypes, and documented projects."
+      "description": "An AI automation agency building AI agents, workflow automation, lead management systems and CRM integrations for small and medium-sized businesses.",
+      "areaServed": [
+        { "@type": "Country", "name": "United States" },
+        { "@type": "Country", "name": "United Kingdom" },
+        { "@type": "Country", "name": "Australia" },
+        { "@type": "Country", "name": "Germany" }
+      ],
+      "knowsAbout": [
+        "AI agent development", "workflow automation", "n8n", "Make", "lead qualification",
+        "CRM integration", "HubSpot", "customer support automation", "API integration"
+      ]
     },
     {
       "@type": "WebSite",
       "@id": "https://elitebotstudios.me/#website",
       "url": "https://elitebotstudios.me/",
       "name": "Elite Bot Studios",
-      "inLanguage": "en",
-      "publisher": { "@id": "https://elitebotstudios.me/#organization" }
+      "publisher": { "@id": "https://elitebotstudios.me/#organization" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://elitebotstudios.me/#service",
+      "name": "Elite Bot Studios",
+      "description": "AI automation agency: AI agents, business workflow automation, lead management, AI customer support and CRM integrations.",
+      "url": "https://elitebotstudios.me/",
+      "email": "contact@elitebotstudios.me",
+      "areaServed": ["US", "GB", "AU", "DE"],
+      "serviceType": [
+        "AI agent development",
+        "Business workflow automation",
+        "Lead management automation",
+        "AI customer support",
+        "CRM and business integrations"
+      ]
     }
   ]
 }
   </script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" alt="" width="42" height="48" decoding="async" />
-        <span class="brand-word">Elite Bot Studios</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+        <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="34" height="38" alt="" decoding="async" />
+        <span class="brand-text">Elite Bot <b>Studios</b></span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="/projects.html">Projects</a>
-        <a href="/expertise.html">Expertise</a>
-        <a href="/lab.html">Engineering Lab</a>
-        <a href="/about.html">About</a>
-        <a href="/tools.html">Tools</a>
-      </nav>
+      <nav class="nav-links" id="navLinks" aria-label="Primary"><a href="/services.html" class="">Services</a><a href="/solutions.html" class="">Solutions</a><a href="/work.html" class="">Work</a><a href="/about.html" class="">About</a><a href="/contact.html" class="" aria-current="page">Contact</a></nav>
       <div class="nav-actions">
-        <a class="btn btn-amber" href="/contact.html">Contact</a>
-        <button class="hamburger" type="button" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <a class="btn btn-ghost nav-login" href="/book-call.html">Book a call</a>
+        <a class="btn btn-primary nav-cta" href="/contact.html">Start a project</a>
+        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>
       </div>
-    </div>
-    <div class="mobile-menu" id="mobileMenu" data-open="false">
-      <nav aria-label="Mobile">
-        <ul>
-          <li><a href="/projects.html">Projects</a></li>
-          <li><a href="/expertise.html">Expertise</a></li>
-          <li><a href="/lab.html">Engineering Lab</a></li>
-          <li><a href="/about.html">About</a></li>
-          <li><a href="/tools.html">Tools</a></li>
-          <li><a href="/contact.html" aria-current="page">Contact</a></li>
-        </ul>
-      </nav>
     </div>
   </header>
 
   <main id="main">
 
-    <section class="page-head"><div class="wrap"><span class="eyebrow">Contact</span><h1>Start a technical conversation.</h1><p>Share the kind of discussion you have in mind and enough context for a useful reply.</p></div></section>
-    <section class="section"><div class="wrap contact-layout"><div>
-      <form id="contactForm" action="/api/contact" method="post" novalidate>
-        <div class="hp-field" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="name">Full name <span aria-hidden="true">*</span></label><input id="name" name="name" autocomplete="name" required maxlength="100"><span class="err" aria-live="polite"></span></div>
-        <div class="field"><label for="email">Email <span aria-hidden="true">*</span></label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254"><span class="err" aria-live="polite"></span></div>
-        <div class="field"><label for="organization">Organization / university <span class="muted-small">(optional)</span></label><input id="organization" name="organization" autocomplete="organization" maxlength="120"><span class="err" aria-live="polite"></span></div>
-        <div class="field"><label for="category">Inquiry type <span aria-hidden="true">*</span></label><select id="category" name="category" required><option value="">Choose a category</option><option>Engineering collaboration</option><option>Academic or research discussion</option><option>Research opportunity</option><option>Internship or job opportunity</option><option>Hardware project inquiry</option><option>General question</option></select><span class="err" aria-live="polite"></span></div>
-        <div class="field"><label for="message">Message <span aria-hidden="true">*</span></label><textarea id="message" name="message" required minlength="20" maxlength="1200" rows="7" placeholder="What are you working on or hoping to discuss?"></textarea><span class="err" aria-live="polite"></span></div>
-        <button class="btn btn-primary" type="submit">Send message</button>
-        <p class="form-note" id="formStatus" role="status" aria-live="polite">The status line reports what actually happened: a delivered message, a validation problem, or an email draft. Direct email is always available on the right.</p>
-      </form>
-    </div><aside class="contact-aside"><div class="info-block"><h2>Direct email</h2><p><!--email_off--><a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a><!--/email_off--></p><p class="muted-small">Use this if your device has no email app configured, or if you prefer not to use the form.</p></div><div class="info-block"><h2>Good context to include</h2><p>For a technical discussion, mention the system or research question, relevant constraints, and what kind of feedback or collaboration you are seeking.</p></div><div class="info-block"><h2>How the form handles your data</h2><p>If server delivery is configured, your message is sent through the site's own endpoint to the studio inbox. If it is not configured, nothing is transmitted and your email application opens with a draft instead. The form never reports a success it cannot verify.</p></div></aside></div></section>
+    <section class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Contact</p>
+        <h1>Describe the process. We will tell you what is worth automating.</h1>
+        <p class="lede">One form, one reply, from the person who would do the work. If you would rather talk it through
+           first, book a 20-minute discovery call instead.</p>
+      </div>
+    </section>
 
+    <section class="section" style="padding-top:clamp(16px,2.5vw,28px)">
+      <div class="wrap detail-grid">
+        <div class="reveal">
+      <form id="contactForm" action="/api/contact" method="POST" novalidate>
+        <div class="form-grid">
+          <div class="form-row">
+            <label class="field">
+              <span>Your name</span>
+              <input type="text" name="name" autocomplete="name" required placeholder="Full name" />
+            </label>
+            <label class="field">
+              <span>Business email</span>
+              <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Company <span class="hint">(optional)</span></span>
+              <input type="text" name="company" autocomplete="organization" placeholder="Company name" />
+            </label>
+            <label class="field">
+              <span>Service required</span>
+              <select name="service" required>
+                <option value="">Select a service</option>
+                <option value="ai-agents">AI agent development</option><option value="workflow-automation">Business workflow automation</option><option value="lead-management">Lead management automation</option><option value="customer-support">AI customer support</option><option value="crm-integrations">CRM & business integrations</option><option value="not-sure">Not sure yet — help me decide</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>The process you want automated</span>
+            <textarea name="message" required placeholder="What happens today, which tools are involved, roughly how many hours a week it takes."></textarea>
+            <span class="hint">The more specific you are, the more useful the first reply will be.</span>
+          </label>
+          
+            <label class="field">
+              <span>Budget range <span class="hint">(optional)</span></span>
+              <select name="budget"><option value="">Prefer not to say</option><option value="under-2k">Under $2,000</option><option value="2k-5k">$2,000 – $5,000</option><option value="5k-15k">$5,000 – $15,000</option><option value="15k-plus">$15,000+</option><option value="retainer">Ongoing retainer</option></select>
+            </label>
+          <div class="honeypot" aria-hidden="true">
+            <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="form-status" id="formStatus" aria-live="polite"></div>
+          <div>
+            <button class="btn btn-primary btn-lg" type="submit">Send enquiry</button>
+            <p class="hint" style="margin-top:12px">We reply to business enquiries within one working day.
+               No newsletters, no automated drip.</p>
+          </div>
+        </div>
+      </form></div>
+        <aside class="detail-aside reveal">
+          <h2>Direct email</h2>
+          <p style="font-size:.92rem"><a href="mailto:contact@elitebotstudios.me" style="color:var(--blue)">contact@elitebotstudios.me</a></p>
+          <h2>Response time</h2>
+          <p style="font-size:.92rem">Business enquiries are answered within one working day, Monday to Friday.</p>
+          <h2>What happens next</h2>
+          <ul class="outcome-list">
+            <li>We read your description and reply with a straight answer: whether automation fits, and which service it falls under.</li>
+            <li>If it fits, we offer a 20-minute discovery call to map the workflow.</li>
+            <li>If it does not, we say why — and what we would do instead.</li>
+          </ul>
+          <h2>Before you send</h2>
+          <p style="font-size:.9rem">Helpful details: the tools involved, how often the process runs, roughly how long it
+             takes each time, and who owns it today.</p>
+        </aside>
+      </div>
+    </section>
+    
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <div>
-        <p class="footer-tag">Embedded Intelligence · Real-World Power</p>
-        <p>An independent engineering initiative exploring embedded systems, power electronics, and intelligent hardware through practical designs, simulations, prototypes, and documented projects.</p>
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+          <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="30" height="34" alt="" decoding="async" loading="lazy" />
+          <span class="brand-text">Elite Bot <b>Studios</b></span>
+        </a>
+        <p>We design intelligent AI automation systems that remove repetitive work, speed up operations and help teams scale without adding headcount.</p>
+        <a class="foot-mail" href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>
       </div>
-      <div>
-        <h3>Explore</h3>
-        <ul class="footer-links">
-          <li><a href="/projects.html">Projects</a></li>
-          <li><a href="/expertise.html">Expertise</a></li>
-          <li><a href="/lab.html">Engineering Lab</a></li>
-          <li><a href="/tools.html">Engineering Tools</a></li>
-          <li><a href="/services.html">Collaboration</a></li>
-          <li><a href="/about.html">About</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Connect</h3>
-        <ul class="footer-links">
-          <li><a href="/contact.html">Contact</a></li>
-          <li><!--email_off--><a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a><!--/email_off--></li>
-          <li><a href="/privacy.html">Privacy</a></li>
-          <li><a href="/terms.html">Terms</a></li>
-          <li><a href="/cookies.html">Cookies</a></li>
-        </ul>
-      </div>
+      <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Company</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work & demos</a></li><li><a href="/book-call.html">Book a discovery call</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
     </div>
-    <div class="wrap footer-bottom">
-      <span>Pakistan · Independent engineering initiative</span>
-      <span>&copy; 2026 Elite Bot Studios</span>
+    <div class="foot-base">
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios. AI automation agency.</span>
+      <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-
-  <script src="/assets/site.js?v=19ee34ac" defer></script>
-</body>
-</html>
+  <script src="/assets/site.js?v=f2594ef1" defer></script>
+  <script>
+  /* Google Analytics 4 — measurement ID preserved from the previous build
+     (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor
+     interacts, so the measurement tag never competes with LCP. */
+  (function () {
+    var GA_ID = 'G-HLQ4G5HBMZ';
+    var loaded = false;
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID, { anonymize_ip: true, send_page_view: true });
+    }
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 6000 });
+    else setTimeout(load, 6000);
+    ['scroll', 'pointerdown', 'keydown'].forEach(function (evt) {
+      window.addEventListener(evt, load, { once: true, passive: true });
+    });
+  })();
+  </script>

@@ -1,12 +1,12 @@
 {
-  "name": "Elite Bot Studios",
+  "name": "Elite Bot Studios — AI Automation Agency",
   "short_name": "EliteBot",
-  "description": "An independent engineering portfolio exploring embedded systems, power electronics, and intelligent hardware.",
+  "description": "AI automation agency building AI agents, workflow automation, lead management systems and CRM integrations.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#080B10",
-  "theme_color": "#080B10",
+  "background_color": "#07080B",
+  "theme_color": "#07080B",
   "lang": "en",
   "icons": [
     { "src": "/assets/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },

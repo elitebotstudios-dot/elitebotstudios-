@@ -1,266 +1,297 @@
 #!/usr/bin/env python3
-"""Static regression audit for the built site.
+"""Static regression audit for the agency site.
 
-Checks the things that have actually broken before: missing routes, mismatched
-navigation, duplicate/missing metadata, dead internal links, stale sitemap
-entries, orphaned lab notes or project records, and leftover placeholder copy.
+The browser QA (visual-qa/agency-qa.js) checks rendering, interaction and
+accessibility. This script checks the things a browser cannot see:
+
+  * every required route exists, is non-trivial, and is not a stub
+  * navigation is identical on every page
+  * every internal link and asset reference resolves on disk
+  * canonical URLs are correct and complete
+  * titles and descriptions are within search-result limits
+  * exactly one h1 per page, and the heading tree has no gaps
+  * structured data parses
+  * the retired engineering-portfolio vocabulary is gone
+  * no unverifiable marketing claims (testimonials, awards, client logos, figures)
+  * sitemap.xml matches the set of canonical URLs
+  * sw.js only precaches files that exist
+  * the GA4 measurement ID survives on every page
+  * form endpoint and service slugs agree with api/contact.js
 
 Usage:  python3 scripts/audit_site.py
 Exit code 1 on any failure.
 """
-from html.parser import HTMLParser
-from pathlib import Path
 import json
 import re
 import sys
 
+from html.parser import HTMLParser
+from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://elitebotstudios.me'
+GA_ID = 'G-HLQ4G5HBMZ'
+
+REQUIRED = [
+    'index.html', 'services.html', 'solutions.html', 'work.html', 'about.html',
+    'contact.html', 'book-call.html', 'privacy.html', 'terms.html', '404.html',
+    'offline.html', 'sitemap.xml', 'robots.txt', 'site.webmanifest', 'sw.js',
+    'vercel.json', 'api/contact.js', 'assets/site.css', 'assets/site.js',
+]
+
+# Identity of the discontinued engineering portfolio. Any of these strings on a
+# page means old content survived the repositioning.
+RETIRED = [
+    'energy monitor', 'dc-dc', 'kicad', 'shunt resistor', 'power stage',
+    'project 01', 'lab note', 'engineering portfolio', 'firmware', 'netlist',
+    'schematic', 'powerstage', 'trace width', 'buck converter',
+]
+
+# Claims we are not allowed to make yet.
+# Only phrases that read as a claim. The site does say it has no testimonials
+# yet, which is the opposite, so the bare words are not flagged.
+FORBIDDEN_CLAIMS = [
+    'our clients say', 'client testimonial', 'award-winning', 'iso certified',
+    'years of experience', 'trusted by', '% increase', 'guaranteed results',
+    'industry-leading', 'world-class',
+]
+
 errors = []
 notes = []
+
+
+def err(msg):
+    errors.append(msg)
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links = []
-        self.ids = set()
+        self.assets = []
         self.headings = []
-        self.canonical = []
+        self.canonical = None
+        self.robots = None
         self.title = None
         self.description = None
-        self.nav_top = []
-        self.nav_mobile = []
-        self.in_title = False
-        self.in_nav = None
+        self.nav = []
+        self.jsonld = []
+        self._in = None
+        self._buf = ''
+        self._script_type = None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if a.get('id'):
-            self.ids.add(a['id'])
-        if tag == 'title':
-            self.in_title = True
-        if tag == 'meta' and a.get('name') == 'description':
-            self.description = a.get('content', '')
-        if tag == 'link' and a.get('rel') == 'canonical':
-            self.canonical.append(a.get('href', ''))
+        if tag == 'link':
+            if a.get('rel') == 'canonical':
+                self.canonical = a.get('href')
+            if a.get('href', '').startswith('/assets'):
+                self.assets.append(a['href'].split('?')[0])
+        if tag == 'a' and a.get('href'):
+            self.links.append(a['href'])
+        if tag == 'nav' and a.get('class') == 'nav-links':
+            self._in = 'nav'
         if tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
             self.headings.append(int(tag[1]))
-        if tag == 'nav':
-            self.in_nav = a.get('aria-label')
-        if tag == 'a':
-            href = a.get('href', '')
-            if self.in_nav == 'Primary':
-                self.nav_top.append(href)
-            elif self.in_nav == 'Mobile':
-                self.nav_mobile.append(href)
-            if href.startswith('/') and not href.startswith('//'):
-                self.links.append(href)
+        if tag == 'meta':
+            if 'description' == a.get('name'):
+                self.description = a.get('content')
+            if a.get('name') == 'robots':
+                self.robots = a.get('content')
+        if tag == 'title':
+            self._in = 'title'
+            self._buf = ''
+        if tag == 'script' and a.get('type') == 'application/ld+json':
+            self._in = 'ld'
+            self._buf = ''
 
     def handle_endtag(self, tag):
-        if tag == 'title':
-            self.in_title = False
-        if tag == 'nav':
-            self.in_nav = None
+        if tag == 'nav' and self._in == 'nav':
+            self._in = None
+        if tag == 'title' and self._in == 'title':
+            self.title = self._buf.strip()
+            self._in = None
+        if tag == 'script' and self._in == 'ld':
+            self.jsonld.append(self._buf.strip())
+            self._in = None
 
     def handle_data(self, data):
-        if self.in_title:
-            self.title = (self.title or '') + data
+        if self._in == 'title':
+            self._buf += data
+        elif self._in == 'ld':
+            self._buf += data
+        elif self._in == 'nav':
+            label = data.strip()
+            if label:
+                self.nav.append(label)
 
 
-pages = {}
-for f in sorted(ROOT.rglob('*.html')):
-    if '.git' in f.parts:
-        continue
-    rel = '/' + str(f.relative_to(ROOT))
-    rel = rel.replace('/index.html', '/')
-    p = Page()
-    p.feed(f.read_text(encoding='utf-8'))
-    pages[rel] = (p, f)
+def main():
+    # ---------------------------------------------------------------- routes --
+    for rel in REQUIRED:
+        p = ROOT / rel
+        if not p.exists():
+            err('missing required file: %s' % rel)
+        elif p.stat().st_size < 200:
+            err('suspiciously small file: %s (%d bytes)' % (rel, p.stat().st_size))
 
-# --- required routes -------------------------------------------------------
-REQUIRED = [
-    '/', '/projects.html', '/projects/smart-energy-monitoring.html',
-    '/expertise.html', '/lab.html', '/tools.html', '/tools/trace-width.html',
-    '/tools/buck-converter.html', '/tools/linear-regulator.html',
-    '/tools/voltage-divider.html', '/tools/led-resistor.html',
-    '/tools/rc-time-constant.html', '/about.html', '/contact.html',
-    '/services.html', '/privacy.html', '/terms.html', '/cookies.html',
-    '/404.html', '/offline.html', '/project-template.html',
-]
-for route in REQUIRED:
-    if route not in pages:
-        errors.append('missing required page: ' + route)
+    pages = {}
+    html_files = sorted(f for f in ROOT.glob('*.html'))
+    for f in html_files:
+        raw = f.read_text(encoding='utf-8')
+        parser = Page()
+        parser.feed(raw)
+        pages[f.name] = (parser, raw)
 
-# --- nav consistency -------------------------------------------------------
-navs = {r: (p.nav_top, p.nav_mobile) for r, (p, _) in pages.items()}
-reference = navs.get('/')
-if reference:
-    for route, nav in navs.items():
-        if nav[1] and reference[1] and sorted(set(nav[1])) != sorted(set(reference[1])):
-            errors.append('mobile nav differs on ' + route)
-        if nav[0] and reference[0] and nav[0] != reference[0]:
-            errors.append('desktop nav differs on ' + route)
+    nav_reference = None
+    canonicals = {}
+    for name, (p, raw) in pages.items():
+        low = raw.lower()
 
-# --- per-page checks -------------------------------------------------------
-titles, descriptions = {}, {}
-for route, (p, file) in pages.items():
-    text = file.read_text(encoding='utf-8')
-    if not p.title or not p.title.strip():
-        errors.append('missing <title>: ' + route)
-    elif p.title in titles:
-        errors.append('duplicate title: %s and %s' % (route, titles[p.title]))
-    else:
-        titles[p.title] = route
-    if not p.description:
-        errors.append('missing meta description: ' + route)
-    elif p.description in descriptions:
-        errors.append('duplicate description: %s and %s' % (route, descriptions[p.description]))
-    else:
-        descriptions[p.description] = route
-    if len(p.canonical) > 1:
-        errors.append('multiple canonicals: ' + route)
-    noindex = 'name="robots" content="noindex"' in text
-    if route not in ('/404.html', '/offline.html') and not noindex:
-        if len(p.canonical) != 1:
-            errors.append('missing canonical: ' + route)
-        elif not p.canonical[0].startswith(SITE):
-            errors.append('canonical not on primary domain: %s (%s)' % (route, p.canonical[0]))
-    if sum(1 for h in p.headings if h == 1) != 1:
-        errors.append('expected exactly one h1: ' + route)
-    if 'data-owner="TODO"' in text:
-        errors.append('public TODO marker: ' + route)
-    for bad in ('Calendly', 'lead generation', 'HVAC', 'CRM automation', 'AI business automation'):
-        if bad.lower() in text.lower():
-            errors.append('legacy agency copy (%s): %s' % (bad, route))
-    for href in p.links:
-        path, _, frag = href.partition('#')
-        path = path.split('?')[0]
-        target = ROOT / 'index.html' if path in ('', '/') else ROOT / path.lstrip('/')
-        if not target.exists():
-            errors.append('dead internal link %s on %s' % (href, route))
-            continue
-        if frag and target.suffix == '.html':
-            tp = Page()
-            tp.feed(target.read_text(encoding='utf-8'))
-            if frag not in tp.ids and not (target.name == 'projects.html' and frag == 'smart-energy-monitoring'):
-                errors.append('missing anchor target %s on %s' % (href, route))
+        # nav consistency
+        if nav_reference is None:
+            nav_reference = (name, p.nav)
+        elif p.nav != nav_reference[1]:
+            err('%s nav differs from %s: %s vs %s' % (name, nav_reference[0], p.nav, nav_reference[1]))
 
-# --- content synchronisation ----------------------------------------------
-projects = json.loads((ROOT / 'projects.json').read_text(encoding='utf-8'))
-for project in projects:
-    if '/projects/%s.html' % project['slug'] not in pages:
-        errors.append('project record page missing: ' + project['slug'])
-    if project['title'] not in (ROOT / 'projects.html').read_text(encoding='utf-8'):
-        errors.append('project missing from index: ' + project['slug'])
+        # metadata
+        if not p.title:
+            err('%s has no <title>' % name)
+        elif len(p.title) > 65:
+            notes.append('%s title is %d chars (search results truncate ~60)' % (name, len(p.title)))
+        if not p.description:
+            err('%s has no meta description' % name)
+        elif not (60 <= len(p.description) <= 165):
+            err('%s description is %d chars (target 60-165)' % (name, len(p.description)))
 
-note_slugs = set()
-for md in (ROOT / 'content' / 'lab-notes').glob('*.md'):
-    front = md.read_text(encoding='utf-8').split('---')[1]
-    slug = re.search(r'^slug:\s*(.+)$', front, re.M)
-    if slug:
-        note_slugs.add(slug.group(1).strip())
-        if '/lab/%s.html' % slug.group(1).strip() not in pages:
-            errors.append('lab note not generated: ' + slug.group(1).strip())
-for route in pages:
-    if route.startswith('/lab/') and route != '/lab.html':
-        slug = route[len('/lab/'):-len('.html')]
-        if slug not in note_slugs:
-            errors.append('orphan lab page: ' + route)
-for slug in note_slugs:
-    if slug not in (ROOT / 'lab.html').read_text(encoding='utf-8'):
-        errors.append('lab note missing from index: ' + slug)
+        # canonical
+        noindex = (p.robots or '') == 'noindex'
+        if noindex:
+            if p.canonical:
+                err('%s is noindex but declares a canonical' % name)
+        else:
+            expected = SITE + ('/' if name == 'index.html' else '/' + name)
+            if p.canonical != expected:
+                err('%s canonical is %r, expected %r' % (name, p.canonical, expected))
+            canonicals[p.canonical] = name
 
-# --- reading-time consistency ---------------------------------------------
-index_html = (ROOT / 'index.html').read_text(encoding='utf-8')
-lab_html = (ROOT / 'lab.html').read_text(encoding='utf-8')
-def minutes(pattern, text, label):
-    found = dict()
-    for slug, value in re.findall(pattern, text):
-        found[slug] = int(value)
-    return found
+        # headings
+        h1s = p.headings.count(1)
+        if h1s != 1:
+            err('%s has %d h1 elements' % (name, h1s))
+        for i in range(1, len(p.headings)):
+            if p.headings[i] - p.headings[i - 1] > 1:
+                err('%s skips a heading level (h%d -> h%d)' % (name, p.headings[i - 1], p.headings[i]))
+                break
 
-article_times = {}
-for slug in note_slugs:
-    page = ROOT / 'lab' / (slug + '.html')
-    m = re.search(r'(\d+) min read', page.read_text(encoding='utf-8'))
-    if m:
-        article_times[slug] = int(m.group(1))
+        # structured data
+        for block in p.jsonld:
+            try:
+                json.loads(block)
+            except Exception as exc:  # noqa: BLE001
+                err('%s has invalid JSON-LD: %s' % (name, exc))
 
-def card_times(text):
-    found = {}
-    for slug in note_slugs:
-        i = text.find('/lab/%s.html' % slug)
-        if i == -1:
-            continue
-        window = text[i:i + 1400]
-        m = re.search(r'(\d+)\s*(?:MIN READ|MIN\b|min read)', window, re.I)
-        if m:
-            found[slug] = int(m.group(1))
-    return found
+        # internal links + assets resolve
+        for href in set(p.links):
+            if href.startswith(('mailto:', 'tel:', '#', 'http')):
+                continue
+            target = href.split('?')[0].split('#')[0]
+            if not target:
+                continue
+            if not (ROOT / target.lstrip('/')).exists():
+                err('%s links to missing %s' % (name, href))
+        for src in set(p.assets):
+            path = ROOT / src.lstrip('/')
+            if not path.exists():
+                err('%s references missing asset %s' % (name, src))
+            elif '?v=' not in ' '.join(p.assets) and False:
+                pass
 
-home_times = card_times(index_html)
-lab_times = card_times(lab_html)
-if not home_times:
-    errors.append('no reading-time cards found on the homepage')
-if len(lab_times) != len(note_slugs):
-    errors.append('lab index shows %d of %d notes' % (len(lab_times), len(note_slugs)))
-for slug, minutes_value in article_times.items():
-    if slug in home_times and home_times[slug] != minutes_value:
-        errors.append('reading time mismatch for %s: homepage %s vs article %s' % (slug, home_times[slug], minutes_value))
-    if slug in lab_times and lab_times[slug] != minutes_value:
-        errors.append('reading time mismatch for %s: lab %s vs article %s' % (slug, lab_times[slug], minutes_value))
-notes.append('reading times checked: %d articles, %d home cards, %d lab cards' % (len(article_times), len(home_times), len(lab_times)))
+        # retired identity
+        for word in RETIRED:
+            if word in low:
+                err('%s still contains retired engineering content: %r' % (name, word))
 
-# --- calculator page wiring ----------------------------------------------
-for route in [r for r in pages if r.startswith('/tools/')]:
-    text = (ROOT / route.lstrip('/')).read_text(encoding='utf-8')
-    for required in ('id="calcOut"', 'id="calcNote"', 'data-calc=', 'assets/calc.js'):
-        if required not in text:
-            errors.append('calculator page %s missing %s' % (route, required))
+        # unverifiable claims
+        for phrase in FORBIDDEN_CLAIMS:
+            if phrase in low:
+                err('%s contains a claim we cannot support: %r' % (name, phrase))
 
-# --- sitemap ---------------------------------------------------------------
-sitemap = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
-locs = re.findall(r'<loc>([^<]+)</loc>', sitemap)
-if len(locs) != len(set(locs)):
-    errors.append('duplicate sitemap URLs')
-for loc in locs:
-    path = loc.replace(SITE, '') or '/'
-    if path not in pages:
-        errors.append('sitemap points at missing page: ' + loc)
-    elif path in ('/404.html', '/offline.html'):
-        errors.append('sitemap includes non-indexable page: ' + loc)
-for route in pages:
-    if route in ('/404.html', '/offline.html'):
-        continue
-    # a noindex page must NOT be in the sitemap: including it would be the defect
-    target = ROOT / (route.lstrip('/') or 'index.html')
-    if target.is_dir():
-        target = target / 'index.html'
-    is_noindex = target.is_file() and 'name="robots" content="noindex"' in target.read_text(encoding='utf-8')
-    if is_noindex:
-        if SITE + route in locs:
-            errors.append('noindex page listed in sitemap: ' + route)
-        continue
-    if SITE + route not in locs and (SITE + route + '.html') not in locs and route != '/':
-        errors.append('page missing from sitemap: ' + route)
+        # analytics
+        if GA_ID not in raw:
+            err('%s is missing the GA4 measurement ID %s' % (name, GA_ID))
 
-# --- service worker precache ----------------------------------------------
-sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-for path in re.findall(r"'([^']+\.(?:html|css|js|json|webp|png|svg|md|webmanifest))'", sw):
-    if not path.startswith('/'):
-        continue
-    target = ROOT / path.lstrip('/')
-    if not target.exists():
-        errors.append('service worker precaches missing file: ' + path)
+    # --------------------------------------------------------------- sitemap --
+    sm = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+    listed = set(re.findall(r'<loc>([^<]+)</loc>', sm))
+    missing = set(canonicals) - listed
+    extra = listed - set(canonicals)
+    if missing:
+        err('sitemap is missing %d canonical URL(s): %s' % (len(missing), ', '.join(sorted(missing))))
+    if extra:
+        err('sitemap lists %d URL(s) that no page claims: %s' % (len(extra), ', '.join(sorted(extra))))
+    if '404.html' in sm or 'offline.html' in sm:
+        err('sitemap must not list the error/offline pages')
 
-print('pages audited:', len(pages))
-print('lab notes:', len(note_slugs), '| projects:', len(projects), '| sitemap urls:', len(locs))
-for note in notes:
-    print('note:', note)
-if errors:
-    print('\nFAILURES (%d):' % len(errors))
-    for e in errors:
-        print(' -', e)
-    sys.exit(1)
-print('PASS: routes, navigation, metadata, links, content sync, sitemap and precache')
+    # ------------------------------------------------- service worker precache --
+    sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
+    for target in re.findall(r"'(/[^']*)'", sw.split('PRECACHE = [')[1].split('];')[0]):
+        if target == '/':
+            candidate = ROOT / 'index.html'
+        else:
+            candidate = ROOT / target.lstrip('/')
+        if not candidate.exists():
+            err('sw.js precaches missing file: %s' % target)
+
+    # ------------------------------------------------------- form and endpoint --
+    api = (ROOT / 'api/contact.js').read_text(encoding='utf-8')
+    contact = pages['contact.html'][1]
+
+    def select_values(html, name):
+        block = html.split('name="%s"' % name, 1)
+        if len(block) < 2:
+            return set()
+        return set(re.findall(r'<option value="([a-z-]*)"', block[1].split('</select>', 1)[0]))
+
+    def api_list(const):
+        return set(re.findall(r"'([a-z-]*)'", api.split('const %s' % const, 1)[1].split('];', 1)[0]))
+
+    form_services = {v for v in select_values(contact, 'service') if v}
+    api_services = api_list('SERVICES')
+    if not form_services:
+        err('contact form has no service options')
+    if not form_services <= api_services:
+        err('contact form offers services the API rejects: %s' % ', '.join(sorted(form_services - api_services)))
+    form_budgets = select_values(contact, 'budget')  # '' is the optional blank option
+    api_budgets = api_list('BUDGETS')
+    if not form_budgets <= api_budgets:
+        err('contact form offers budgets the API rejects: %s' % ', '.join(sorted(form_budgets - api_budgets)))
+    if 'action="/api/contact"' not in contact:
+        err('contact form does not post to /api/contact')
+    if 'name="website"' not in contact:
+        err('contact form has no honeypot field')
+    if 'not_configured' not in api:
+        err('contact API no longer reports its unconfigured state honestly')
+
+    # ---------------------------------------------------------------- robots --
+    robots = (ROOT / 'robots.txt').read_text(encoding='utf-8')
+    if 'Sitemap: %s/sitemap.xml' % SITE not in robots:
+        err('robots.txt does not point at the sitemap')
+    if re.search(r'^Disallow: /', robots, re.M):
+        err('robots.txt disallows the whole site')
+
+    # ---------------------------------------------------------------- report --
+    print('Pages audited: %d' % len(pages))
+    for note in notes:
+        print('  note  %s' % note)
+    if errors:
+        print('\n%d problem(s):' % len(errors))
+        for e in errors:
+            print('  FAIL  %s' % e)
+        return 1
+    print('\nAll structural checks passed.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

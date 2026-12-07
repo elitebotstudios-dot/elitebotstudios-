@@ -1,10 +1,12 @@
 # Elite Bot Studios — robots.txt
-# Updated 2026-11-05 (engineering portfolio refresh)
+# Updated 2026-08-22 (AI automation agency relaunch)
 
 User-agent: *
 Allow: /
 
 # The whole site is indexable. No paths are disallowed.
+# /api/ returns JSON and is not useful to a crawler, but it is not sensitive
+# either, so it needs no rule.
 
 # AI answer-engine crawlers are explicitly welcome.
 User-agent: GPTBot

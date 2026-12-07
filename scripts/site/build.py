@@ -1,50 +1,44 @@
 # -*- coding: utf-8 -*-
-"""Generates every page of elitebotstudios.me from one shell, so the nav,
-footer, head and metadata can never drift apart between pages."""
-import os, re
+"""Generates every page of elitebotstudios.me from one shell.
+
+The shell, the navigation, the footer, the head and the structured data live
+here so they can never drift apart between pages. Page bodies live in
+pages_agency.py.
+
+This replaces the engineering-portfolio generator. The previous site is
+preserved in git at branch `archive/engineering-portfolio` and in
+`elitebotstudios-engineering-portfolio-20261107.tar.gz`; nothing was destroyed.
+"""
+import hashlib
+import os
+import re
 
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = str(ROOT)
 SITE = 'https://elitebotstudios.me'
-SITE_BUILD = 'EBS-2026.11.07-R16'
+SITE_BUILD = 'EBS-AGENCY-2026.08.22-R1'
 EMAIL = 'contact@elitebotstudios.me'
-TAGLINE = 'Embedded Intelligence · Real-World Power'
-ONELINER = ('An independent engineering initiative exploring embedded systems, power electronics, and '
-            'intelligent hardware through practical designs, simulations, prototypes, and documented projects.')
 
-GH_ICON = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
-           '<path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34'
-           '-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 '
-           '2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45'
-           '-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.4 9.4 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4'
-           '.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69'
-           '.48A10 10 0 0 0 12 2z"/></svg>')
+BRAND = 'Elite Bot Studios'
+TAGLINE = 'AI Automation Agency'
+ONELINER = ('We design intelligent AI automation systems that remove repetitive work, '
+            'speed up operations and help teams scale without adding headcount.')
 
-LI_ICON = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
-           '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-.95 1.83'
-           '-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.6c0-1.34-.02-3.06-1.87-3.06-1.87 0-2.16 1.45'
-           '-2.16 2.96V21H9z"/></svg>')
-
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- #
 # Asset fingerprinting.
 #
-# None of these filenames are content-hashed, and a CDN or browser that has
-# already cached /assets/site.css will keep serving it long after the file
-# changes. Appending ?v=<content hash> gives every revision its own URL, so a
-# changed file is fetched immediately and an unchanged one is never
-# re-downloaded. Without this, a stylesheet fix can be invisible for days.
-# ---------------------------------------------------------------------------
-import hashlib, os as _os
-
-ASSET_ROOT = str(ROOT)
+# Filenames are not content-hashed, and a CDN or browser that has already cached
+# /assets/site.css would keep serving it long after the file changes. Appending
+# ?v=<content hash> gives every revision its own URL.
+# --------------------------------------------------------------------------- #
 _hashes = {}
 
 
 def asset(rel):
-    """Return /assets/... with a short content hash appended."""
     rel = rel.lstrip('/')
-    path = _os.path.join(ASSET_ROOT, rel)
+    path = os.path.join(str(ROOT), rel)
     if rel not in _hashes:
         try:
             with open(path, 'rb') as fh:
@@ -54,12 +48,44 @@ def asset(rel):
     return '/%s?v=%s' % (rel, _hashes[rel])
 
 
-# ---------------------------------------------------------------------------
-# Structured data. One @graph, emitted by every page that carries schema, so
-# the organisation is described identically wherever it appears. Kept here and
-# not inline in the pages, because pages are regenerated and would otherwise
-# silently lose it.
-# ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- #
+# Navigation. One list, used by the header, the mobile menu and the footer.
+# --------------------------------------------------------------------------- #
+NAV = [
+    ('Services', '/services.html'),
+    ('Solutions', '/solutions.html'),
+    ('Work', '/work.html'),
+    ('About', '/about.html'),
+    ('Contact', '/contact.html'),
+]
+
+FOOTER_COLUMNS = [
+    ('Services', [
+        ('AI agent development', '/services.html#agents'),
+        ('Workflow automation', '/services.html#workflows'),
+        ('Lead management', '/services.html#leads'),
+        ('AI customer support', '/services.html#support'),
+        ('CRM integrations', '/services.html#integrations'),
+    ]),
+    ('Solutions', [
+        ('Real estate', '/solutions.html#real-estate'),
+        ('Marketing agencies', '/solutions.html#agencies'),
+        ('Lead generation', '/solutions.html#lead-generation'),
+        ('Customer support', '/solutions.html#support'),
+        ('Small business operations', '/solutions.html#operations'),
+    ]),
+    ('Company', [
+        ('About', '/about.html'),
+        ('Work & demos', '/work.html'),
+        ('Book a discovery call', '/book-call.html'),
+        ('Contact', '/contact.html'),
+    ]),
+]
+
+# --------------------------------------------------------------------------- #
+# Structured data. One @graph emitted by every page so the organisation reads
+# the same wherever it appears.
+# --------------------------------------------------------------------------- #
 SCHEMA_GRAPH = r'''{
   "@context": "https://schema.org",
   "@graph": [
@@ -70,31 +96,61 @@ SCHEMA_GRAPH = r'''{
       "url": "https://elitebotstudios.me/",
       "email": "contact@elitebotstudios.me",
       "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "An independent engineering initiative focused on embedded systems, power electronics, and intelligent hardware, explored through practical designs, simulations, prototypes, and documented projects."
+      "description": "An AI automation agency building AI agents, workflow automation, lead management systems and CRM integrations for small and medium-sized businesses.",
+      "areaServed": [
+        { "@type": "Country", "name": "United States" },
+        { "@type": "Country", "name": "United Kingdom" },
+        { "@type": "Country", "name": "Australia" },
+        { "@type": "Country", "name": "Germany" }
+      ],
+      "knowsAbout": [
+        "AI agent development", "workflow automation", "n8n", "Make", "lead qualification",
+        "CRM integration", "HubSpot", "customer support automation", "API integration"
+      ]
     },
     {
       "@type": "WebSite",
       "@id": "https://elitebotstudios.me/#website",
       "url": "https://elitebotstudios.me/",
       "name": "Elite Bot Studios",
-      "inLanguage": "en",
-      "publisher": { "@id": "https://elitebotstudios.me/#organization" }
+      "publisher": { "@id": "https://elitebotstudios.me/#organization" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://elitebotstudios.me/#service",
+      "name": "Elite Bot Studios",
+      "description": "AI automation agency: AI agents, business workflow automation, lead management, AI customer support and CRM integrations.",
+      "url": "https://elitebotstudios.me/",
+      "email": "contact@elitebotstudios.me",
+      "areaServed": ["US", "GB", "AU", "DE"],
+      "serviceType": [
+        "AI agent development",
+        "Business workflow automation",
+        "Lead management automation",
+        "AI customer support",
+        "CRM and business integrations"
+      ]
     }
   ]
 }'''
 
-NAV_LINKS = [('/projects.html', 'Projects'), ('/expertise.html', 'Expertise'),
-             ('/lab.html', 'Engineering Lab'), ('/about.html', 'About'), ('/tools.html', 'Tools')]
+
+def _nav_links(current, cls=''):
+    out = []
+    for label, href in NAV:
+        active = ' aria-current="page"' if href == current else ''
+        out.append('<a href="%s" class="%s"%s>%s</a>' % (href, cls, active, label))
+    return ''.join(out)
 
 
 def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png',
          jsonld=None, canonical=None):
-    # canonical='' means the page must not declare one (404, offline)
-    no_canon = canonical == ''
-    canon = (SITE + path) if canonical is None else canonical
-    ld = ''
-    if jsonld:
-        ld = '\n  <script type="application/ld+json">\n  %s\n  </script>\n' % jsonld
+    """The <head> for every page. Title and description are required."""
+    canon = canonical or (SITE + path)
+    canon_tag = '<link rel="canonical" href="%s" />' % canon if path not in ('/404.html', '/offline.html') else '<meta name="robots" content="noindex" />'
+    ogurl_tag = '<meta property="og:url" content="%s" />' % canon
+    schema = jsonld or SCHEMA_GRAPH
     return '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,155 +159,128 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <title>{title}</title>
   <meta name="description" content="{desc}" />
 {canon_tag}
+{ogurl_tag}
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
-{ogurl_tag}
   <meta property="og:image" content="{site}{og}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Elite Bot Studios — Power. Control. Intelligence." />
+  <meta property="og:image:alt" content="Elite Bot Studios — AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
   <meta name="twitter:image" content="{site}{og}" />
-  <meta name="twitter:image:alt" content="Elite Bot Studios — Power. Control. Intelligence." />
+  <meta name="twitter:image:alt" content="Elite Bot Studios — AI automation agency" />
 
   <link rel="icon" href="{fav32}" sizes="32x32" />
   <link rel="icon" href="{fav16}" sizes="16x16" />
   <link rel="apple-touch-icon" href="{apple}" />
   <link rel="manifest" href="{manifest}" />
-  <meta name="theme-color" content="#080B10" />
+  <meta name="theme-color" content="#07080B" />
   <meta name="ebs-build" content="{build_id}" />
 
+  <link rel="preload" href="{css_href}" as="style" />
   <link rel="stylesheet" href="{css_href}" />
-{extra}
-  <!-- GA4 is queued immediately, then loaded in idle time so it does not compete with the first render. -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){{dataLayer.push(arguments);}}
-    gtag('js', new Date());
-    gtag('config', 'G-HLQ4G5HBMZ');
-    (function deferAnalytics(){{
-      var started = false;
-      function load() {{
-        if (started) return;
-        started = true;
-        var script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-HLQ4G5HBMZ';
-        document.head.appendChild(script);
-      }}
-      setTimeout(function () {{
-        if ('requestIdleCallback' in window) requestIdleCallback(load, {{ timeout: 2000 }});
-        else load();
-      }}, 6000);
-    }})();
-  </script>{ld}</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  {extra}
+  <script type="application/ld+json">
+{schema}
+  </script>
+</head>
 '''.format(title=title, desc=desc, canon=canon, site=SITE, og=og_image, build_id=SITE_BUILD,
-           extra=extra_head, ld=ld,
-           css_href=asset('assets/site.css'),
-           fav32=asset('assets/favicon-32x32.png'),
-           fav16=asset('assets/favicon-16x16.png'),
-           apple=asset('assets/apple-touch-icon.png'),
-           manifest=asset('site.webmanifest'),
-           canon_tag=('' if no_canon else '<link rel="canonical" href="%s" />' % canon),
-           ogurl_tag=('' if no_canon else '<meta property="og:url" content="%s" />' % canon))
+           fav32=asset('assets/favicon-32x32.png'), fav16=asset('assets/favicon-16x16.png'),
+           apple=asset('assets/apple-touch-icon.png'), manifest=asset('site.webmanifest'),
+           css_href=asset('assets/site.css'), extra=extra_head, schema=schema,
+           canon_tag=canon_tag, ogurl_tag=ogurl_tag)
 
 
 def header(current):
-    def link(href, label):
-        cur = ' aria-current="page"' if href == current else ''
-        return '        <a href="%s"%s>%s</a>' % (href, cur, label)
-    desktop = '\n'.join(link(h, l) for h, l in NAV_LINKS)
-    mobile = '\n'.join('          <li>%s</li>' % link(h, l).strip()
-                       for h, l in NAV_LINKS + [('/contact.html', 'Contact')])
-    mark = ('<img class="brand-mark" src="%s" alt="" width="42" height="48" '
-            'decoding="async" />' % asset('assets/logo-mark.webp'))
+    """Site header: brand, primary navigation, single conversion CTA."""
     return '''
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a class="brand" href="/">
-        %s
-        <span class="brand-word">Elite Bot Studios</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+        <img class="brand-mark" src="{mark}" width="34" height="38" alt="" decoding="async" />
+        <span class="brand-text">Elite Bot <b>Studios</b></span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-%s
-      </nav>
+      <nav class="nav-links" id="navLinks" aria-label="Primary">{links}</nav>
       <div class="nav-actions">
-        <a class="btn btn-amber" href="/contact.html">Contact</a>
-        <button class="hamburger" type="button" id="navToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <a class="btn btn-ghost nav-login" href="/book-call.html">Book a call</a>
+        <a class="btn btn-primary nav-cta" href="/contact.html">Start a project</a>
+        <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
-    <div class="mobile-menu" id="mobileMenu" data-open="false">
-      <nav aria-label="Mobile">
-        <ul>
-%s
-        </ul>
-      </nav>
-    </div>
   </header>
-''' % (mark, desktop, mobile)
+'''.format(mark=asset('assets/logo-mark.webp'), links=_nav_links(current))
 
 
 def footer():
+    cols = []
+    for title, links in FOOTER_COLUMNS:
+        cols.append('<div class="foot-col"><h2>%s</h2><ul>%s</ul></div>' % (
+            title, ''.join('<li><a href="%s">%s</a></li>' % (h, l) for l, h in links)))
     return '''
-  <footer class="footer">
-    <div class="wrap footer-grid">
-      <div>
-        <p class="footer-tag">%s</p>
-        <p>%s</p>
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+          <img class="brand-mark" src="{mark}" width="30" height="34" alt="" decoding="async" loading="lazy" />
+          <span class="brand-text">Elite Bot <b>Studios</b></span>
+        </a>
+        <p>{oneliner}</p>
+        <a class="foot-mail" href="mailto:{email}">{email}</a>
       </div>
-      <div>
-        <h3>Explore</h3>
-        <ul class="footer-links">
-          <li><a href="/projects.html">Projects</a></li>
-          <li><a href="/expertise.html">Expertise</a></li>
-          <li><a href="/lab.html">Engineering Lab</a></li>
-          <li><a href="/tools.html">Engineering Tools</a></li>
-          <li><a href="/services.html">Collaboration</a></li>
-          <li><a href="/about.html">About</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Connect</h3>
-        <ul class="footer-links">
-          <li><a href="/contact.html">Contact</a></li>
-          <li><!--email_off--><a href="mailto:%s">%s</a><!--/email_off--></li>
-          <li><a href="/privacy.html">Privacy</a></li>
-          <li><a href="/terms.html">Terms</a></li>
-          <li><a href="/cookies.html">Cookies</a></li>
-        </ul>
-      </div>
+      {cols}
     </div>
-    <div class="wrap footer-bottom">
-      <span>Pakistan · Independent engineering initiative</span>
-      <span>&copy; 2026 Elite Bot Studios</span>
+    <div class="foot-base">
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios. AI automation agency.</span>
+      <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-
-  <script src="%s" defer></script>
-</body>
-</html>
-''' % (TAGLINE, ONELINER, EMAIL, EMAIL, asset('assets/site.js'))
-
-
-def write(path, html):
-    html='\n'.join(line.rstrip() for line in html.splitlines())+'\n'
-    full = os.path.join(OUT, path.lstrip('/'))
-    os.makedirs(os.path.dirname(full), exist_ok=True)
-    with open(full, 'w', encoding='utf-8') as f:
-        f.write(html)
-    print('  wrote', path, len(html), 'bytes')
+  <script src="{js}" defer></script>
+  <script>
+  /* Google Analytics 4 — measurement ID preserved from the previous build
+     (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor
+     interacts, so the measurement tag never competes with LCP. */
+  (function () {{
+    var GA_ID = 'G-HLQ4G5HBMZ';
+    var loaded = false;
+    function load() {{
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {{ window.dataLayer.push(arguments); }};
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID, {{ anonymize_ip: true, send_page_view: true }});
+    }}
+    if ('requestIdleCallback' in window) requestIdleCallback(load, {{ timeout: 6000 }});
+    else setTimeout(load, 6000);
+    ['scroll', 'pointerdown', 'keydown'].forEach(function (evt) {{
+      window.addEventListener(evt, load, {{ once: true, passive: true }});
+    }});
+  }})();
+  </script>
+'''.format(mark=asset('assets/logo-mark.webp'), oneliner=ONELINER, email=EMAIL,
+           cols=''.join(cols), js=asset('assets/site.js'))
 
 
 def page(title, desc, path, body, jsonld=None, extra_head='', canonical=None):
-    return write(path, head(title, desc, path, extra_head=extra_head, jsonld=jsonld,
-                            canonical=canonical)
+    return write(path, head(title, desc, path, extra_head=extra_head, jsonld=jsonld, canonical=canonical)
                  + header(path) + '\n  <main id="main">\n' + body + '\n  </main>\n' + footer())
+
+
+def write(path, content):
+    target = Path(OUT + path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding='utf-8')
+    print('  wrote %-46s %6d bytes' % (path, len(content)))
+    return content
