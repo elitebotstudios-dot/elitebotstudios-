@@ -277,8 +277,14 @@ def footer():
 
 
 def page(title, desc, path, body, jsonld=None, extra_head='', canonical=None):
+    # Email addresses are published on purpose: this is an email-first business and
+    # visitors without JavaScript still need to read the address in <noscript>.
+    # Cloudflare's Scrape Shield would rewrite every visible address to
+    # "[email protected]" and every mailto to /cdn-cgi/l/email-protection. These two
+    # HTML comments are Cloudflare's documented opt-out; harmless anywhere else.
     return write(path, head(title, desc, path, extra_head=extra_head, jsonld=jsonld, canonical=canonical)
-                 + header(path) + '\n  <main id="main">\n' + body + '\n  </main>\n' + footer())
+                 + header(path) + '\n  <!--email_off--><main id="main">\n' + body + '\n  </main><!--/email_off-->\n'
+                 + footer())
 
 
 def write(path, content):
