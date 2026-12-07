@@ -1,190 +1,276 @@
 # -*- coding: utf-8 -*-
 """Page bodies: home, services, solutions.
 
-Copy rules for this file (enforced by hand, checked by scripts/audit_site.py):
-  * no invented client names, logos, testimonials or performance figures
-  * no claim that a service is live unless it is implemented and tested
-  * every demonstration is labelled as a demonstration
+Copy rules enforced here and checked by scripts/audit_site.py:
+  * no invented clients, logos, testimonials, figures or certifications
+  * no claim that something is live unless it is implemented and tested
+  * plain business English: no "revolutionary / cutting-edge / next-generation /
+    limitless / game-changing / seamless / unlock / supercharge"
+  * every CTA describes what the visitor can actually do
 """
-from build import page, write, EMAIL
+from build import page, EMAIL
 
 # --------------------------------------------------------------------------- #
-# Shared fragments
+# Diagrams.
+#
+# Everything here is drawn as SVG in the page, not sourced as an image, so it
+# stays sharp, prints, and can be read by a screen reader. Numbered badges
+# correspond to the <ol class="notes"> list printed beside each figure.
 # --------------------------------------------------------------------------- #
-ICONS = {
-    'agent': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/>'
-             '<path d="M12 3v4M8.5 12.5h.01M15.5 12.5h.01M9 16h6"/></svg>',
-    'workflow': '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/>'
-                '<rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/><path d="M6 9v6a3 3 0 0 0 3 3h3"/></svg>',
-    'leads': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>',
-    'support': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 1 0-3.2 6.4L21 20l-.9-3A7.9 7.9 0 0 0 21 12z"/>'
-               '<path d="M9 11h6M9 14.5h4"/></svg>',
-    'crm': '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/>'
-           '<path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>',
-    'clock': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-    'shield': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 8-7 9-4-1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
-    'chart': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-    'plug': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-6 6 6 6 0 0 1-6-6z"/><path d="M12 18v3"/></svg>',
-}
 
-# The hero visual: a real workflow shape, drawn rather than screenshotted.
-HERO_FLOW = '''
-<svg class="flow-svg" viewBox="0 0 460 344" role="img" aria-label="Automation flow diagram: a form submission is enriched, scored by an AI agent, written to the CRM, and a reply is drafted for human approval.">
+# Hero figure: the same enquiry handled two ways.
+FIG_ENQUIRY = '''
+<svg viewBox="0 0 400 304" role="img" aria-label="One enquiry handled manually, and handled by an automated pipeline">
+  <desc>Two lanes. Today: the enquiry is read by hand, pasted into a spreadsheet, entered in the CRM, and the
+  follow-up depends on someone remembering. With a system: a webhook fires, the lead is enriched and scored, written
+  to the CRM with an owner assigned, and a reply is drafted for a person to approve.</desc>
   <defs>
-    <linearGradient id="flowLine" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#7C5CFF" stop-opacity=".9"/>
-      <stop offset="100%" stop-color="#3B9EFF" stop-opacity=".5"/>
-    </linearGradient>
-    <linearGradient id="flowFill" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#161A23"/>
-      <stop offset="100%" stop-color="#10131A"/>
-    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5F5B53"/>
+    </marker>
+    <marker id="arGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C9A227"/>
+    </marker>
   </defs>
 
-  <path d="M96 46 V62 H230 V82" fill="none" stroke="url(#flowLine)" stroke-width="1.5"/>
-  <path d="M230 126 V150 H122 V176" fill="none" stroke="url(#flowLine)" stroke-width="1.5"/>
-  <path d="M230 150 H338 V176" fill="none" stroke="url(#flowLine)" stroke-width="1.5"/>
-  <path d="M122 210 V234 H230 V250" fill="none" stroke="url(#flowLine)" stroke-width="1.5"/>
-  <path d="M338 210 V234 H230" fill="none" stroke="url(#flowLine)" stroke-width="1.5"/>
+  <text x="0" y="12" fill="#8E8A81" font-family="ui-monospace, Menlo, monospace" font-size="8.5" letter-spacing="1.2">TODAY — FIVE HAND-OFFS</text>
 
-  <g>
-    <rect x="26" y="18" width="140" height="28" rx="7" fill="url(#flowFill)" stroke="#2A3240"/>
-    <circle cx="42" cy="32" r="4" fill="#7C5CFF"/>
-    <text x="54" y="36" fill="#A4AFBF" font-family="ui-monospace, Menlo, monospace" font-size="10.5">form.submitted</text>
+  <g stroke="#3A3A40" fill="#121213">
+    <rect x="2" y="24" width="94" height="28"/>
+    <rect x="100" y="24" width="94" height="28"/>
+    <rect x="198" y="24" width="94" height="28"/>
+    <rect x="296" y="24" width="94" height="28"/>
+  </g>
+  <g fill="#A8A39A" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="middle">
+    <text x="49" y="42">enquiry</text>
+    <text x="147" y="42">read by hand</text>
+    <text x="245" y="42">sheet</text>
+    <text x="343" y="42">CRM</text>
+  </g>
+  <g stroke="#5F5B53" stroke-width="1">
+    <line x1="96" y1="38" x2="106" y2="38" marker-end="url(#ar)"/>
+    <line x1="194" y1="38" x2="206" y2="38" marker-end="url(#ar)"/>
+    <line x1="292" y1="38" x2="304" y2="38" marker-end="url(#ar)"/>
   </g>
 
-  <g>
-    <rect x="152" y="82" width="156" height="44" rx="8" fill="url(#flowFill)" stroke="#3A4660"/>
-    <text x="168" y="101" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Enrich lead</text>
-    <text x="168" y="116" fill="#8895A8" font-family="ui-monospace, Menlo, monospace" font-size="9">company · source</text>
+  <path d="M343 58 Q343 78 245 78 Q49 78 49 58" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#ar)"/>
+  <text x="200" y="94" fill="#8E8A81" font-family="Georgia, serif" font-style="italic" font-size="10" text-anchor="middle">the follow-up, when somebody remembers</text>
+
+  <text x="0" y="130" fill="#C9A227" font-family="ui-monospace, Menlo, monospace" font-size="8.5" letter-spacing="1.2">WITH A SYSTEM — ONE HAND-OFF</text>
+
+  <g stroke="#4A4636" fill="#16160F">
+    <rect x="2" y="142" width="94" height="28"/>
+    <rect x="100" y="142" width="94" height="28"/>
+    <rect x="198" y="142" width="94" height="28"/>
+    <rect x="296" y="142" width="94" height="28"/>
+  </g>
+  <g fill="#F2EFE8" font-family="ui-monospace, Menlo, monospace" font-size="10" text-anchor="middle">
+    <text x="49" y="160">webhook</text>
+    <text x="147" y="160">enrich, score</text>
+    <text x="245" y="160">CRM + owner</text>
+    <text x="343" y="160">reply drafted</text>
+  </g>
+  <g stroke="#C9A227" stroke-width="1">
+    <line x1="96" y1="156" x2="106" y2="156" marker-end="url(#arGold)"/>
+    <line x1="194" y1="156" x2="206" y2="156" marker-end="url(#arGold)"/>
+    <line x1="292" y1="156" x2="306" y2="156" marker-end="url(#arGold)"/>
   </g>
 
-  <g>
-    <rect x="48" y="176" width="148" height="34" rx="8" fill="url(#flowFill)" stroke="#3A4660"/>
-    <text x="64" y="198" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">AI agent scores fit</text>
-  </g>
+  <line x1="4" y1="52" x2="4" y2="142" stroke="#3A3A40" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="200" y="192" fill="#8E8A81" font-family="Georgia, serif" font-style="italic" font-size="10" text-anchor="middle">the same enquiry, the same form, the same person approving</text>
 
-  <g>
-    <rect x="266" y="176" width="144" height="34" rx="8" fill="url(#flowFill)" stroke="#3A4660"/>
-    <text x="282" y="198" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Write to CRM</text>
-  </g>
-
-  <g>
-    <rect x="152" y="250" width="156" height="44" rx="8" fill="url(#flowFill)" stroke="#7C5CFF" stroke-opacity=".55"/>
-    <text x="168" y="269" fill="#F5F7FA" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Reply drafted</text>
-    <text x="168" y="284" fill="#8895A8" font-family="ui-monospace, Menlo, monospace" font-size="9">human approves</text>
-  </g>
-
-  <g opacity=".6">
-    <text x="26" y="322" fill="#6F7C90" font-family="ui-monospace, Menlo, monospace" font-size="9.5">n8n · webhook → agent → HubSpot → Gmail</text>
+  <line x1="0" y1="206" x2="400" y2="206" stroke="#26262B"/>
+  <line x1="0" y1="268" x2="400" y2="268" stroke="#26262B"/>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="9.5">
+    <text x="0" y="226" fill="#8E8A81">first reply</text>
+    <text x="120" y="226" fill="#A8A39A">hours, or days</text>
+    <text x="0" y="248" fill="#8E8A81">first reply</text>
+    <text x="120" y="248" fill="#C9A227">seconds, still approved by a person</text>
+    <text x="0" y="288" fill="#8E8A81">records created</text>
+    <text x="120" y="288" fill="#A8A39A">one, if nobody forgets</text>
   </g>
 </svg>
 '''
 
+# Services 02: the pipeline we build, with its failure branches drawn in.
+FIG_PIPELINE = '''
+<svg viewBox="0 0 520 400" role="img" aria-label="Lead intake pipeline with its failure branches">
+  <desc>A lead arrives from a form, ad or portal. It is validated, enriched, matched against existing records,
+  scored, written to the CRM with an owner, and a follow-up is scheduled. Invalid payloads and duplicates branch off
+  to their own handling instead of being dropped.</desc>
+  <defs>
+    <marker id="par" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5F5B53"/>
+    </marker>
+    <marker id="parGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C9A227"/>
+    </marker>
+  </defs>
+
+  <g fill="#121213" stroke="#3A3A40">
+    <rect x="140" y="8" width="196" height="30"/>
+    <rect x="140" y="66" width="196" height="30"/>
+    <rect x="140" y="124" width="196" height="30"/>
+    <rect x="140" y="182" width="196" height="30"/>
+    <rect x="140" y="240" width="196" height="30"/>
+    <rect x="140" y="298" width="196" height="30"/>
+    <rect x="140" y="356" width="196" height="30"/>
+  </g>
+  <g fill="#F2EFE8" font-family="ui-monospace, Menlo, monospace" font-size="10">
+    <text x="156" y="27">form · ad · portal</text>
+    <text x="156" y="85">validate + normalise</text>
+    <text x="156" y="143">enrich: company, source</text>
+    <text x="156" y="201">match existing records</text>
+    <text x="156" y="259">score against criteria</text>
+    <text x="156" y="317">CRM record + owner</text>
+    <text x="156" y="375">follow-up scheduled</text>
+  </g>
+  <g stroke="#C9A227" stroke-width="1">
+    <line x1="238" y1="38" x2="238" y2="63" marker-end="url(#parGold)"/>
+    <line x1="238" y1="96" x2="238" y2="121" marker-end="url(#parGold)"/>
+    <line x1="238" y1="154" x2="238" y2="179" marker-end="url(#parGold)"/>
+    <line x1="238" y1="212" x2="238" y2="237" marker-end="url(#parGold)"/>
+    <line x1="238" y1="270" x2="238" y2="295" marker-end="url(#parGold)"/>
+    <line x1="238" y1="328" x2="238" y2="353" marker-end="url(#parGold)"/>
+  </g>
+
+  <g stroke="#5F5B53" stroke-dasharray="3 4" fill="none">
+    <path d="M336 81 H416" marker-end="url(#par)"/>
+    <path d="M336 197 H416" marker-end="url(#par)"/>
+  </g>
+  <g fill="#8E8A81" font-family="ui-monospace, Menlo, monospace" font-size="8.5">
+    <rect x="416" y="66" width="100" height="30" fill="#0E0E10" stroke="#3A3A40"/>
+    <text x="424" y="84">reject + alert</text>
+    <rect x="416" y="182" width="100" height="30" fill="#0E0E10" stroke="#3A3A40"/>
+    <text x="424" y="200">merge, no re-add</text>
+  </g>
+
+  <g font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#C9A227">
+    <circle cx="126" cy="81" r="9" fill="none" stroke="#C9A227" stroke-opacity=".45"/>
+    <text x="122.5" y="84.5">1</text>
+    <circle cx="126" cy="197" r="9" fill="none" stroke="#C9A227" stroke-opacity=".45"/>
+    <text x="122.5" y="200.5">2</text>
+    <circle cx="126" cy="255" r="9" fill="none" stroke="#C9A227" stroke-opacity=".45"/>
+    <text x="122.5" y="258.5">3</text>
+    <circle cx="126" cy="371" r="9" fill="none" stroke="#C9A227" stroke-opacity=".45"/>
+    <text x="122.5" y="374.5">4</text>
+  </g>
+</svg>
+'''
+
+ICONS = {}
+
 SERVICE_CARDS = [
-    ('agents', 'AI Agent Development', 'agent',
-     'Custom agents that read context, make decisions and take action inside the tools you already use — '
-     'not a chat window bolted onto your website.',
-     ['Custom agents', 'Knowledge assistants', 'Internal ops agents']),
-    ('workflows', 'Business Workflow Automation', 'workflow',
-     'The repetitive multi-step work between your apps, rebuilt as a reliable automated pipeline with '
-     'error handling and a human in the loop where it matters.',
-     ['n8n', 'Make', 'Webhooks', 'API integrations']),
-    ('leads', 'Lead Management Automation', 'leads',
-     'Every enquiry captured, enriched, scored and routed — with follow-up that happens on time, '
-     'every time, instead of when someone remembers.',
-     ['Capture', 'Qualification', 'Routing', 'Follow-up']),
-    ('support', 'AI Customer Support', 'support',
-     'Inbound questions classified, answered from your own documentation, and escalated to a person '
-     'the moment the answer stops being obvious.',
-     ['Classification', 'Draft replies', 'Human handoff']),
-    ('integrations', 'CRM & Business Integrations', 'crm',
-     'One source of truth. We connect HubSpot, Google Workspace, your CRM and third-party APIs so data '
-     'stops being copied between tabs.',
-     ['HubSpot', 'Google Workspace', 'REST APIs', 'Custom sync']),
+    ('agents', 'AI agent development'),
+    ('workflows', 'Business workflow automation'),
+    ('leads', 'Lead management automation'),
+    ('support', 'AI customer support'),
+    ('integrations', 'CRM and business integrations'),
 ]
 
 PROBLEMS = [
-    ('Enquiries answered hours later',
-     'A lead that waits until tomorrow is usually a lead that has already spoken to somebody else.'),
-    ('Data copied between tabs',
-     'The same information typed into a form, a spreadsheet, the CRM and an invoice. Every copy is a chance to get it wrong.'),
-    ('Follow-up that depends on memory',
-     'Without an owner and a trigger, the third touch never happens and the pipeline quietly leaks.'),
-    ('Support inbox that scales with headcount',
-     'Every new customer adds more messages, so the answer is always another hire.'),
-    ('Reporting assembled by hand',
-     'Numbers pulled together the week before a meeting, out of date the moment they are printed.'),
-    ('Automation nobody can maintain',
-     'A workflow built once, in an account nobody owns, that breaks the day one API changes.'),
+    ('The second follow-up never gets sent.',
+     'Most teams send the first reply reliably and the third one almost never. The pipeline looks healthy at the top '
+     'and leaks quietly at the bottom, and nobody can say exactly where because there is no record of the attempt.',
+     'Enquiries that were one conversation away from being a customer.'),
+    ('The same record lives in four places.',
+     'A form, a spreadsheet, the CRM and an inbox all hold a version of the same customer. Every copy is typed by '
+     'somebody, and every typing is a chance to spell the company name differently.',
+     'Reporting takes a morning to agree on, every time.'),
+    ('The same six questions arrive every day.',
+     'Opening hours, delivery times, pricing, availability, returns, invoices. The answers do not change, but a '
+     'person still retypes them, and the queue grows while they sleep.',
+     'Support capacity that grows with every new customer.'),
+    ('The weekly report is built by hand.',
+     'Someone exports three CSVs on a Friday afternoon, pastes them together and fixes the formatting. It is out of '
+     'date by Monday, and it stops completely when that person is away.',
+     'Decisions made on numbers nobody quite trusts.'),
+    ('The process lives in one person.',
+     'The workflow only exists in the head of whoever set it up. When they take a fortnight off, the automation — '
+     'and the workaround — goes with them.',
+     'A business that cannot run without one person present.'),
 ]
 
 PROCESS = [
-    ('Map the workflow',
-     'We look at what actually happens today — the tools, the handoffs, the exceptions — and write it down before we change anything.'),
-    ('Design the system',
-     'You get a scope: what gets automated, what stays manual, what it touches, how failures are handled, and what it costs.'),
-    ('Build and test',
-     'We implement, then run it against real cases — including the awkward ones — before it goes anywhere near live data.'),
-    ('Hand over and support',
-     'Documentation, walkthrough, and the workflow exported into an account you own. No black boxes, no lock-in.'),
+    ('Week 1', 'Map what happens today',
+     'We watch the process run: the tools, the handoffs, the exceptions, and the parts that only work because '
+     'somebody checks at the right moment.',
+     'A written process map with every step and exception'),
+    ('Week 1–2', 'Agree the scope',
+     'You get a short document: what will be automated, what will stay manual and why, what it touches, how failures '
+     'are handled, and a fixed price.',
+     'A priced scope you can approve, reject or take elsewhere'),
+    ('Week 2–4', 'Build and test it',
+     'The system is built in your accounts, then run against real historical cases — including the awkward ones — '
+     'before it touches live work.',
+     'A working system plus the test cases used to check it'),
+    ('Handover', 'Document and hand over',
+     'A walkthrough, written documentation of every branch, and the workflow exported into an account you control. '
+     'Defect fixes for 30 days after launch.',
+     'Documentation, an export, and a recorded walkthrough')
 ]
 
 FAQ_HOME = [
-    ('What exactly does an AI automation agency do?',
-     'We find the repetitive, rule-heavy work inside a business — lead handling, follow-up, support replies, data entry '
-     'between systems — and replace it with automated systems that run the same way every time. The output is a workflow '
-     'that saves hours each week and a decision trail you can audit, not a chatbot on a landing page.'),
-    ('How is this different from hiring a developer or using Zapier ourselves?',
-     'A developer builds what you describe; we start by working out what should be automated and what should not. Off-the-shelf '
-     'tools handle simple two-step automations well. The work we do sits where a workflow has decisions, exceptions, several '
-     'systems and a need for error handling — the part that usually breaks when it is built ad hoc.'),
-    ('Do you work with tools we already use?',
-     'Yes. The most common stack we build on is n8n, Make, HubSpot, Google Workspace (Sheets, Gmail), Slack and plain REST APIs. '
-     'If a tool has an API, it can usually be connected. If it does not, we will tell you before you pay for anything.'),
-    ('How do you handle data privacy and access?',
-     'We work with the minimum access needed to build the system, use environment variables for credentials rather than hard-coded '
-     'keys, and keep credentials in the client’s own accounts wherever possible. Data handling and retention are agreed in writing '
-     'before the build starts.'),
-    ('What does a project cost and how long does it take?',
-     'Scope decides both. A single automation is typically a short engagement; a multi-system setup with an AI agent takes longer. '
-     'After the discovery call you get a fixed scope with a price and a delivery window — not an open-ended hourly estimate.'),
-    ('What happens after launch?',
-     'You get documentation, a walkthrough and the exported workflows in an account you control. If you want ongoing monitoring '
-     'and changes, we offer that as a separate arrangement rather than bundling it in silently.'),
+    ('What do you actually build?',
+     'Automation that sits between the tools a business already uses. Practically: a lead arrives and is scored and '
+     'routed without anyone touching it; a support email is answered from your own documentation or escalated with '
+     'the history attached; a customer is written into the CRM once instead of four times; a report is assembled on '
+     'a schedule instead of by hand. The build is usually n8n or Make for the workflow, plus a small service of our '
+     'own where the logic does not fit a no-code step.'),
+    ('How is this different from doing it ourselves in Zapier?',
+     'If the process is two steps and never changes, do it yourself — it will be cheaper and you will not need us. '
+     'The work we take on is where a workflow has decisions, exceptions, several systems, a need for error handling, '
+     'and a business cost when it silently stops. That is the part that usually fails when it is built in an '
+     'afternoon.'),
+    ('Do you need access to our accounts?',
+     'Yes, the minimum needed to build: usually a workflow tool, the CRM, and the inbox or helpdesk involved. Where '
+     'the platform supports it we work in your own account rather than ours, so the system is yours from the first '
+     'day and nothing stops working if you stop working with us.'),
+    ('How long does a project take?',
+     'A single workflow is measured in days to a couple of weeks. A multi-system build with an agent and a CRM '
+     'integration is measured in weeks. You get the estimate with the scope, before any build starts, and the '
+     'estimate is what we hold ourselves to.'),
+    ('What happens when something breaks?',
+     'Every workflow we build has an explicit failure path: retries, then an alert to a named person, and a human '
+     'fallback so the work still gets done. You also get 30 days of defect fixes after launch. If you want ongoing '
+     'monitoring after that, it is a separate arrangement, not something bundled in quietly.'),
+    ('Do you work outside the US, UK, Australia and Germany?',
+     'Those are where most of our conversations happen because the time-zone overlap makes calls practical, but the '
+     'work is remote and written by default. Enquiries from anywhere are answered the same way.'),
 ]
 
 
-def cta_band(title='Tell us which process is costing you the most hours.',
-             text='A 20-minute discovery call is enough to work out whether automation is the right answer — '
-                  'and if it is not, we will say so.',
-             primary=('/book-call.html', 'Book a discovery call'),
+# --------------------------------------------------------------------------- #
+# Shared fragments
+# --------------------------------------------------------------------------- #
+def cta_band(title='Which process is costing you the most hours?',
+             text='Tell us how it runs today. We will tell you what is worth automating, what is not, and what it '
+                  'would take.',
+             primary=('/book-call.html', 'Request a discovery call'),
              secondary=('/contact.html', 'Send an enquiry')):
     return '''
-    <section class="cta-band">
-      <div class="wrap cta-inner reveal">
-        <h2>{title}</h2>
-        <p>{text}</p>
-        <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="{ph}">{pl}</a>
-          <a class="btn btn-ghost btn-lg" href="{sh}">{sl}</a>
+    <section class="cta">
+      <div class="wrap cta-inner">
+        <div class="reveal">
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+        <div class="cta-actions reveal">
+          <a class="btn btn-gold btn-lg" href="{ph}">{pl}</a>
+          <a class="btn btn-outline btn-lg" href="{sh}">{sl}</a>
         </div>
       </div>
     </section>'''.format(title=title, text=text, ph=primary[0], pl=primary[1], sh=secondary[0], sl=secondary[1])
 
 
-def faq_block(items, heading='Questions we get asked before a project starts.'):
+def faq_block(items, idx='06', title='Questions worth asking before you automate anything.'):
     rows = ''.join(
         '<details{open_attr}><summary>{q}</summary><div class="faq-body">{a}</div></details>'.format(
             q=q, a=a, open_attr=' open' if i == 0 else '')
         for i, (q, a) in enumerate(items))
     return '''
-    <div class="section-head reveal">
-      <h2>{heading}</h2>
-    </div>
-    <div class="faq reveal">
-      {rows}
-    </div>'''.format(heading=heading, rows=rows)
+      <p class="slabel">{idx} <span>{title}</span></p>
+      <div class="faq reveal">{rows}</div>'''.format(idx=idx, title=title, rows=rows)
 
 
 def faq_schema(items):
@@ -197,148 +283,158 @@ def faq_schema(items):
     }, indent=2)
 
 
-def _service_cards():
-    cards = []
-    for anchor, title, icon, desc, tags in SERVICE_CARDS:
-        cards.append('''
-        <article class="card reveal">
-          <div class="card-icon">{icon}</div>
-          <h3>{title}</h3>
-          <p>{desc}</p>
-          <div class="card-tags">{tags}</div>
-          <a class="card-link" href="/services.html#{anchor}">How it works <span aria-hidden="true">→</span></a>
-        </article>'''.format(icon=ICONS[icon], title=title, desc=desc,
-                              tags=''.join('<span class="tag">%s</span>' % t for t in tags), anchor=anchor))
-    return ''.join(cards)
-
-
 # --------------------------------------------------------------------------- #
 # Home
 # --------------------------------------------------------------------------- #
 def home():
+    problems = ''.join(
+        '<li><span class="n">0%d</span><div><h3>%s</h3><p>%s</p></div>'
+        '<div class="aside-note"><b>What it costs</b>%s</div></li>' % (i + 1, h, p, cost)
+        for i, (h, p, cost) in enumerate(PROBLEMS))
+
+    index = ''.join(
+        '<li><a href="/services.html#%s"><span class="n">0%d</span><span class="t">%s</span>'
+        '<span class="d">%s</span><span class="a" aria-hidden="true">&rarr;</span></a></li>' % (anchor, i + 1, title, desc)
+        for i, (anchor, title, desc) in enumerate([
+            ('agents', 'AI agent development',
+             'A defined job, the sources it needs, and limits on what it may do alone. Used for research, triage, '
+             'drafting and lookups rather than as a chat widget.'),
+            ('workflows', 'Business workflow automation',
+             'The multi-step copying between your apps, rebuilt in n8n or Make with real error handling and a human '
+             'fallback where the decision matters.'),
+            ('leads', 'Lead management automation',
+             'Enquiries captured from every channel, enriched, scored against criteria agreed with you, then routed '
+             'with a follow-up schedule attached.'),
+            ('support', 'AI customer support',
+             'Inbound questions classified and answered from your own documentation, with escalation to a person the '
+             'moment the answer stops being obvious.'),
+            ('integrations', 'CRM and business integrations',
+             'One system of record per entity, enforced by integration rather than by policy, with deduplication and '
+             'a change log.'),
+        ]))
+
+    timeline = ''.join(
+        '<div><p class="when">%s</p><h3>%s</h3><p>%s</p>'
+        '<p class="deliverable"><b>You get</b><br />%s</p></div>' % row
+        for row in PROCESS)
+
     body = '''
     <section class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">AI automation agency · US · UK · AU · DE</p>
-          <h1>Automate smarter.<br />Operate faster.<br /><em>Scale without limits.</em></h1>
-          <p class="hero-lede">We build intelligent automation systems that help businesses save time, reduce repetitive
-          work, capture more leads and scale operations — without hiring for every new process.</p>
+        <div>
+          <p class="hero-kicker">Elite Bot Studios &middot; Automation studio</p>
+          <h1>The work that repeats itself should not need a person.</h1>
+          <p class="hero-lede">We build automation for small and mid-sized companies: lead handling, follow-up,
+          support replies, and the copying between your CRM, inbox and spreadsheets. We scope it, build it, test it
+          against real cases, and hand it over in accounts you own.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/book-call.html">Book a discovery call</a>
-            <a class="btn btn-ghost btn-lg" href="/services.html">Explore our solutions</a>
+            <a class="btn btn-gold btn-lg" href="/book-call.html">Request a discovery call</a>
+            <a class="btn btn-outline btn-lg" href="/services.html">Read how the systems work</a>
           </div>
-          <p class="hero-note">
-            <span>Fixed scope before you commit</span>
-            <span>You own the systems we build</span>
-            <span>No lock-in</span>
-          </p>
-        </div>
-        <div class="hero-visual">
-          <div class="flow-card">
-            <div class="flow-head">
-              <span class="flow-title">Example pipeline</span>
-              <span class="flow-live">running</span>
-            </div>
-            {flow}
+          <div class="hero-facts">
+            <div><b>Engagements</b>Fixed scope and a price, agreed before any build starts.</div>
+            <div><b>Handover</b>Workflows, documentation and credentials in your accounts.</div>
+            <div><b>Where</b>United States, United Kingdom, Australia, Germany. Remote by default.</div>
           </div>
         </div>
+        <figure class="figure">
+          <div class="figure-head">
+            <span class="figure-title">One enquiry, two ways</span>
+            <span class="figure-note">fig. 01</span>
+          </div>
+          {fig}
+          <figcaption>The upper lane is what we usually find when a business describes its lead process. The lower
+          lane is what we build. The form, the CRM and the person approving the reply do not change.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section section--band">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Where the hours go</p>
-          <h2>Most businesses do not have a growth problem. They have an operations problem.</h2>
-          <p>Before anything is built, we look for the work that is repeated every week, follows rules, and still
-             depends on a person remembering to do it.</p>
+        <p class="slabel">01 <span>Where the hours go</span></p>
+        <div class="head">
+          <h2>Five things we find in almost every business we talk to.</h2>
+          <p>None of these are technology problems. They are process problems that happen to be fixable with
+             technology, which is why the first part of any project is writing the process down.</p>
         </div>
-        <div class="problems">
+        <ul class="ledger ledger--3col reveal">
           {problems}
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="services-preview">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Core services</p>
-          <h2>Five things we build, and nothing outside them.</h2>
-          <p>We are not a general web agency. Every engagement is a system that captures, decides, routes or
-             reports — implemented in the tools your team already opens each morning.</p>
-        </div>
-        <div class="grid grid-3">
-          {cards}
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Process</p>
-          <h2>Four steps from “we do this by hand” to a system that runs itself.</h2>
-        </div>
-        <div class="process">
-          {process}
-        </div>
+        </ul>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Featured demonstrations</p>
-          <h2>See the logic before you commission the build.</h2>
-          <p>These are demonstrations we built to show how we think — clearly labelled, and honest about what is
-             running versus what is specified. None of them is presented as client work.</p>
+        <p class="slabel">02 <span>What we build</span></p>
+        <div class="head">
+          <h2>Five services, and nothing outside them.</h2>
+          <p>We are not a web agency and we do not resell software. Each engagement is a system that captures,
+             decides, routes or reports — built in the tools your team already opens every morning.</p>
         </div>
-        <div class="grid grid-2">
-          <article class="card reveal">
-            <span class="badge badge-live">Working demonstration</span>
-            <h3 style="margin-top:16px">AI lead qualification engine</h3>
-            <p>A scoring model that reads a lead’s budget, timeline, fit, size and source, then decides whether to
-               route to a call, a nurture sequence, or nothing at all. The weights are visible on the page — try it.</p>
-            <div class="card-tags"><span class="tag">Lead scoring</span><span class="tag">Routing rules</span><span class="tag">Reply drafting</span></div>
-            <a class="card-link" href="/work.html#lead-qualification">Open the demo <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="card reveal">
-            <span class="badge badge-spec">Specification</span>
-            <h3 style="margin-top:16px">Automated CRM lead management</h3>
-            <p>The full pipeline around the scorer: capture from any form, enrich, deduplicate, write to HubSpot or
-               Sheets, then trigger the follow-up sequence and the internal notification.</p>
-            <div class="card-tags"><span class="tag">HubSpot</span><span class="tag">Webhooks</span><span class="tag">Google Sheets</span></div>
-            <a class="card-link" href="/work.html#crm-management">Read the specification <span aria-hidden="true">→</span></a>
-          </article>
+        <ul class="index reveal">{index}</ul>
+      </div>
+    </section>
+
+    <section class="section section--band">
+      <div class="wrap">
+        <p class="slabel">03 <span>How a project runs</span></p>
+        <div class="head">
+          <h2>Four steps, and you can stop after any of them.</h2>
+          <p>The first two steps exist so you can decide not to build anything. If the process is not worth
+             automating, that is a cheaper answer and we will give it.</p>
+        </div>
+        <div class="timeline reveal">{timeline}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="slabel">04 <span>What exists so far</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <h2>One system you can use right now. Four specifications you can read in full.</h2>
+            <p style="color:var(--ink-dim);margin-top:14px">We are a new studio, so there is no client wall on this
+               site and no testimonials we have not earned. What there is: a lead qualification engine that runs in
+               your browser with its scoring weights printed on the page, and four written specifications for the
+               systems we build most often — CRM lead management, support triage, follow-up and appointment booking.</p>
+            <p style="color:var(--ink-dim)">Each one says plainly what is built, what is a demonstration, and what a
+               real build would add.</p>
+            <p style="margin-top:22px"><a class="arrow-link" href="/work.html">Open the demonstration <span
+               aria-hidden="true">&rarr;</span></a></p>
+          </div>
+          <div class="note reveal">
+            <h3>How we label things on this site</h3>
+            <ul>
+              <li><strong>Working</strong> — runs here, in your browser, today.</li>
+              <li><strong>Specification</strong> — designed and published, not built, not sold.</li>
+              <li><strong>Not claimed</strong> — anything we cannot show you evidence for.</li>
+            </ul>
+            <p style="margin-top:14px;color:var(--ink-faint);font-size:.85rem">When this page has client work on it,
+               it will say so, and the client will have agreed to it.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt">
-      <div class="wrap feature-split">
-        <div class="reveal">
-          <p class="eyebrow">Why Elite Bot Studios</p>
-          <h2 style="margin-bottom:18px">A small studio that would rather build the right system than a big one.</h2>
-          <p style="color:var(--muted);margin-bottom:26px">There is no sales team here and no template stack we sell
-             to everyone. The work starts with your process, and the measure of success is whether the hours you were
-             losing each week are actually gone.</p>
-          <ul class="checklist">
-            <li><span><strong>Scope before code.</strong> You approve what will be automated, what will not, and what it costs before a build starts.</span></li>
-            <li><span><strong>Systems you own.</strong> Workflows are exported into accounts you control, with documentation you can hand to any developer.</span></li>
-            <li><span><strong>Failure handling is part of the build.</strong> Retries, alerts and a human fallback are designed in, not bolted on after the first outage.</span></li>
-            <li><span><strong>Plain answers.</strong> If a request is better served by a cheaper tool, a different approach, or simply not automating it, we say so.</span></li>
-          </ul>
-        </div>
-        <div class="reveal">
-          <div class="flow-card" style="padding:22px">
-            <div class="flow-head"><span class="flow-title">What a handover includes</span></div>
-            <ul class="outcome-list" style="margin-top:4px">
-              <li>Workflow documentation with every branch and exception written down</li>
+    <section class="section section--band">
+      <div class="wrap">
+        <p class="slabel">05 <span>Working with us</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <p class="pull">A studio this size is a deliberate choice: you talk to the person who scopes the work and
+               the person who builds it.</p>
+            <p style="color:var(--ink-dim);margin-top:22px">There is no account layer and no proposal written by
+               somebody who will not be involved. The first call is twenty minutes and free. It exists to work out
+               whether automation is the right answer for your case — including when it is not.</p>
+          </div>
+          <div class="reveal">
+            <h3 style="font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:14px">What every handover includes</h3>
+            <ul class="bullets">
+              <li>Written documentation of every branch, exception and failure path</li>
               <li>Credentials stored in your accounts, referenced as environment variables</li>
               <li>A recorded walkthrough of the live system</li>
-              <li>Test cases you can re-run after any change</li>
-              <li>30 days of defect fixes after launch</li>
+              <li>The test cases we used, so you can re-run them after any change</li>
+              <li>Thirty days of defect fixes after launch</li>
             </ul>
           </div>
         </div>
@@ -348,21 +444,15 @@ def home():
     <section class="section">
       <div class="wrap">{faq}</div>
     </section>
-    '''.format(
-        flow=HERO_FLOW,
-        problems=''.join('<div class="problem reveal"><h3>%s</h3><p>%s</p></div>' % (h, p) for h, p in PROBLEMS),
-        cards=_service_cards(),
-        process=''.join('<div class="step reveal"><h3>%s</h3><p>%s</p></div>' % (h, p) for h, p in PROCESS),
-        faq=faq_block(FAQ_HOME, 'Questions worth asking before you automate anything.'),
-    ) + cta_band()
+    '''.format(fig=FIG_ENQUIRY, problems=problems, index=index, timeline=timeline,
+               faq=faq_block(FAQ_HOME)) + cta_band()
 
     page(
-        title='Elite Bot Studios — AI Automation Agency for Business Systems',
-        desc='AI automation agency building AI agents, workflow automation, lead management systems and '
-             'CRM integrations for growing businesses.',
+        title='Elite Bot Studios — automation for small business',
+        desc='An automation studio building AI agents, workflow automation, lead management, support automation '
+             'and CRM integrations for small businesses.',
         path='/index.html',
         body=body,
-        jsonld=None,
         extra_head='<link rel="preload" href="/assets/logo-mark.webp" as="image" />',
         canonical='https://elitebotstudios.me/',
     )
@@ -371,101 +461,232 @@ def home():
 # --------------------------------------------------------------------------- #
 # Services
 # --------------------------------------------------------------------------- #
+SCORE_ROWS = [
+    ('Budget signal', '30', 'Whether money has been discussed and approved. Strongest predictor of a real project.'),
+    ('Timeline', '25', 'A date beats an interest level. "This month" and "next year" are different leads.'),
+    ('Service fit', '25', 'Whether the request is one of the five things we build. Adjacent work gets a lower score, '
+                          'not a rejection.'),
+    ('Company size', '12', 'Enough people that a saved hour per week means something, without layers of approval.'),
+    ('Source quality', '8', 'A referral is worth more attention than a cold list. It is weighted lowest because it '
+                            'is the easiest signal to fake.'),
+]
+
+WOR_SECTIONS = [
+    ('Enquiries', 'Lead · company · deal', 'The CRM. Nothing else is allowed to be the source of truth for a person '
+                                           'or an opportunity.'),
+    ('Money', 'Invoice · payment', 'Accounting, usually Xero or QuickBooks. The CRM records the value, not the '
+                                   'invoice.'),
+    ('Work in progress', 'Task · ticket', 'The project or helpdesk tool. Completion is never tracked in a sheet.'),
+    ('Reporting', 'Read-only', 'Sheets or a dashboard, fed by the systems above and never typed into.'),
+]
+
 SERVICES = [
     {
-        'anchor': 'agents', 'icon': 'agent',
+        'anchor': 'agents', 'n': '01',
         'title': 'AI agent development',
-        'problem': 'Your team opens five tabs to answer one question: the CRM for the account, a shared drive for the '
-                   'contract, email for the latest thread, a spreadsheet for pricing, and a chat for the status. The '
-                   'information exists; assembling it is the work.',
-        'solution': 'A custom agent that is given a defined job, access to the sources that job needs, and clear '
-                    'boundaries on what it may and may not do on its own. It gathers context, drafts or decides, and '
-                    'leaves a record of why.',
-        'how': ['The agent is scoped to one job — research, triage, drafting, data lookup, or a defined action.',
-                'It is connected to specific data sources with read-only access where read-only is enough.',
-                'Decision rules and escalation conditions are written down before the build, not discovered later.',
-                'Every run is logged: input, sources used, output, and whether a human approved it.'],
-        'benefits': ['Repetitive research and drafting removed from the working day',
-                     'Answers that cite the source document instead of a confident guess',
-                     'New team members reach a working answer in minutes, not weeks',
-                     'A visible log of what the agent decided and why'],
-        'integrations': ['OpenAI / Anthropic APIs', 'n8n', 'HubSpot', 'Google Drive', 'Notion', 'Slack', 'Internal REST APIs'],
-        'status': 'Built to scope. Agent builds are custom engagements — nothing here is sold as an off-the-shelf product.',
+        'short': 'Scoped agents that do one job with defined tools and limits.',
+        'problem': 'Answering one customer question can mean five tabs: the CRM for the account, a shared drive for '
+                   'the contract, email for the latest thread, a sheet for pricing, and a chat for status. The '
+                   'information exists. Assembling it is the work.',
+        'solution': 'An agent given one defined job, access to the sources that job needs, and explicit limits on what '
+                    'it may do without a person. It gathers context, drafts or decides, and logs why.',
+        'how': [
+            'The job is written down first: research, triage, drafting, a lookup, or a single defined action.',
+            'Sources are connected with the narrowest access that works — read-only where read-only is enough.',
+            'Escalation rules are agreed before the build, so "when it is unsure" has a defined answer.',
+            'Every run is logged: input, sources used, output, and whether a person approved it.',
+        ],
+        'benefits': [
+            'Research and first drafts stop occupying the working day',
+            'Answers cite the document they came from instead of sounding confident',
+            'New team members reach a usable answer in days, not months',
+            'A record exists of what the agent decided, and why',
+        ],
+        'integrations': ['OpenAI or Anthropic API', 'n8n', 'HubSpot', 'Google Drive', 'Notion', 'Slack', 'Internal APIs'],
+        'status': 'Built to scope, per client. This is not a product you can buy off a shelf, and we do not sell it '
+                  'as one.',
+        'visual': None,
     },
     {
-        'anchor': 'workflows', 'icon': 'workflow',
+        'anchor': 'workflows', 'n': '02',
         'title': 'Business workflow automation',
-        'problem': 'A process that takes six manual steps across four apps, where step four is often skipped when the '
-                   'person who does it is on holiday. Nobody designed it; it accumulated.',
-        'solution': 'The process is mapped end to end, then rebuilt as an automated pipeline in n8n or Make with '
-                    'explicit error handling, retries, and a notification when something needs a human.',
-        'how': ['We document the current process, including the exceptions nobody wrote down.',
-                'The pipeline is built in n8n or Make, with every branch visible.',
-                'Webhooks and API calls replace the copy-paste between systems.',
-                'Failures trigger a retry, then an alert — never a silent stop.'],
-        'benefits': ['Hours returned each week, measured against the process you started with',
-                     'Processes that run identically whether one person is present or ten',
-                     'Errors surfaced at the moment they happen',
-                     'A workflow diagram you can actually show a client or an auditor'],
-        'integrations': ['n8n', 'Make', 'Webhooks', 'REST & GraphQL APIs', 'Google Workspace', 'Slack', 'Airtable'],
-        'status': 'Delivered as a fixed-scope build. Simple two-step automations are usually better done in-house — we will tell you.',
+        'short': 'The multi-step process between your apps, rebuilt with real error handling.',
+        'problem': 'A process that takes six manual steps across four apps, where step four is skipped whenever the '
+                   'person who owns it is away. Nobody designed it. It accumulated.',
+        'solution': 'The process is mapped end to end, then rebuilt in n8n or Make with explicit branches, retries, '
+                    'and a named person notified when something needs a human.',
+        'how': [
+            'We document the current process, including the exceptions nobody wrote down.',
+            'Every branch of the new pipeline is visible in the workflow tool, not hidden in code.',
+            'Webhooks and API calls replace the copy-paste between systems.',
+            'A failure retries, then alerts. It never stops silently.',
+        ],
+        'benefits': [
+            'Hours returned each week, measured against the process you started with',
+            'The same result whether one person is present or ten',
+            'Errors surface when they happen, not at month end',
+            'A diagram you can show a client, an auditor or a new hire',
+        ],
+        'integrations': ['n8n', 'Make', 'Webhooks', 'REST and GraphQL APIs', 'Google Workspace', 'Slack', 'Airtable'],
+        'status': 'Delivered as a fixed scope. Simple two-step automations are usually cheaper to do yourself, and we '
+                  'will say so.',
+        'visual': ('pipeline', 'fig. 02 — the intake pipeline, with the branches that matter',
+                   'This is the shape we build for most lead or order intake work. The two branches on the right are '
+                   'the difference between a workflow that survives a bad payload and one that quietly loses a '
+                   'customer.'),
+        'notes': [
+            'Validation happens before anything is enriched or written. A malformed payload is rejected and a person '
+            'is told, rather than creating a half-record.',
+            'Duplicate matching runs on email and domain before the CRM write, so a returning customer updates one '
+            'record instead of creating a second.',
+            'Scoring uses criteria agreed with you and records the reason for each score, which is what makes the '
+            'prioritisation defensible later.',
+            'Follow-up is scheduled by the system with a defined number of attempts, so the second and third touch '
+            'actually happen.',
+        ],
     },
     {
-        'anchor': 'leads', 'icon': 'leads',
+        'anchor': 'leads', 'n': '03',
         'title': 'Lead management automation',
-        'problem': 'Enquiries arrive through a form, a DM, an email and a phone call. One gets answered in ten minutes, '
-                   'another in two days, a third never. The pipeline looks healthy at the top and leaks at the bottom.',
-        'solution': 'Every enquiry lands in one place, is enriched and scored against the criteria that actually predict '
-                    'a good customer, and is routed with a follow-up schedule that runs whether or not anyone remembers.',
-        'how': ['Capture from every channel into one intake point.',
-                'Automatic enrichment — company, source, size, and whatever else predicts fit.',
-                'Scoring against criteria agreed with you, with the reason for each score recorded.',
-                'Routing to the right person, CRM stage and follow-up sequence.',
-                'Human handoff the moment the system is uncertain.'],
-        'benefits': ['Response time measured in minutes rather than days',
-                     'Sales attention spent on the leads that are worth it',
-                     'Follow-up that reaches its third and fourth touch',
-                     'A record of why every lead was prioritised or dropped'],
-        'integrations': ['HubSpot', 'Pipedrive', 'Google Sheets', 'Gmail / Outlook', 'Calendly-style schedulers', 'Twilio', 'Web forms'],
-        'status': 'A working version of the scoring logic is on the site. The full capture-to-CRM pipeline is a build, not a download.',
+        'short': 'Capture, enrichment, scoring and routing, with follow-up that runs on schedule.',
+        'problem': 'Enquiries arrive through a form, a direct message, an email and a phone call. One is answered in '
+                   'ten minutes, another in two days, a third never. At the top the pipeline looks healthy. At the '
+                   'bottom it leaks.',
+        'solution': 'Every enquiry lands in one place, is enriched and scored against criteria that predict a good '
+                    'customer rather than a completed form, and is routed with a follow-up schedule that runs whether '
+                    'or not anyone remembers.',
+        'how': [
+            'Capture from every channel into a single intake point.',
+            'Automatic enrichment: company, source, size, and whatever else predicts fit for you.',
+            'Scoring against agreed criteria, with the reason recorded on the record.',
+            'Routing to an owner, a CRM stage and a follow-up sequence.',
+            'Human handoff the moment the system is uncertain.',
+        ],
+        'benefits': [
+            'First reply measured in minutes rather than days',
+            'Sales attention spent on the leads that are worth it',
+            'The third and fourth follow-up actually happen',
+            'Every dropped lead has a recorded reason',
+        ],
+        'integrations': ['HubSpot', 'Pipedrive', 'Google Sheets', 'Gmail and Outlook', 'Calendly or Cal.com',
+                         'Twilio', 'Web forms'],
+        'status': 'The scoring model is running on this site and you can test it. The capture-to-CRM pipeline around '
+                  'it is a build, not a download.',
+        'visual': ('score', 'fig. 03 — the scoring model, in full', None),
     },
     {
-        'anchor': 'support', 'icon': 'support',
+        'anchor': 'support', 'n': '04',
         'title': 'AI customer support',
-        'problem': 'The support inbox grows with the customer base, so the answer to volume is always another hire — and '
-                   'customers still wait overnight for a reply to a question you have answered a hundred times.',
-        'solution': 'Inbound messages are classified, answered from your own documentation when the answer is clear, and '
-                    'escalated with full context when it is not. A person stays in charge of anything that matters.',
-        'how': ['Messages are classified by intent and urgency on arrival.',
-                'Answers are drafted strictly from your documentation, with the source attached.',
-                'High-confidence, low-risk replies can be sent automatically; everything else waits for approval.',
-                'Unresolved threads escalate to a person with the whole history attached.'],
-        'benefits': ['First response within minutes, including outside office hours',
-                     'Your team spends its day on the conversations that need judgement',
-                     'Answers that stay consistent with your published policy',
-                     'Volume handled without a proportional increase in headcount'],
-        'integrations': ['Gmail / Outlook', 'Zendesk', 'Intercom-style helpdesks', 'Help-centre content', 'Slack', 'CRM records'],
-        'status': 'Implemented per client, using your documentation. We do not claim an untested support bot is ready to go live.',
+        'short': 'Classification, documentation-grounded replies, and a clean handoff to a person.',
+        'problem': 'The support inbox grows with the customer base, so the answer to volume is always another hire — '
+                   'and customers still wait overnight for an answer you have given a hundred times.',
+        'solution': 'Inbound messages are classified, answered from your own documentation where the answer is clear, '
+                    'and escalated with the full history where it is not. A person stays in charge of anything that '
+                    'carries risk.',
+        'how': [
+            'Messages are classified by intent, product area and urgency on arrival.',
+            'Answers are drafted strictly from your documentation, with the source attached.',
+            'Only high-confidence, low-risk replies are sent without review.',
+            'Anything else is queued for a person, with the thread attached.',
+            'Unresolved threads escalate after a set interval instead of waiting.',
+        ],
+        'benefits': [
+            'A first response within minutes, including outside office hours',
+            'The team spends the day on conversations that need judgement',
+            'Answers stay consistent with published policy',
+            'Volume handled without a hire for every increase',
+        ],
+        'integrations': ['Gmail and Outlook', 'Zendesk', 'Helpdesk APIs', 'Help-centre content', 'Slack', 'CRM records'],
+        'status': 'Implemented per client against your own documentation. We do not claim an untested support bot is '
+                  'ready to switch on.',
+        'visual': ('ladder', 'fig. 04 — how a message is handled', None),
+        'ladder': [
+            ('Clear and low risk', 'The answer exists in the documentation and the consequence of being wrong is '
+                                   'small. Drafted, and sent if you want it sent automatically.'),
+            ('Clear but consequential', 'The answer is known, but the decision has money or a contract attached. '
+                                        'Drafted, held for a person to approve.'),
+            ('Ambiguous', 'Two documents disagree, or the question needs account context. Escalated immediately with '
+                          'both sources attached.'),
+            ('Outside the scope', 'Not a support question, or not something we can answer. Routed to the right queue '
+                                  'instead of being guessed at.'),
+        ],
     },
     {
-        'anchor': 'integrations', 'icon': 'crm',
-        'title': 'CRM & business integrations',
-        'problem': 'The CRM says one thing, the spreadsheet another, and the invoice a third. Every report starts with an '
-                   'argument about which number is correct.',
-        'solution': 'One source of truth, enforced by integration rather than by policy. Records are created, updated and '
-                    'reconciled automatically, with a log of every change.',
-        'how': ['We audit where each record is created and who owns it.',
-                'A single system of record is chosen for each entity — contact, deal, invoice, ticket.',
-                'Bidirectional sync is built with conflict rules, so two edits cannot silently overwrite each other.',
-                'Deduplication and validation run on write, not in a monthly cleanup.'],
-        'benefits': ['Reports generated from one system instead of reconciled by hand',
-                     'No re-keying of the same record into another tool',
-                     'Fewer duplicate and contradictory customer records',
-                     'A change log that answers “who changed this, and when”'],
-        'integrations': ['HubSpot', 'Google Sheets', 'Gmail', 'Airtable', 'Stripe', 'Xero / QuickBooks', 'Custom REST APIs'],
-        'status': 'Delivered as a fixed-scope integration. Field mapping and conflict rules are agreed before any data moves.',
+        'anchor': 'integrations', 'n': '05',
+        'title': 'CRM and business integrations',
+        'short': 'One system of record per entity, enforced by integration rather than policy.',
+        'problem': 'The CRM says one thing, the spreadsheet another, and the invoice a third. Every report starts '
+                   'with an argument about which number is correct.',
+        'solution': 'For each kind of record, one system is chosen as the owner. Everything else reads from it or '
+                    'writes through it, and every change is logged.',
+        'how': [
+            'We audit where each record is created today and who believes they own it.',
+            'One system of record is agreed per entity — contact, deal, invoice, ticket.',
+            'Sync is bidirectional only where it must be, with conflict rules defined in advance.',
+            'Deduplication and validation run on write, not in a monthly cleanup.',
+        ],
+        'benefits': [
+            'Reports generated from one system rather than reconciled by hand',
+            'No re-keying the same record into another tool',
+            'Fewer duplicate and contradictory customer records',
+            'A change log that answers "who changed this, and when"',
+        ],
+        'integrations': ['HubSpot', 'Google Sheets', 'Gmail', 'Airtable', 'Stripe', 'Xero and QuickBooks', 'Custom APIs'],
+        'status': 'Delivered as a fixed scope. Field mapping and conflict rules are agreed before any data moves.',
+        'visual': ('wor', 'fig. 05 — who owns which record', None),
     },
 ]
+
+
+def _service_visual(s):
+    v = s.get('visual')
+    if not v:
+        return ''
+    kind = v[0]
+    if kind == 'pipeline':
+        return '''
+          <figure class="figure" style="margin-top:28px">
+            <div class="figure-head"><span class="figure-title">The intake pipeline</span><span class="figure-note">fig. 02</span></div>
+            %s
+            <figcaption>%s</figcaption>
+          </figure>
+          <ol class="notes" style="margin-top:22px">%s</ol>''' % (
+            FIG_PIPELINE, v[2],
+            ''.join('<li>%s</li>' % n for n in s.get('notes', [])))
+    if kind == 'score':
+        rows = ''.join('<tr><td>%s</td><td class="mono">%s</td><td>%s</td></tr>' % r for r in SCORE_ROWS)
+        return '''
+          <div class="table-wrap" style="margin-top:26px">
+            <table class="spec">
+              <caption>%s</caption>
+              <thead><tr><th scope="col">Signal</th><th scope="col">Weight</th><th scope="col">Why it is weighted that way</th></tr></thead>
+              <tbody>%s</tbody>
+            </table>
+          </div>
+          <p style="margin-top:14px;font-size:.86rem;color:var(--ink-faint)">Total out of 100. The weights are
+             published because a score nobody can inspect is a score nobody should act on. The live version is on the
+             <a href="/work.html#leadDemo" style="color:var(--gold-soft)">work page</a>.</p>''' % (v[1], rows)
+    if kind == 'ladder':
+        rows = ''.join('<tr><td>%s</td><td>%s</td></tr>' % r for r in s['ladder'])
+        return '''
+          <div class="table-wrap" style="margin-top:26px">
+            <table class="spec">
+              <caption>%s</caption>
+              <thead><tr><th scope="col">Case</th><th scope="col">What happens</th></tr></thead>
+              <tbody>%s</tbody>
+            </table>
+          </div>''' % (v[1], rows)
+    if kind == 'wor':
+        rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % r for r in WOR_SECTIONS)
+        return '''
+          <div class="table-wrap" style="margin-top:26px">
+            <table class="spec">
+              <caption>%s</caption>
+              <thead><tr><th scope="col">Record</th><th scope="col">Owns</th><th scope="col">Why</th></tr></thead>
+              <tbody>%s</tbody>
+            </table>
+          </div>''' % (v[1], rows)
+    return ''
 
 
 def services():
@@ -474,63 +695,63 @@ def services():
         sections.append('''
     <section class="detail" id="{anchor}">
       <div class="wrap detail-grid">
-        <div class="reveal">
-          <div class="card-icon">{icon}</div>
+        <div class="detail-rail reveal">
+          <span class="n">{n} — Service</span>
           <h2>{title}</h2>
-          <h3>The business problem</h3>
-          <p>{problem}</p>
-          <h3>Our proposed solution</h3>
-          <p>{solution}</p>
-          <h3>How the automation works</h3>
-          <ul class="outcome-list">{how}</ul>
-          <h3>Expected benefits</h3>
-          <ul class="outcome-list">{benefits}</ul>
+          <p class="rail-note">{short}</p>
+          <div class="status-line"><b>Delivery status</b>{status}</div>
+          <p style="margin-top:20px"><a class="btn btn-gold btn-sm" href="/contact.html?service={anchor}">Ask about this</a></p>
         </div>
-        <aside class="detail-aside reveal">
+        <div class="detail-body reveal">
+          <h3>The problem</h3>
+          <p class="lede">{problem}</p>
+          <h3>What we propose</h3>
+          <p>{solution}</p>
+          <h3>How it works</h3>
+          <ul class="bullets">{how}</ul>
+          <h3>What usually changes</h3>
+          <ul class="bullets">{benefits}</ul>
           <h3>Integrations</h3>
-          <ul class="integration-list">{integrations}</ul>
-          <h3>Delivery status</h3>
-          <p style="font-size:.88rem">{status}</p>
-          <h3>Next step</h3>
-          <p style="font-size:.88rem;margin-bottom:16px">Tell us how this process runs today. We will tell you what is
-             worth automating and what is not.</p>
-          <a class="btn btn-primary" style="width:100%" href="/contact.html?service={anchor}">Discuss this service</a>
-        </aside>
+          <ul class="chips">{integrations}</ul>
+          {visual}
+        </div>
       </div>
     </section>'''.format(
-            anchor=s['anchor'], icon=ICONS[s['icon']], title=s['title'], problem=s['problem'],
-            solution=s['solution'],
+            anchor=s['anchor'], n=s['n'], title=s['title'], short=s['short'], status=s['status'],
+            problem=s['problem'], solution=s['solution'],
             how=''.join('<li>%s</li>' % x for x in s['how']),
             benefits=''.join('<li>%s</li>' % x for x in s['benefits']),
             integrations=''.join('<li>%s</li>' % x for x in s['integrations']),
-            status=s['status']))
+            visual=_service_visual(s)))
 
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Services</p>
-        <h1>Five automation services. One purpose: remove the work that should not need a person.</h1>
-        <p class="lede">Each service below is written the same way — the business problem, what we propose to build, how
-           it actually works, what it touches, and what you should reasonably expect from it. Where something is built
-           to scope rather than available off the shelf, the page says so.</p>
-        <div class="hero-actions" style="margin-top:28px">
-          <a class="btn btn-primary" href="/book-call.html">Book a discovery call</a>
-          <a class="btn btn-ghost" href="/work.html">See the demonstrations</a>
+        <p class="slabel">Services <span>Five, and no others</span></p>
+        <div class="head head--wide">
+          <h1>What we build, and what a build actually involves.</h1>
+          <p>Each service below is written the same way: the problem we find it solving, what we propose, how the
+             automation is put together, what usually changes once it runs, and the tools involved. Where something
+             is built to scope rather than available as a product, it says so.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="/book-call.html">Request a discovery call</a>
+          <a class="btn btn-outline" href="/work.html">See the demonstration</a>
         </div>
       </div>
     </section>
     {sections}
     '''.format(sections=''.join(sections)) + cta_band(
         'Not sure which of these you need?',
-        'That is the normal state of things. Describe the process that annoys you most and we will tell you which of '
-        'the five it falls under — or whether it needs any of them.',
+        'Most people are not, and that is a reasonable place to start. Describe the process that annoys you most '
+        'and we will tell you which service it falls under — or whether it needs one at all.',
         ('/contact.html', 'Describe your process'),
         ('/solutions.html', 'Browse by industry'))
 
     page(
-        title='AI Automation Services — Agents & Workflows | Elite Bot Studios',
-        desc='AI agent development, workflow automation with n8n and Make, lead management, AI customer support and '
-             'CRM integrations — with honest delivery status for each.',
+        title='Services — automation, agents and integrations | Elite Bot',
+        desc='Five automation services: AI agents, n8n and Make workflows, lead management, support automation '
+             'and CRM integrations — what each involves and its build status.',
         path='/services.html',
         body=body,
         jsonld=SERVICE_SCHEMA,
@@ -542,7 +763,7 @@ import json as _json  # noqa: E402
 SERVICE_SCHEMA = _json.dumps({
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    'name': 'AI automation services',
+    'name': 'Automation services',
     'itemListElement': [
         {'@type': 'Service', 'position': i + 1, 'name': s['title'], 'serviceType': s['title'],
          'description': s['solution'], 'provider': {'@id': 'https://elitebotstudios.me/#organization'},
@@ -558,119 +779,113 @@ SERVICE_SCHEMA = _json.dumps({
 # --------------------------------------------------------------------------- #
 SOLUTIONS = [
     ('real-estate', 'Real estate',
-     'Enquiries arrive at 21:40 on a Saturday and the first agent to reply usually wins the instruction. Meanwhile '
-     'the viewing schedule lives in someone’s inbox.',
-     ['Website and portal enquiries captured into one pipeline within seconds',
-      'Automatic qualification — budget, area, timeline, mortgage status — before an agent spends time',
-      'Viewing requests matched against calendar availability with confirmation sent automatically',
-      'Every applicant kept warm with scheduled follow-ups until they are ready'],
-     ['Instant first response, including evenings and weekends',
-      'Agents spend their day with qualified applicants, not tyre-kickers',
-      'A single record of every enquiry instead of four inboxes',
-      'Viewing no-shows reduced by automatic reminders'],
-     ['HubSpot', 'Google Calendar', 'Gmail', 'Web forms', 'Portal inboxes']),
+     'An enquiry that arrives at twenty to ten on a Saturday night and is answered on Monday morning is usually an '
+     'enquiry that has already spoken to another agent. The viewing schedule, meanwhile, lives in somebody\'s inbox '
+     'and gets rebuilt by hand every week.',
+     ['Website and portal enquiries captured into one pipeline within seconds, evenings included',
+      'Budget, area, timeline and position qualified before an agent spends time on the phone',
+      'Viewing requests matched against real calendar availability, with confirmation sent automatically',
+      'Applicants who are not ready yet kept warm on a schedule instead of a note to self'],
+     ['HubSpot', 'Google Calendar', 'Gmail', 'Web forms', 'Portal inboxes'],
+     'It will not tell you whether a property is priced correctly, and it will not replace the conversation that '
+     'closes a sale. It removes the administration around both.'),
     ('agencies', 'Marketing agencies',
-     'Agency growth adds reporting, onboarding and client requests at the same rate as revenue — so the margin stays '
-     'flat however many clients sign.',
-     ['Client onboarding from signed proposal to configured project board, without re-typing',
+     'Agency revenue and agency admin grow at the same rate. Onboarding, reporting and client requests all arrive '
+     'faster as clients are added, which is why margin stays flat however many accounts you win.',
+     ['Client onboarding from signed proposal to configured project board without re-typing anything',
       'Campaign reporting assembled on schedule from each ad and analytics platform',
       'Creative request intake, routing and approval status in one place',
-      'Lead handling for your own pipeline, and for clients who outsource it to you'],
-     ['Hours of monthly reporting returned to billable work',
-      'New clients onboarded in hours rather than a fortnight',
-      'Consistent delivery regardless of which account manager is on leave',
-      'A reporting layer clients can read without a call'],
-     ['n8n', 'Make', 'Google Sheets', 'Slack', 'Meta & Google Ads APIs', 'HubSpot']),
+      'Lead handling for your own pipeline, and for clients who hand it to you'],
+     ['n8n', 'Make', 'Google Sheets', 'Slack', 'Meta and Google Ads APIs', 'HubSpot'],
+     'It will not fix a reporting definition the client disagrees with. Agree what a lead is before automating the '
+     'count.'),
     ('lead-generation', 'Lead generation',
-     'The cost per lead is known. What happens after the form is filled usually is not — response times, contact '
-     'attempts and hand-raises all happen inconsistently.',
-     ['Multi-channel capture into one intake with source attribution preserved',
-      'Scoring against criteria that correlate with closed revenue, not just form completion',
-      'Immediate routing to the right owner with a follow-up cadence attached',
-      'Deduplication and suppression so nobody gets the same email twice'],
-     ['Response time measured in minutes',
-      'Sales effort concentrated on leads with real intent',
-      'Attribution that survives all the way to the CRM record',
-      'A documented reason for every lead that was dropped'],
-     ['Webhooks', 'HubSpot', 'Pipedrive', 'Google Sheets', 'Twilio', 'Gmail']),
+     'The cost per lead gets measured carefully. What happens after the form is filled usually does not: response '
+     'times, number of attempts, and how many leads were actually contacted are rarely recorded.',
+     ['Multi-channel capture into one intake, with source attribution preserved to the CRM record',
+      'Scoring against criteria that correlate with closed revenue rather than form completion',
+      'Immediate routing to an owner with a follow-up cadence attached',
+      'Deduplication and suppression so nobody receives the same sequence twice'],
+     ['Webhooks', 'HubSpot', 'Pipedrive', 'Google Sheets', 'Twilio', 'Gmail'],
+     'Automation improves response time and consistency. It does not create demand, and a slow offer will still be '
+     'slow.'),
     ('support', 'Customer support',
-     'Response time is the thing customers complain about, and it degrades exactly when volume spikes — which is also '
-     'when customers are most likely to leave.',
+     'Response time is what customers complain about, and it degrades exactly when volume spikes — which is also the '
+     'moment a customer is most likely to leave.',
      ['Inbound tickets classified by intent, product area and urgency',
-      'Replies drafted from your own documentation, with the source attached for review',
-      'Automatic answers only where confidence is high and the risk is low',
+      'Replies drafted from your documentation with the source attached for review',
+      'Automatic answers only where confidence is high and the consequence is small',
       'Escalation to a person with the full thread and history attached'],
-     ['First response in minutes, day or night',
-      'Repeat questions handled without human time',
-      'Consistent answers that match published policy',
-      'Support capacity that grows without a hire for every increase in volume'],
-     ['Gmail', 'Outlook', 'Zendesk', 'Help-centre content', 'Slack', 'CRM records']),
+     ['Gmail', 'Outlook', 'Zendesk', 'Help-centre content', 'Slack', 'CRM records'],
+     'It cannot answer what is not written down. If your documentation is thin, the first deliverable is the '
+     'documentation, not the bot.'),
     ('operations', 'Small business operations',
-     'The owner is the integration layer. Quotes, invoices, scheduling and stock all pass through one person, and the '
-     'business stops when they take a week off.',
+     'In a business under about thirty people, the owner is the integration layer. Quotes, invoices, scheduling and '
+     'stock all pass through one desk, and the business pauses when that desk is empty.',
      ['Quotes and proposals generated from a template with the correct pricing applied',
       'Invoices raised from completed work and reconciled against payments received',
       'Scheduling, reminders and rescheduling handled without a phone call',
-      'A weekly operating summary assembled and sent automatically'],
-     ['Owner time returned to the work that actually grows the business',
-      'Fewer invoicing errors and less chasing for payment',
-      'Processes that keep running while the owner is away',
-      'A weekly view of the business that does not need to be built by hand'],
-     ['Google Workspace', 'Xero / QuickBooks', 'Stripe', 'Airtable', 'n8n', 'Calendly-style schedulers']),
+      'A weekly operating summary assembled and sent without anybody building it'],
+     ['Google Workspace', 'Xero and QuickBooks', 'Stripe', 'Airtable', 'n8n', 'Calendly or Cal.com'],
+     'It will not turn a business with no process into one with a process. If there is no consistent way of doing '
+     'the work today, we write that down first.'),
 ]
 
 
 def solutions():
     blocks = []
-    for anchor, title, problem, builds, outcomes, tools in SOLUTIONS:
+    for i, (anchor, title, story, builds, tools, limit) in enumerate(SOLUTIONS):
+        band = ' section--band' if i % 2 else ''
         blocks.append('''
-    <section class="detail" id="{anchor}">
+    <section class="detail{band}" id="{anchor}">
       <div class="wrap detail-grid">
-        <div class="reveal">
+        <div class="detail-rail reveal">
+          <span class="n">0{n} — Sector</span>
           <h2>{title}</h2>
-          <p style="font-size:1.05rem;color:var(--text);margin-top:14px">{problem}</p>
-          <h3>What we automate</h3>
-          <ul class="outcome-list">{builds}</ul>
+          <p class="rail-note">Typical stack</p>
+          <ul class="chips" style="margin-top:8px">{tools}</ul>
         </div>
-        <aside class="detail-aside reveal">
-          <h3>What changes</h3>
-          <ul class="checklist" style="gap:11px;font-size:.92rem">{outcomes}</ul>
-          <h3>Typical stack</h3>
-          <ul class="integration-list">{tools}</ul>
-          <a class="btn btn-ghost btn-sm" style="margin-top:20px" href="/contact.html">Talk about this workflow</a>
-        </aside>
+        <div class="detail-body reveal">
+          <p class="lede">{story}</p>
+          <h3>What we automate here</h3>
+          <ul class="bullets">{builds}</ul>
+          <h3>What this does not fix</h3>
+          <p style="color:var(--ink-faint);font-size:.92rem">{limit}</p>
+          <p style="margin-top:22px"><a class="arrow-link" href="/contact.html">Talk about this workflow <span
+             aria-hidden="true">&rarr;</span></a></p>
+        </div>
       </div>
     </section>'''.format(
-            anchor=anchor, title=title, problem=problem,
+            band=band, anchor=anchor, n=i + 1, title=title, story=story, limit=limit,
             builds=''.join('<li>%s</li>' % b for b in builds),
-            outcomes=''.join('<li><span>%s</span></li>' % o for o in outcomes),
             tools=''.join('<li>%s</li>' % t for t in tools)))
 
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Solutions</p>
-        <h1>The same automation principles, applied to five kinds of business.</h1>
-        <p class="lede">The technology does not change much between industries. What changes is which process costs the
-           most, who has to touch it, and what a mistake costs. These are the patterns we build most often.</p>
+        <p class="slabel">Solutions <span>By kind of business</span></p>
+        <div class="head head--wide">
+          <h1>The technology does not change much between industries. What it costs to get wrong does.</h1>
+          <p>What changes by sector is which process burns the most hours, who has to touch it, and what a mistake
+             costs. Below is how the same five services look in the five kinds of business we speak to most.</p>
+        </div>
       </div>
     </section>
     {blocks}
     '''.format(blocks=''.join(blocks)) + cta_band(
-        'Your industry not listed?',
-        'If the work is repetitive and rule-based, the principles carry over. Tell us how the process runs and we will '
-        'map it against what we know.',
+        'Your sector not listed?',
+        'If the work is repetitive and follows rules, the principles carry over. Describe the process and we will '
+        'tell you whether we have seen it before.',
         ('/contact.html', 'Send an enquiry'),
-        ('/services.html', 'See the services'))
+        ('/services.html', 'Read the services'))
 
     page(
-        title='Automation Solutions by Industry | Elite Bot Studios',
-        desc='AI automation for real estate, marketing agencies, lead generation, customer support and small '
-             'business operations — what we automate and what changes.',
+        title='Solutions by industry | Elite Bot Studios',
+        desc='How automation applies to real estate, marketing agencies, lead generation, customer support and '
+             'small business operations, and what it will not fix.',
         path='/solutions.html',
         body=body,
     )
 
 
-# Re-exported so build_site.py can call every page from one module.
 from pages_more import work, about, contact, book_call, privacy, terms, page_404, offline  # noqa: E402,F401

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Contact Elite Bot Studios — AI Automation Enquiries</title>
-  <meta name="description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
+  <title>Contact — tell us what happens today | Elite Bot Studios</title>
+  <meta name="description" content="Tell us how the process runs today. We reply to automation enquiries within one working day with a straight answer about what is worth building." />
 <link rel="canonical" href="https://elitebotstudios.me/contact.html" />
 <meta property="og:url" content="https://elitebotstudios.me/contact.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
-  <meta property="og:title" content="Contact Elite Bot Studios — AI Automation Enquiries" />
-  <meta property="og:description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
+  <meta property="og:title" content="Contact — tell us what happens today | Elite Bot Studios" />
+  <meta property="og:description" content="Tell us how the process runs today. We reply to automation enquiries within one working day with a straight answer about what is worth building." />
   <meta property="og:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Elite Bot Studios — AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Contact Elite Bot Studios — AI Automation Enquiries" />
-  <meta name="twitter:description" content="Tell us which business process is costing you the most hours. We reply to AI automation enquiries within one working day." />
+  <meta name="twitter:title" content="Contact — tell us what happens today | Elite Bot Studios" />
+  <meta name="twitter:description" content="Tell us how the process runs today. We reply to automation enquiries within one working day with a straight answer about what is worth building." />
   <meta name="twitter:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta name="twitter:image:alt" content="Elite Bot Studios — AI automation agency" />
 
@@ -26,11 +26,11 @@
   <link rel="icon" href="/assets/favicon-16x16.png?v=3a582b91" sizes="16x16" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dd9eaed5" />
   <link rel="manifest" href="/site.webmanifest?v=a07d5040" />
-  <meta name="theme-color" content="#07080B" />
+  <meta name="theme-color" content="#0B0B0C" />
   <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R1" />
 
-  <link rel="preload" href="/assets/site.css?v=2b4736bd" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=2b4736bd" />
+  <link rel="preload" href="/assets/site.css?v=6618690d" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=6618690d" />
   
   <script type="application/ld+json">
 {
@@ -43,7 +43,7 @@
       "url": "https://elitebotstudios.me/",
       "email": "contact@elitebotstudios.me",
       "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "An AI automation agency building AI agents, workflow automation, lead management systems and CRM integrations for small and medium-sized businesses.",
+      "description": "Elite Bot Studios is an automation studio building AI agents, workflow automation, lead management, support automation and CRM integrations for small and mid-sized businesses.",
       "areaServed": [
         { "@type": "Country", "name": "United States" },
         { "@type": "Country", "name": "United Kingdom" },
@@ -93,8 +93,7 @@
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary"><a href="/services.html" class="">Services</a><a href="/solutions.html" class="">Solutions</a><a href="/work.html" class="">Work</a><a href="/about.html" class="">About</a><a href="/contact.html" class="" aria-current="page">Contact</a></nav>
       <div class="nav-actions">
-        <a class="btn btn-ghost nav-login" href="/book-call.html">Book a call</a>
-        <a class="btn btn-primary nav-cta" href="/contact.html">Start a project</a>
+        <a class="btn btn-gold nav-cta" href="/book-call.html">Request a call</a>
         <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>
@@ -104,79 +103,86 @@
 
   <main id="main">
 
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Contact</p>
-        <h1>Describe the process. We will tell you what is worth automating.</h1>
-        <p class="lede">One form, one reply, from the person who would do the work. If you would rather talk it through
-           first, book a 20-minute discovery call instead.</p>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:clamp(16px,2.5vw,28px)">
-      <div class="wrap detail-grid">
-        <div class="reveal">
+        <p class="slabel">Contact <span>One form, one reply</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <h1 style="max-width:20ch">Tell us what happens today.</h1>
+            <p style="color:var(--ink-dim);margin:16px 0 28px;max-width:54ch">The most useful first message describes
+               the process as it runs now — the tools, the handoffs, roughly how many hours a week it costs, and who
+               owns it. You do not need a specification. That is the part we do.</p>
+            
       <form id="contactForm" action="/api/contact" method="POST" novalidate>
         <div class="form-grid">
           <div class="form-row">
-            <label class="field">
-              <span>Your name</span>
-              <input type="text" name="name" autocomplete="name" required placeholder="Full name" />
-            </label>
-            <label class="field">
-              <span>Business email</span>
-              <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
-            </label>
+            <div class="field">
+              <label for="c-name">Your name</label>
+              <input id="c-name" type="text" name="name" autocomplete="name" required placeholder="Full name" />
+            </div>
+            <div class="field">
+              <label for="c-email">Business email</label>
+              <input id="c-email" type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+            </div>
           </div>
           <div class="form-row">
-            <label class="field">
-              <span>Company <span class="hint">(optional)</span></span>
-              <input type="text" name="company" autocomplete="organization" placeholder="Company name" />
-            </label>
-            <label class="field">
-              <span>Service required</span>
-              <select name="service" required>
+            <div class="field">
+              <label for="c-company">Company <span class="hint">(optional)</span></label>
+              <input id="c-company" type="text" name="company" autocomplete="organization" placeholder="Company name" />
+            </div>
+            <div class="field">
+              <label for="c-service">Service required</label>
+              <select id="c-service" name="service" required>
                 <option value="">Select a service</option>
-                <option value="ai-agents">AI agent development</option><option value="workflow-automation">Business workflow automation</option><option value="lead-management">Lead management automation</option><option value="customer-support">AI customer support</option><option value="crm-integrations">CRM & business integrations</option><option value="not-sure">Not sure yet — help me decide</option>
+                <option value="ai-agents">AI agent development</option><option value="workflow-automation">Business workflow automation</option><option value="lead-management">Lead management automation</option><option value="customer-support">AI customer support</option><option value="crm-integrations">CRM and business integrations</option><option value="not-sure">Not sure yet — help me decide</option>
               </select>
-            </label>
+            </div>
           </div>
-          <label class="field">
-            <span>The process you want automated</span>
-            <textarea name="message" required placeholder="What happens today, which tools are involved, roughly how many hours a week it takes."></textarea>
-            <span class="hint">The more specific you are, the more useful the first reply will be.</span>
-          </label>
-          
-            <label class="field">
-              <span>Budget range <span class="hint">(optional)</span></span>
-              <select name="budget"><option value="">Prefer not to say</option><option value="under-2k">Under $2,000</option><option value="2k-5k">$2,000 – $5,000</option><option value="5k-15k">$5,000 – $15,000</option><option value="15k-plus">$15,000+</option><option value="retainer">Ongoing retainer</option></select>
-            </label>
+          <div class="field">
+            <label for="c-message">The process you want automated</label>
+            <textarea id="c-message" name="message" required placeholder="What happens today, which tools are involved, roughly how many hours a week it takes, and who owns it."></textarea>
+            <span class="hint">Specifics make the first reply useful. A paragraph is plenty.</span>
+          </div>
+          <div class="field">
+            <label for="c-budget">Budget range <span class="hint">(optional)</span></label>
+            <select id="c-budget" name="budget"><option value="">Prefer not to say</option><option value="under-2k">Under $2,000</option><option value="2k-5k">$2,000 – $5,000</option><option value="5k-15k">$5,000 – $15,000</option><option value="15k-plus">$15,000+</option><option value="retainer">Ongoing arrangement</option></select>
+          </div>
           <div class="honeypot" aria-hidden="true">
             <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
           <div class="form-status" id="formStatus" aria-live="polite"></div>
           <div>
-            <button class="btn btn-primary btn-lg" type="submit">Send enquiry</button>
-            <p class="hint" style="margin-top:12px">We reply to business enquiries within one working day.
-               No newsletters, no automated drip.</p>
+            <button class="btn btn-gold btn-lg" type="submit">Send enquiry</button>
+            <p class="hint" style="margin-top:12px">Business enquiries are answered within one working day.
+               No newsletter, no sequence.</p>
           </div>
         </div>
-      </form></div>
-        <aside class="detail-aside reveal">
-          <h2>Direct email</h2>
-          <p style="font-size:.92rem"><a href="mailto:contact@elitebotstudios.me" style="color:var(--blue)">contact@elitebotstudios.me</a></p>
-          <h2>Response time</h2>
-          <p style="font-size:.92rem">Business enquiries are answered within one working day, Monday to Friday.</p>
-          <h2>What happens next</h2>
-          <ul class="outcome-list">
-            <li>We read your description and reply with a straight answer: whether automation fits, and which service it falls under.</li>
-            <li>If it fits, we offer a 20-minute discovery call to map the workflow.</li>
-            <li>If it does not, we say why — and what we would do instead.</li>
-          </ul>
-          <h2>Before you send</h2>
-          <p style="font-size:.9rem">Helpful details: the tools involved, how often the process runs, roughly how long it
-             takes each time, and who owns it today.</p>
-        </aside>
+      </form>
+          </div>
+          <div class="reveal">
+            <div class="note">
+              <h2>What happens next</h2>
+              <ul>
+                <li>We read it and reply with a straight answer: whether automation fits, and which of the five
+                    services it falls under.</li>
+                <li>If it fits, we offer a twenty-minute call to map the workflow properly.</li>
+                <li>If it does not, we say why and what we would do instead.</li>
+              </ul>
+            </div>
+            <div style="margin-top:22px">
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px">Direct email</p>
+              <p><a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-soft);text-decoration:none">contact@elitebotstudios.me</a></p>
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin:22px 0 8px">Response time</p>
+              <p style="color:var(--ink-dim);font-size:.92rem">Within one working day, Monday to Friday.</p>
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin:22px 0 8px">Useful to include</p>
+              <ul class="bullets">
+                <li>The tools involved today</li>
+                <li>How often the process runs, and how long it takes</li>
+                <li>Who owns it now, and what happens when they are away</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     
@@ -189,17 +195,17 @@
           <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="30" height="34" alt="" decoding="async" loading="lazy" />
           <span class="brand-text">Elite Bot <b>Studios</b></span>
         </a>
-        <p>We design intelligent AI automation systems that remove repetitive work, speed up operations and help teams scale without adding headcount.</p>
+        <p>An automation studio for small and mid-sized businesses: lead handling, follow-up, support replies and the data entry between the systems you already run.</p>
         <a class="foot-mail" href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>
       </div>
-      <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Company</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work & demos</a></li><li><a href="/book-call.html">Book a discovery call</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
+      <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Studio</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work and demonstrations</a></li><li><a href="/book-call.html">Request a call</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
     </div>
     <div class="foot-base">
-      <span>&copy; <span id="year">2026</span> Elite Bot Studios. AI automation agency.</span>
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios. Automation built to order.</span>
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=f2594ef1" defer></script>
+  <script src="/assets/site.js?v=73f44ce1" defer></script>
   <script>
   /* Google Analytics 4 — measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

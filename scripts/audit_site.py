@@ -48,6 +48,15 @@ RETIRED = [
 ]
 
 # Claims we are not allowed to make yet.
+# Marketing words the owner asked us to keep out. These are checked against the
+# visible text of every page, not the code.
+BUZZWORDS = [
+    'revolutionary', 'cutting-edge', 'cutting edge', 'next-generation', 'next generation',
+    'game-changing', 'game changing', 'limitless', 'seamless', 'supercharge', 'effortless',
+    'best-in-class', 'world-class', 'industry-leading', 'synergy', 'empower', 'unlock',
+    'leverage', 'transformative', 'disrupt', 'ai-powered', 'bleeding edge', 'turnkey',
+]
+
 # Only phrases that read as a claim. The site does say it has no testimonials
 # yet, which is the opposite, so the bare words are not flagged.
 FORBIDDEN_CLAIMS = [
@@ -98,7 +107,7 @@ class Page(HTMLParser):
                 self.description = a.get('content')
             if a.get('name') == 'robots':
                 self.robots = a.get('content')
-        if tag == 'title':
+        if tag == 'title' and self.title is None:
             self._in = 'title'
             self._buf = ''
         if tag == 'script' and a.get('type') == 'application/ld+json':
@@ -211,6 +220,13 @@ def main():
         for word in RETIRED:
             if word in low:
                 err('%s still contains retired engineering content: %r' % (name, word))
+
+        # buzzwords, in visible text only
+        visible = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', raw, flags=re.S | re.I)
+        visible = re.sub(r'<[^>]+>', ' ', visible).lower()
+        for word in BUZZWORDS:
+            if word in visible:
+                err('%s contains a marketing buzzword: %r' % (name, word))
 
         # unverifiable claims
         for phrase in FORBIDDEN_CLAIMS:

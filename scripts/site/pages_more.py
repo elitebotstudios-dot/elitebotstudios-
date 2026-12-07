@@ -1,235 +1,201 @@
 # -*- coding: utf-8 -*-
-"""Page bodies: work, about, contact, book-call, legal, 404, offline.
+"""Page bodies: work, about, contact, request-a-call, legal, 404, offline.
 
-The work page carries the one genuinely interactive demonstration. Everything
-that is not built is labelled `badge-spec` and described as a specification, not
-as a product.
+The work page carries the one genuinely interactive system on the site. Anything
+not built is presented as a written specification, in a table, with its status
+in the same row — never as a product.
 """
-import json
-
-from build import page, write, EMAIL, SITE_BUILD
-from pages_agency import cta_band, faq_block, faq_schema, ICONS
+from build import page, EMAIL, SITE_BUILD
+from pages_agency import cta_band, faq_block, faq_schema
 
 # --------------------------------------------------------------------------- #
-# Work — five demonstrations
+# Work
 # --------------------------------------------------------------------------- #
-DEMOS = [
-    {
-        'anchor': 'lead-qualification', 'live': True,
-        'title': 'AI lead qualification',
-        'summary': 'Reads an incoming lead, scores it against five weighted signals, decides the route, and drafts the '
-                   'first reply. Fully interactive on this page.',
-        'how': ['Five inputs: budget signal, timeline, service fit, company size and source quality.',
-                'Each input maps to a weighted score, out of a visible maximum.',
-                'The total places the lead in one of three routes: priority call, nurture sequence, or no sales contact.',
-                'The route determines the reply that gets drafted — the tone and the ask change with the verdict.'],
-        'honest': 'The version below is a deterministic rules engine running in your browser. In a production build the '
-                  'same logic runs server-side with enrichment data, writes to the CRM, and logs the decision. We are '
-                  'not presenting this as a trained model, because it is not one.',
-    },
-    {
-        'anchor': 'crm-management', 'live': False,
-        'title': 'Automated CRM lead management',
-        'summary': 'The pipeline wrapped around the scorer: capture, enrich, deduplicate, write to the CRM, notify the '
-                   'right person, and schedule the follow-up.',
-        'how': ['A form, ad platform or portal posts a webhook to the intake endpoint.',
-                'The payload is validated and normalised, then enriched with company and source data.',
-                'Duplicates are matched on email and domain before anything is created.',
-                'The qualification score is computed and attached to the record.',
-                'A CRM deal is created or updated, an activity is logged, and the owner is notified in Slack or email.',
-                'Failures retry with backoff, then raise an alert — the lead is never silently lost.'],
-        'honest': 'Not built as a live demo: it requires a CRM account, credentials and a delivery endpoint, which we do '
-                  'not create for a public demonstration. The specification above is the build we would implement, and '
-                  'it is what the scoping document for this service is based on.',
-    },
-    {
-        'anchor': 'support-assistant', 'live': False,
-        'title': 'AI customer support assistant',
-        'summary': 'Classifies inbound messages, answers from your own documentation, and hands off to a person with '
-                   'full context when the answer is not clear.',
-        'how': ['Inbound email or helpdesk message is classified by intent, product area and urgency.',
-                'Relevant passages are retrieved from your documentation and attached to the draft.',
-                'Confidence and risk are evaluated: clear, low-risk questions can be answered automatically.',
-                'Everything else is queued for a person with the source passage and history attached.',
-                'Unresolved threads escalate after a defined interval rather than waiting indefinitely.'],
-        'honest': 'Not built as a live demo: an honest version needs a real documentation set and a real mailbox, and a '
-                  'generic bot answering invented questions would prove nothing. This is a specification.',
-    },
-    {
-        'anchor': 'email-followup', 'live': False,
-        'title': 'Automated email follow-up',
-        'summary': 'A follow-up sequence that runs on schedule, stops when someone replies, and escalates when a contact '
-                   'goes quiet at the wrong moment.',
-        'how': ['Contacts enter a sequence based on the qualification route, not a manual decision.',
-                'Each step has a defined delay, template and success condition.',
-                'Replies are detected and the sequence stops immediately — nobody receives step four after answering.',
-                'Non-opens and non-replies trigger a different branch, not just another identical email.',
-                'Bounced and unsubscribed addresses are suppressed across every sequence.'],
-        'honest': 'Not built as a live demo: it sends real email and therefore needs a verified sending domain and a real '
-                  'audience. This is a specification.',
-    },
-    {
-        'anchor': 'appointment-booking', 'live': False,
-        'title': 'Appointment booking',
-        'summary': 'Availability checked, slot offered, booking confirmed, reminders sent, and the CRM updated — without '
-                   'a single manual step.',
-        'how': ['A request to book arrives from a form, a link or an email reply.',
-                'Availability is read from the calendar, respecting buffers and time zones.',
-                'Two or three slots are offered and the booking is written on confirmation.',
-                'Confirmation and reminders are sent automatically, with a reschedule path.',
-                'The CRM record is updated and the meeting owner notified with context.'],
-        'honest': 'Not built as a live demo: it depends on a calendar account, and we do not invent a booking link. The '
-                  'booking integration for this site itself is pending a scheduling tool being chosen — see the '
-                  'book-a-call page.',
-    },
+SPECS = [
+    ('CRM lead management', 'Capture from any form, ad platform or portal; enrich; match duplicates; score; write to '
+                            'HubSpot or Sheets; notify the owner; schedule the follow-up.',
+     'Specification',
+     'Needs a CRM account and a delivery endpoint, which we do not create for a public page. The written design is '
+     'the same document used to scope a client build.'),
+    ('Support triage assistant', 'Classify inbound email or helpdesk messages, retrieve the relevant documentation, '
+                                 'draft a grounded reply, and escalate with sources attached when confidence drops.',
+     'Specification',
+     'A generic bot answering invented questions would demonstrate nothing. An honest version needs your '
+     'documentation and your mailbox.'),
+    ('Automated follow-up', 'Sequence steps with defined delays and success conditions, reply detection that stops '
+                            'the sequence immediately, different branches for non-opens, and suppression across '
+                            'every sequence.',
+     'Specification',
+     'It sends real email, so it needs a verified sending domain and a real audience before it can be shown.'),
+    ('Appointment booking', 'Read calendar availability, offer two or three slots, write the booking on confirmation, '
+                            'send reminders with a reschedule path, and update the CRM record.',
+     'Specification',
+     'Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look '
+     'finished — see the note on the request-a-call page.'),
+]
+
+DEMO_NOTES = [
+    ('The five inputs', 'Budget, timeline, service fit, company size and source. Each is a field a salesperson '
+                        'already judges on a call; the model just applies the judgement the same way every time.'),
+    ('The weights', 'Printed on the page and on the services page. You can disagree with them and change them — that '
+                    'is the point of a model whose reasoning is visible.'),
+    ('The route', 'Three outcomes, not two: priority call, nurture sequence, or no sales contact at all. Being able '
+                  'to say "not now" without a human spending twenty minutes is worth as much as the fast routing.'),
+    ('The reply', 'Drafted to match the route. The priority version asks for a specific slot; the cold version says '
+                  'plainly that the timing looks wrong and closes the loop politely.'),
 ]
 
 
-def _demo_card(d):
-    badge = ('<span class="badge badge-live">Working demonstration</span>' if d['live']
-             else '<span class="badge badge-spec">Specification — not built</span>')
-    steps = ''.join('<li>%s</li>' % s for s in d['how'])
-    cta = ('<a class="card-link" href="#leadDemo">Try the live demo <span aria-hidden="true">→</span></a>'
-           if d['live'] else '')
-    return '''
-    <section class="detail" id="{anchor}">
-      <div class="wrap detail-grid">
-        <div class="reveal">
-          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">{badge}</div>
-          <h2>{title}</h2>
-          <p style="margin-top:14px;font-size:1.05rem;color:var(--text)">{summary}</p>
-          <h3>How the system works</h3>
-          <ul class="outcome-list">{steps}</ul>
-        </div>
-        <aside class="detail-aside reveal">
-          <h3>What is actually here</h3>
-          <p style="font-size:.88rem">{honest}</p>
-          {cta}
-          <h3>Build this for your business</h3>
-          <p style="font-size:.88rem;margin-bottom:16px">The scope, the integrations and the price are agreed before any '
-             build starts.</p>
-          <a class="btn btn-primary btn-sm" style="width:100%" href="/contact.html">Start a conversation</a>
-        </aside>
-      </div>
-    </section>'''.format(badge=badge, anchor=d['anchor'], title=d['title'], summary=d['summary'],
-                         steps=steps, honest=d['honest'], cta=cta)
-
-
-DEMO_HTML = '''
-    <div class="demo-shell" id="leadDemo">
-      <div class="demo-head">
-        <h2>Live demonstration — lead qualification engine</h2>
-        <span class="badge badge-live">Runs in your browser</span>
-      </div>
-      <div class="demo-body">
-        <div class="demo-form">
-          <label class="field">
-            <span>Lead name</span>
-            <input type="text" name="leadName" value="Sarah Whitfield" autocomplete="off" />
-          </label>
-          <label class="field">
-            <span>Company <span class="hint">(optional)</span></span>
-            <input type="text" name="leadCompany" value="Northgate Property Group" autocomplete="off" />
-          </label>
-          <label class="field">
-            <span>Budget signal</span>
-            <select name="budget">
-              <option value="high">Budget confirmed and approved</option>
-              <option value="mid" selected>Budget exists, needs sign-off</option>
-              <option value="low">Small budget, price sensitive</option>
-              <option value="none">No budget discussed yet</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Timeline</span>
-            <select name="timeline">
-              <option value="urgent">Needs this live this month</option>
-              <option value="month" selected>Next 1–2 months</option>
-              <option value="quarter">This quarter or later</option>
-              <option value="browsing">Just researching</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Service fit</span>
-            <select name="fit">
-              <option value="core" selected>Directly one of our five services</option>
-              <option value="adjacent">Related but vague</option>
-              <option value="unclear">Not clear yet</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Company size</span>
-            <select name="size">
-              <option value="large">50+ people</option>
-              <option value="mid" selected>11–50 people</option>
-              <option value="small">2–10 people</option>
-              <option value="solo">Solo operator</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Source</span>
-            <select name="channel">
-              <option value="referral">Referral</option>
-              <option value="search" selected>Organic search</option>
-              <option value="social">Social / DM</option>
-              <option value="cold">Cold outreach</option>
-            </select>
-          </label>
-          <p class="demo-note">Change any value — the score, the route and the drafted reply update immediately.</p>
-        </div>
-        <div class="demo-out">
-          <div class="demo-score">
-            <b data-out="score">0</b>
-            <span>/ 100 fit score</span>
-            <span class="demo-verdict" data-out="verdict" data-v="warm">—</span>
-          </div>
-          <div class="demo-bars" data-out="bars" aria-live="polite"></div>
-          <div>
-            <h3 style="font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-bottom:8px">Routing decision</h3>
-            <p data-out="route" style="font-size:.9rem;color:var(--muted);margin:0"></p>
-          </div>
-          <div>
-            <h3 style="font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-bottom:8px">Next action</h3>
-            <p data-out="action" style="font-size:.9rem;color:var(--muted);margin:0"></p>
-          </div>
-          <div>
-            <h3 style="font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);margin-bottom:8px">Drafted reply</h3>
-            <div class="demo-mail" data-out="mail"></div>
-          </div>
-        </div>
-      </div>
-    </div>'''
-
-
 def work():
+    spec_rows = ''.join(
+        '<tr><td>%s</td><td>%s</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">%s</td>'
+        '<td>%s</td></tr>' % row for row in SPECS)
+
+    notes = ''.join('<li><strong>%s.</strong> %s</li>' % n for n in DEMO_NOTES)
+
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Work &amp; demonstrations</p>
-        <h1>Five automation systems, shown with their status attached.</h1>
-        <p class="lede">Nothing on this page is client work. These are demonstrations we built to show how we design
-           systems — one of them runs live on this page, the rest are specifications we are willing to publish in full
-           before you commission anything.</p>
-        <p class="lede" style="margin-top:14px;font-size:.92rem;color:var(--faint)">We do not publish client names,
-           logos or testimonials we have not earned. When this page has real work on it, it will say so.</p>
+        <p class="slabel">Work <span>What exists, and what does not</span></p>
+        <div class="head head--wide">
+          <h1>One system that runs. Four that are still drawings.</h1>
+          <p>Nothing on this page is client work, because we have not published any client work yet. What follows is a
+             qualification engine that runs in your browser with its scoring weights printed on the page, and four
+             specifications for the systems we build most often. Each is labelled for what it is.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section" style="padding-top:clamp(20px,3vw,36px)">
-      <div class="wrap">{demo}</div>
+    <section class="section section--tight">
+      <div class="wrap">
+        <div class="demo" id="leadDemo">
+          <div class="demo-bar">
+            <h2>Working demonstration — lead qualification</h2>
+            <span class="figure-note">runs locally &middot; sends nothing</span>
+          </div>
+          <div class="demo-grid">
+            <div class="demo-inputs">
+              <div class="field">
+                <label for="d-name">Lead name</label>
+                <input id="d-name" type="text" name="leadName" value="Sarah Whitfield" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="d-co">Company <span class="hint">(optional)</span></label>
+                <input id="d-co" type="text" name="leadCompany" value="Northgate Property Group" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="d-budget">Budget signal</label>
+                <select id="d-budget" name="budget">
+                  <option value="high">Discussed and approved</option>
+                  <option value="mid" selected>Exists, needs sign-off</option>
+                  <option value="low">Small, price sensitive</option>
+                  <option value="none">Not discussed yet</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-time">Timeline</label>
+                <select id="d-time" name="timeline">
+                  <option value="urgent">Live this month</option>
+                  <option value="month" selected>Next one to two months</option>
+                  <option value="quarter">This quarter or later</option>
+                  <option value="browsing">Researching only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-fit">Service fit</label>
+                <select id="d-fit" name="fit">
+                  <option value="core" selected>One of our five services</option>
+                  <option value="adjacent">Related but vague</option>
+                  <option value="unclear">Not clear yet</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-size">Company size</label>
+                <select id="d-size" name="size">
+                  <option value="large">50 or more people</option>
+                  <option value="mid" selected>11 to 50 people</option>
+                  <option value="small">2 to 10 people</option>
+                  <option value="solo">Solo operator</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="d-src">Source</label>
+                <select id="d-src" name="channel">
+                  <option value="referral">Referral</option>
+                  <option value="search" selected>Organic search</option>
+                  <option value="social">Social or direct message</option>
+                  <option value="cold">Cold outreach</option>
+                </select>
+              </div>
+              <p class="demo-caption">Change anything on the left. The score, the routing decision and the drafted
+                 reply update immediately.</p>
+            </div>
+            <div class="demo-output">
+              <div class="score-row">
+                <b data-out="score">0</b>
+                <span>out of 100</span>
+                <span class="verdict" data-out="verdict" data-v="warm">&mdash;</span>
+              </div>
+              <div class="bars" data-out="bars" aria-live="polite"></div>
+              <div>
+                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Routing decision</h3>
+                <p data-out="route" style="font-size:.9rem;color:var(--ink-dim);margin:0"></p>
+              </div>
+              <div>
+                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Next action</h3>
+                <p data-out="action" style="font-size:.9rem;color:var(--ink-dim);margin:0"></p>
+              </div>
+              <div>
+                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Drafted reply</h3>
+                <div class="mail-out" data-out="mail"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-grid" style="margin-top:34px">
+          <div class="reveal">
+            <h2 style="font-size:1.35rem">What you are looking at</h2>
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not a language
+               model. It applies fixed weights to five inputs and returns a route and a draft. That is deliberate: a
+               qualification model people cannot inspect is a model they will not trust, and most of the value in lead
+               routing comes from consistency rather than cleverness.</p>
+          </div>
+          <div class="reveal"><ol class="notes">{notes}</ol></div>
+        </div>
+      </div>
     </section>
 
-    {cards}
-    '''.format(demo=DEMO_HTML, cards=''.join(_demo_card(d) for d in DEMOS)) + cta_band(
+    <section class="section section--band">
+      <div class="wrap">
+        <p class="slabel">Specifications <span>Designed, published, not built</span></p>
+        <div class="head">
+          <h2>The other four, in full.</h2>
+          <p>Written the way we would scope them for a client. If you want one of these built, the conversation
+             starts from this document rather than a blank page.</p>
+        </div>
+        <div class="table-wrap reveal">
+          <table class="spec">
+            <caption>The four systems we are most often asked for</caption>
+            <thead>
+              <tr><th scope="col">System</th><th scope="col">What it does</th><th scope="col">Status</th>
+                  <th scope="col">Why it is not a live demo</th></tr>
+            </thead>
+            <tbody>{spec_rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    '''.format(notes=notes, spec_rows=spec_rows) + cta_band(
         'Want one of these built for your business?',
-        'Pick the closest demonstration, tell us how your version differs, and we will scope it from there.',
-        ('/book-call.html', 'Book a discovery call'),
+        'Pick the closest one, tell us how your version differs, and we will scope it from there.',
+        ('/book-call.html', 'Request a discovery call'),
         ('/contact.html', 'Send an enquiry'))
 
     page(
-        title='Automation Demonstrations & Specifications | Elite Bot Studios',
-        desc='Five automation systems shown honestly: a live lead qualification demo, plus specifications for '
-             'CRM management, AI support, follow-up and booking.',
+        title='Automation work and demonstrations | Elite Bot Studios',
+        desc='A lead qualification demonstration you can test, plus written specifications for CRM management, '
+             'support triage, follow-up and booking. Every status labelled.',
         path='/work.html',
         body=body,
     )
@@ -238,165 +204,146 @@ def work():
 # --------------------------------------------------------------------------- #
 # About
 # --------------------------------------------------------------------------- #
-def about():
-    body = '''
-    <section class="page-head">
-      <div class="wrap">
-        <p class="eyebrow">About</p>
-        <h1>An automation studio built around one belief: the work should speak first.</h1>
-        <p class="lede">Elite Bot Studios designs and builds AI automation systems for small and medium-sized businesses —
-           the kind where a saved hour is a real hour, and a broken workflow is a real cost.</p>
-      </div>
-    </section>
+CAPABILITY = [
+    ('Agents and language models',
+     'Agents with a defined job, defined tools and written escalation rules. Retrieval over your own documents, '
+     'structured outputs, and run logs that record what was retrieved and what was decided.'),
+    ('Workflow engineering',
+     'n8n and Make builds with explicit branching, idempotency, retries and alerting. Where the no-code layer cannot '
+     'express the logic, we write the small service ourselves rather than bend the tool.'),
+    ('Integration and data',
+     'REST and GraphQL APIs, webhooks, OAuth, field mapping, deduplication and conflict rules across CRMs, accounting '
+     'tools, spreadsheets and internal systems.'),
+    ('Support automation',
+     'Classification, retrieval-grounded drafting, confidence thresholds and handoff design — so the system stays '
+     'inside the cases it can actually handle.'),
+    ('Security and access',
+     'Least-privilege access, credentials in environment variables rather than code, retention agreed in writing, and '
+     'an audit trail on anything that changes a record.'),
+    ('Measurement',
+     'Every build carries a baseline taken before work starts — response time, hours per week, error rate — because a '
+     'system nobody measured cannot be defended at renewal.'),
+]
 
-    <section class="section" style="padding-top:clamp(24px,3vw,40px)">
-      <div class="wrap feature-split">
-        <div class="reveal">
-          <h2 style="margin-bottom:18px">Mission</h2>
-          <p style="color:var(--muted)">Most businesses do not fail to grow because they lack software. They stall
-             because the work between the software — the copying, chasing, checking and reminding — consumes the hours
-             that should go into customers.</p>
-          <p style="color:var(--muted)">Our job is to remove that work. Not with a demo, and not with another dashboard,
-             but with systems that run quietly in the background: capturing leads, routing enquiries, answering the same
-             question for the hundredth time, and keeping records consistent.</p>
-          <p style="color:var(--muted)">The measure of success is simple. A process that took eight manual steps now takes
-             one, and the person who used to own it is doing something more valuable.</p>
+RULES = [
+    ('Understand the process before automating it',
+     'Some of the work we are asked to automate should be simplified, moved, or deleted. Finding that in week one '
+     'costs you nothing. Finding it in week six costs you the build.'),
+    ('Build the smallest system that works',
+     'Fewer moving parts, fewer things to break, easier to hand over. The second version can add the branch nobody '
+     'needed on day one.'),
+    ('Make failure visible and dull',
+     'Any workflow fails eventually. The difference between a resilient system and a fragile one is whether you hear '
+     'about it from an alert or from an angry customer.'),
+    ('Leave you independent',
+     'Documentation, workflows and credentials in your accounts. Nothing we build should be the reason you cannot '
+     'take the work elsewhere.'),
+]
+
+
+def about():
+    capability = ''.join(
+        '<li><span class="n">0%d</span><div><h3>%s</h3><p>%s</p></div></li>' % (i + 1, h, p)
+        for i, (h, p) in enumerate(CAPABILITY))
+    rules = ''.join(
+        '<li><span class="n">0%d</span><div><h3>%s</h3><p>%s</p></div></li>' % (i + 1, h, p)
+        for i, (h, p) in enumerate(RULES))
+
+    body = '''
+    <section class="section">
+      <div class="wrap">
+        <p class="slabel">About <span>How this studio works</span></p>
+        <div class="head head--wide">
+          <h1>We take the repetitive work out of the business, and leave the judgement with the people.</h1>
         </div>
-        <div class="reveal">
-          <div class="flow-card" style="padding:24px">
-            <div class="flow-head"><span class="flow-title">What we do not claim</span></div>
-            <ul class="outcome-list">
-              <li>No client logos or testimonials until clients have agreed to them</li>
-              <li>No invented team page, history or certification badges</li>
-              <li>No claim that a service is production-ready before it has been built and tested</li>
-              <li>No case study numbers we cannot show the working for</li>
-            </ul>
-            <p class="demo-note" style="margin-top:16px">This is deliberate. A studio's first asset is whether what it
-               says can be checked.</p>
+        <div class="detail-grid" style="margin-top:8px">
+          <div class="reveal">
+            <p style="color:var(--ink-dim)">Elite Bot Studios is an automation studio working with
+               small and mid-sized companies in the US, UK, Australia and Germany. That usually means an owner or an
+               operations lead who has built the business on spreadsheets, a CRM half in use, and a lot of personal
+               follow-up.</p>
+            <p style="color:var(--ink-dim)">Our work is to write that process down, decide which parts a system should
+               own, build those parts, and hand them over with documentation. It is not complicated work when it is
+               done in that order. It is expensive when it is done in the opposite one.</p>
+          </div>
+          <div class="reveal">
+            <div class="note">
+              <h2>What this page does not claim</h2>
+              <ul>
+                <li>No client logos, testimonials or case studies until a client has agreed to be named</li>
+                <li>No invented team page, founding story or certification badges</li>
+                <li>No service described as production-ready before it has been built and tested</li>
+                <li>No performance figures we could not show you the working for</li>
+              </ul>
+              <p style="margin-top:14px;color:var(--ink-faint);font-size:.85rem">A studio's first asset is whether
+                 what it says can be checked. This list is here so you can hold us to it.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt">
+    <section class="section section--band">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Technical capability</p>
-          <h2>What we can actually build.</h2>
-          <p>These are the areas we work in directly — not a list of everything the internet runs on.</p>
+        <p class="slabel">01 <span>What we can build</span></p>
+        <div class="head">
+          <h2>Six areas of work, described without adjectives.</h2>
+          <p>This is not a list of everything the internet runs on. It is the work we do directly, and the work we
+             would staff rather than improvise.</p>
         </div>
-        <div class="grid grid-3">
-          <article class="card reveal">
-            <div class="card-icon">{i_agent}</div>
-            <h3>Agent and LLM engineering</h3>
-            <p>Scoped agents with defined tools, decision boundaries and escalation paths. Prompt and tool design,
-               retrieval over your own documents, structured outputs, and run logs that show what happened.</p>
-            <div class="card-tags"><span class="tag">Agent design</span><span class="tag">Retrieval</span><span class="tag">Structured output</span></div>
-          </article>
-          <article class="card reveal">
-            <div class="card-icon">{i_workflow}</div>
-            <h3>Workflow engineering</h3>
-            <p>n8n and Make builds with explicit branching, retries, idempotency and alerting. Where the no-code layer
-               cannot express the logic, we write the service ourselves.</p>
-            <div class="card-tags"><span class="tag">n8n</span><span class="tag">Make</span><span class="tag">Error handling</span></div>
-          </article>
-          <article class="card reveal">
-            <div class="card-icon">{i_crm}</div>
-            <h3>Integration and data</h3>
-            <p>REST and GraphQL APIs, webhooks, OAuth flows, field mapping, deduplication and conflict handling across
-               CRMs, spreadsheets and internal systems.</p>
-            <div class="card-tags"><span class="tag">REST / GraphQL</span><span class="tag">Webhooks</span><span class="tag">CRMs</span></div>
-          </article>
-          <article class="card reveal">
-            <div class="card-icon">{i_support}</div>
-            <h3>Support automation</h3>
-            <p>Classification, retrieval-grounded reply drafting, confidence thresholds and human handoff — designed so
-               the bot stays inside the cases it can actually handle.</p>
-            <div class="card-tags"><span class="tag">Classification</span><span class="tag">Grounding</span><span class="tag">Handoff</span></div>
-          </article>
-          <article class="card reveal">
-            <div class="card-icon">{i_shield}</div>
-            <h3>Security and access</h3>
-            <p>Least-privilege access, credentials in environment variables rather than code, data retention agreed in
-               writing, and audit trails on anything that changes a record.</p>
-            <div class="card-tags"><span class="tag">Least privilege</span><span class="tag">Env vars</span><span class="tag">Audit logs</span></div>
-          </article>
-          <article class="card reveal">
-            <div class="card-icon">{i_chart}</div>
-            <h3>Measurement</h3>
-            <p>A system that cannot be measured cannot be justified. Every build carries a defined success metric —
-               response time, hours saved, error rate — recorded before launch.</p>
-            <div class="card-tags"><span class="tag">Baselines</span><span class="tag">Instrumentation</span><span class="tag">Reporting</span></div>
-          </article>
-        </div>
+        <ul class="ledger reveal">{capability}</ul>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow">Approach</p>
-          <h2>Four working rules that shape every engagement.</h2>
-        </div>
-        <div class="grid grid-2">
-          <article class="card reveal">
-            <h3>Understand before automating</h3>
-            <p>Some of the work we are asked to automate should not be automated — it should be simplified, or given to
-               a different person, or deleted. Saying so early saves everyone money.</p>
-          </article>
-          <article class="card reveal">
-            <h3>Build the smallest system that works</h3>
-            <p>Fewer moving parts, fewer things to break. The second version can always add the branch nobody needed
-               on day one.</p>
-          </article>
-          <article class="card reveal">
-            <h3>Make failure visible and boring</h3>
-            <p>Any workflow will fail eventually. The difference between a resilient system and a fragile one is whether
-               you find out from an alert or from a customer.</p>
-          </article>
-          <article class="card reveal">
-            <h3>Leave the client independent</h3>
-            <p>Documentation, exported workflows and credentials in your accounts. If you ever want to take the work
-               elsewhere, nothing we built should stop you.</p>
-          </article>
+        <p class="slabel">02 <span>Four rules we work by</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <p class="pull">If a project can be finished with less than we proposed, it should be.</p>
+          </div>
+          <div class="reveal"><ul class="ledger" style="border-top:0">{rules}</ul></div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt">
-      <div class="wrap feature-split">
-        <div class="reveal">
-          <h2 style="margin-bottom:16px">Who you are talking to</h2>
-          <p style="color:var(--muted)">Enquiries come to one address and are answered by the person who would scope and
-             build the system. There is no account layer, no proposal template written by a sales team, and no
-             subcontracting of the technical decisions.</p>
-          <p style="color:var(--muted)">The first conversation is 20 minutes and free. It exists to work out whether
-             automation is the right answer — including the case where it is not.</p>
-          <div class="hero-actions" style="margin-top:24px">
-            <a class="btn btn-primary" href="/book-call.html">Book a discovery call</a>
-            <a class="btn btn-ghost" href="/contact.html">Send an enquiry</a>
+    <section class="section section--band">
+      <div class="wrap">
+        <p class="slabel">03 <span>Practicalities</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <h2>Who you speak to, and when.</h2>
+            <p style="color:var(--ink-dim);margin-top:14px">Enquiries reach one inbox and are answered by the person
+               who would scope and build the system. There is no account layer and no proposal written by somebody
+               who will not be involved in the work. The first call is twenty minutes and free; it exists to work out
+               whether automation is the right answer, including when it is not.</p>
+            <div class="hero-actions" style="margin-top:24px">
+              <a class="btn btn-gold" href="/book-call.html">Request a discovery call</a>
+              <a class="btn btn-outline" href="/contact.html">Send an enquiry</a>
+            </div>
+          </div>
+          <div class="reveal">
+            <div class="table-wrap">
+              <table class="spec">
+                <caption>Working arrangements</caption>
+                <tbody>
+                  <tr><td>Where</td><td>United States, United Kingdom, Australia, Germany. Remote worldwide where the time difference allows.</td></tr>
+                  <tr><td>Delivery</td><td>Remote, written by default, with calls scheduled to overlap your working day.</td></tr>
+                  <tr><td>Access</td><td>Least privilege, in your accounts wherever the platform allows it.</td></tr>
+                  <tr><td>Email</td><td><a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a></td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <aside class="detail-aside reveal">
-          <h3>Working with clients in</h3>
-          <ul class="integration-list">
-            <li>United States</li><li>United Kingdom</li><li>Australia</li><li>Germany</li><li>Worldwide (async)</li>
-          </ul>
-          <h3>Delivered remotely</h3>
-          <p style="font-size:.9rem">All work is delivered remotely, in writing, with calls scheduled to overlap your
-             working day where time zones allow.</p>
-          <h3>Contact</h3>
-          <p style="font-size:.9rem"><a href="mailto:{email}" style="color:var(--blue)">{email}</a></p>
-        </aside>
       </div>
     </section>
-    '''.format(email=EMAIL, i_agent=ICONS['agent'], i_workflow=ICONS['workflow'], i_crm=ICONS['crm'],
-               i_support=ICONS['support'], i_shield=ICONS['shield'], i_chart=ICONS['chart']) + cta_band()
+    '''.format(capability=capability, rules=rules, email=EMAIL) + cta_band()
 
     page(
-        title='About Elite Bot Studios — AI Automation Studio',
-        desc='Elite Bot Studios builds AI automation systems for small businesses: agents, workflow automation, '
-             'lead management, support and CRM integrations.',
+        title='About the studio | Elite Bot Studios',
+        desc='An automation studio for small businesses: what we build, four working rules, working '
+             'arrangements, and the claims this site does not make.',
         path='/about.html',
         body=body,
     )
@@ -410,7 +357,7 @@ SERVICE_OPTIONS = [
     ('workflow-automation', 'Business workflow automation'),
     ('lead-management', 'Lead management automation'),
     ('customer-support', 'AI customer support'),
-    ('crm-integrations', 'CRM & business integrations'),
+    ('crm-integrations', 'CRM and business integrations'),
     ('not-sure', 'Not sure yet — help me decide'),
 ]
 BUDGET_OPTIONS = [
@@ -419,185 +366,196 @@ BUDGET_OPTIONS = [
     ('2k-5k', '$2,000 – $5,000'),
     ('5k-15k', '$5,000 – $15,000'),
     ('15k-plus', '$15,000+'),
-    ('retainer', 'Ongoing retainer'),
+    ('retainer', 'Ongoing arrangement'),
 ]
 
 
-def _contact_form(show_budget=True):
-    service_opts = ''.join('<option value="%s">%s</option>' % (v, l) for v, l in SERVICE_OPTIONS)
-    budget_field = ''
-    if show_budget:
-        budget_field = '''
-            <label class="field">
-              <span>Budget range <span class="hint">(optional)</span></span>
-              <select name="budget">{opts}</select>
-            </label>'''.format(opts=''.join('<option value="%s">%s</option>' % (v, l) for v, l in BUDGET_OPTIONS))
+def _contact_form():
     return '''
       <form id="contactForm" action="/api/contact" method="POST" novalidate>
         <div class="form-grid">
           <div class="form-row">
-            <label class="field">
-              <span>Your name</span>
-              <input type="text" name="name" autocomplete="name" required placeholder="Full name" />
-            </label>
-            <label class="field">
-              <span>Business email</span>
-              <input type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
-            </label>
+            <div class="field">
+              <label for="c-name">Your name</label>
+              <input id="c-name" type="text" name="name" autocomplete="name" required placeholder="Full name" />
+            </div>
+            <div class="field">
+              <label for="c-email">Business email</label>
+              <input id="c-email" type="email" name="email" autocomplete="email" required placeholder="you@company.com" />
+            </div>
           </div>
           <div class="form-row">
-            <label class="field">
-              <span>Company <span class="hint">(optional)</span></span>
-              <input type="text" name="company" autocomplete="organization" placeholder="Company name" />
-            </label>
-            <label class="field">
-              <span>Service required</span>
-              <select name="service" required>
+            <div class="field">
+              <label for="c-company">Company <span class="hint">(optional)</span></label>
+              <input id="c-company" type="text" name="company" autocomplete="organization" placeholder="Company name" />
+            </div>
+            <div class="field">
+              <label for="c-service">Service required</label>
+              <select id="c-service" name="service" required>
                 <option value="">Select a service</option>
                 {service_opts}
               </select>
-            </label>
+            </div>
           </div>
-          <label class="field">
-            <span>The process you want automated</span>
-            <textarea name="message" required placeholder="What happens today, which tools are involved, roughly how many hours a week it takes."></textarea>
-            <span class="hint">The more specific you are, the more useful the first reply will be.</span>
-          </label>
-          {budget_field}
+          <div class="field">
+            <label for="c-message">The process you want automated</label>
+            <textarea id="c-message" name="message" required placeholder="What happens today, which tools are involved, roughly how many hours a week it takes, and who owns it."></textarea>
+            <span class="hint">Specifics make the first reply useful. A paragraph is plenty.</span>
+          </div>
+          <div class="field">
+            <label for="c-budget">Budget range <span class="hint">(optional)</span></label>
+            <select id="c-budget" name="budget">{budget_opts}</select>
+          </div>
           <div class="honeypot" aria-hidden="true">
             <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
           <div class="form-status" id="formStatus" aria-live="polite"></div>
           <div>
-            <button class="btn btn-primary btn-lg" type="submit">Send enquiry</button>
-            <p class="hint" style="margin-top:12px">We reply to business enquiries within one working day.
-               No newsletters, no automated drip.</p>
+            <button class="btn btn-gold btn-lg" type="submit">Send enquiry</button>
+            <p class="hint" style="margin-top:12px">Business enquiries are answered within one working day.
+               No newsletter, no sequence.</p>
           </div>
         </div>
-      </form>'''.format(service_opts=service_opts, budget_field=budget_field)
+      </form>'''.format(
+        service_opts=''.join('<option value="%s">%s</option>' % o for o in SERVICE_OPTIONS),
+        budget_opts=''.join('<option value="%s">%s</option>' % o for o in BUDGET_OPTIONS))
 
 
 def contact():
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Contact</p>
-        <h1>Describe the process. We will tell you what is worth automating.</h1>
-        <p class="lede">One form, one reply, from the person who would do the work. If you would rather talk it through
-           first, book a 20-minute discovery call instead.</p>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:clamp(16px,2.5vw,28px)">
-      <div class="wrap detail-grid">
-        <div class="reveal">{form}</div>
-        <aside class="detail-aside reveal">
-          <h2>Direct email</h2>
-          <p style="font-size:.92rem"><a href="mailto:{email}" style="color:var(--blue)">{email}</a></p>
-          <h2>Response time</h2>
-          <p style="font-size:.92rem">Business enquiries are answered within one working day, Monday to Friday.</p>
-          <h2>What happens next</h2>
-          <ul class="outcome-list">
-            <li>We read your description and reply with a straight answer: whether automation fits, and which service it falls under.</li>
-            <li>If it fits, we offer a 20-minute discovery call to map the workflow.</li>
-            <li>If it does not, we say why — and what we would do instead.</li>
-          </ul>
-          <h2>Before you send</h2>
-          <p style="font-size:.9rem">Helpful details: the tools involved, how often the process runs, roughly how long it
-             takes each time, and who owns it today.</p>
-        </aside>
+        <p class="slabel">Contact <span>One form, one reply</span></p>
+        <div class="detail-grid">
+          <div class="reveal">
+            <h1 style="max-width:20ch">Tell us what happens today.</h1>
+            <p style="color:var(--ink-dim);margin:16px 0 28px;max-width:54ch">The most useful first message describes
+               the process as it runs now — the tools, the handoffs, roughly how many hours a week it costs, and who
+               owns it. You do not need a specification. That is the part we do.</p>
+            {form}
+          </div>
+          <div class="reveal">
+            <div class="note">
+              <h2>What happens next</h2>
+              <ul>
+                <li>We read it and reply with a straight answer: whether automation fits, and which of the five
+                    services it falls under.</li>
+                <li>If it fits, we offer a twenty-minute call to map the workflow properly.</li>
+                <li>If it does not, we say why and what we would do instead.</li>
+              </ul>
+            </div>
+            <div style="margin-top:22px">
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px">Direct email</p>
+              <p><a href="mailto:{email}" style="color:var(--gold-soft);text-decoration:none">{email}</a></p>
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin:22px 0 8px">Response time</p>
+              <p style="color:var(--ink-dim);font-size:.92rem">Within one working day, Monday to Friday.</p>
+              <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin:22px 0 8px">Useful to include</p>
+              <ul class="bullets">
+                <li>The tools involved today</li>
+                <li>How often the process runs, and how long it takes</li>
+                <li>Who owns it now, and what happens when they are away</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     '''.format(form=_contact_form(), email=EMAIL)
 
     page(
-        title='Contact Elite Bot Studios — AI Automation Enquiries',
-        desc='Tell us which business process is costing you the most hours. We reply to AI automation enquiries within '
-             'one working day.',
+        title='Contact — tell us what happens today | Elite Bot Studios',
+        desc='Tell us how the process runs today. We reply to automation enquiries within one working day with '
+             'a straight answer about what is worth building.',
         path='/contact.html',
         body=body,
     )
 
 
 # --------------------------------------------------------------------------- #
-# Book a call
+# Request a call
 #
-# There is deliberately NO booking URL in this page. No Calendly (or equivalent)
-# account has been created or authorised for this site, and inventing a link
-# would send prospects to a page that does not exist. Instead the page describes
-# the call honestly and routes to the enquiry form, which is fully working.
-# To route this to a real scheduler later, insert the embed into
-# <div id="bookingEmbed"> and replace the fallback panel below it.
+# There is deliberately no booking widget and no Calendly URL: no scheduling
+# account has been authorised for this site, and pointing at a link that does
+# not exist would be worse than asking for a reply. The page describes what the
+# call is and routes to the form. When a scheduler is connected, replace the
+# #bookingEmbed block below.
 # --------------------------------------------------------------------------- #
 def book_call():
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Discovery call</p>
-        <h1>Twenty minutes, no pitch deck, no obligation.</h1>
-        <p class="lede">The call exists to work out whether automation is the right answer for the process you have in
-           mind. If it is not, you will hear that on the call rather than in a proposal three weeks later.</p>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:clamp(16px,2.5vw,28px)">
-      <div class="wrap detail-grid">
-        <div class="reveal">
-          <h2 style="margin-bottom:18px">What happens on the call</h2>
-          <ul class="outcome-list" style="font-size:1rem;gap:14px">
-            <li><strong>Minutes 0–5.</strong> You describe the process that is costing the most time. No preparation needed.</li>
-            <li><strong>Minutes 5–12.</strong> We map it out live — the tools, the steps, the exceptions, and where the manual work actually sits.</li>
-            <li><strong>Minutes 12–18.</strong> We say whether it is worth automating, what the smallest useful build would be, and what it would involve.</li>
-            <li><strong>Minutes 18–20.</strong> If it is a fit, we agree the next step. If it is not, we tell you what we would do instead.</li>
-          </ul>
-
-          <h2 style="margin:34px 0 12px">How to request a slot</h2>
-          <p style="color:var(--muted);max-width:62ch">Send the enquiry form with a short description of the process and
-             the hours that suit you. We reply within one working day with two or three times, and one of them will be
-             made to work.</p>
-          <p style="color:var(--muted);max-width:62ch">If you would rather email directly, write to
-             <a href="mailto:{email}" style="color:var(--blue)">{email}</a> with “discovery call” in the subject line.</p>
-
-          <div class="hero-actions" style="margin-top:26px">
-            <a class="btn btn-primary btn-lg" href="/contact.html?service=not-sure">Request a discovery call</a>
-            <a class="btn btn-ghost btn-lg" href="mailto:{email}?subject=Discovery%20call">Email instead</a>
-          </div>
-
-          <div class="demo-note" style="margin-top:26px;max-width:62ch">
-            Scheduling is currently arranged by reply rather than through an online calendar. This page is the
-            integration point for a scheduling tool — when one is connected, the times will appear here directly and
-            this note will be removed.
-          </div>
+        <p class="slabel">Discovery call <span>Twenty minutes</span></p>
+        <div class="head head--wide">
+          <h1>What the call is, and what it is not.</h1>
+          <p>It is a working conversation about one process: how it runs now, where the manual work sits, and whether
+             a system should own any of it. It is not a demonstration, a pitch, or a proposal meeting. There is no
+             deck.</p>
         </div>
 
-        <aside class="detail-aside reveal">
-          <div id="bookingEmbed" aria-live="polite"></div>
-          <h3>Useful to bring</h3>
-          <ul class="outcome-list">
-            <li>The tools involved today (CRM, spreadsheets, inbox, scheduling)</li>
-            <li>Roughly how often the process runs and how long it takes</li>
-            <li>Who owns it now, and what happens when they are away</li>
-            <li>What you would want to be true six months from now</li>
-          </ul>
-          <h3>Who the call is with</h3>
-          <p style="font-size:.9rem">The person who would scope and build the system — not a sales representative.</p>
-          <h3>Time zones</h3>
-          <p style="font-size:.9rem">Calls are scheduled to overlap your working day across the US, UK, Australia and
-             Germany. Async written detail works just as well if a call is awkward.</p>
-        </aside>
+        <h2 class="sr-only">How the twenty minutes are spent</h2>
+        <div class="timeline reveal">
+          <div><p class="when">0 – 5 min</p><h3>You describe the process</h3><p>No preparation needed. Just how it
+            works today and where it hurts.</p></div>
+          <div><p class="when">5 – 12 min</p><h3>We map it live</h3><p>The tools, the steps, the exceptions, and the
+            points where somebody has to check.</p></div>
+          <div><p class="when">12 – 18 min</p><h3>An honest assessment</h3><p>Whether it is worth automating, what the
+            smallest useful build is, and what that would involve.</p></div>
+          <div><p class="when">18 – 20 min</p><h3>Next step or no step</h3><p>If it fits, we agree what happens next.
+            If not, we tell you what we would do instead.</p></div>
+        </div>
+
+        <div class="detail-grid" style="margin-top:44px">
+          <div class="reveal">
+            <h2 style="font-size:1.4rem;margin-bottom:12px">How to request a slot</h2>
+            <p style="color:var(--ink-dim);max-width:56ch">There is no instant booking on this site yet — we have not
+               connected a scheduling tool, and we would rather say so than show a calendar that goes nowhere. Send
+               the enquiry form with a short description of the process and the hours that suit you. We reply within
+               one working day with two or three times, and one of them will be made to work.</p>
+            <p style="color:var(--ink-dim);max-width:56ch">If you would rather write directly, email
+               <a href="mailto:{email}?subject=Discovery%20call" style="color:var(--gold-soft)">{email}</a> with
+               &ldquo;discovery call&rdquo; in the subject line.</p>
+            <div class="hero-actions" style="margin-top:26px">
+              <a class="btn btn-gold btn-lg" href="/contact.html?service=not-sure">Request a call</a>
+              <a class="btn btn-outline btn-lg" href="mailto:{email}?subject=Discovery%20call">Email instead</a>
+            </div>
+            <div id="bookingEmbed" aria-live="polite"></div>
+          </div>
+          <div class="reveal">
+            <div class="note">
+              <h2>Useful to have to hand</h2>
+              <ul>
+                <li>The tools involved today: CRM, spreadsheets, inbox, scheduling</li>
+                <li>How often the process runs and roughly how long it takes</li>
+                <li>Who owns it now, and what happens when they are away</li>
+                <li>What you would want to be true six months from now</li>
+              </ul>
+            </div>
+            <div class="table-wrap" style="margin-top:22px">
+              <table class="spec">
+                <caption>The practical bits</caption>
+                <tbody>
+                  <tr><td>Cost</td><td>Nothing. No obligation, no follow-up sequence if you say no.</td></tr>
+                  <tr><td>Who</td><td>The person who would scope and build the system, not a sales representative.</td></tr>
+                  <tr><td>Time zones</td><td>Scheduled to overlap your working day across the US, UK, Australia and Germany.</td></tr>
+                  <tr><td>Async</td><td>Written detail works just as well if a call is awkward. Plenty of projects start that way.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     '''.format(email=EMAIL) + cta_band(
-        'Prefer to send the detail first in writing?',
-        'The enquiry form is the other route in — and often the faster one, because the detail is already there when we '
-        'reply.',
+        'Prefer to send the detail first?',
+        'The enquiry form is the other way in, and often the faster one — the detail is already written down by the '
+        'time we reply.',
         ('/contact.html', 'Send an enquiry'),
-        ('/work.html', 'See the demonstrations'))
+        ('/work.html', 'See the demonstration'))
 
     page(
-        title='Book a Discovery Call — Elite Bot Studios',
-        desc='A free 20-minute call to work out whether your business process is worth automating, what the smallest '
-             'useful build would be, and what it would involve.',
+        title='Request a discovery call — Elite Bot Studios',
+        desc='A free twenty-minute call about one process: how it runs now, what the smallest useful build would be, '
+             'and whether it is worth doing at all.',
         path='/book-call.html',
         body=body,
     )
@@ -608,121 +566,116 @@ def book_call():
 # --------------------------------------------------------------------------- #
 def privacy():
     body = '''
-    <section class="page-head">
-      <div class="wrap">
-        <p class="eyebrow">Legal</p>
+    <section class="section">
+      <div class="wrap wrap-narrow">
+        <p class="slabel">Legal <span>Privacy notice</span></p>
         <h1>Privacy notice</h1>
-        <p class="lede">Last updated 22 August 2026. This notice explains what this website collects and why.</p>
-      </div>
-    </section>
-    <section class="section" style="padding-top:clamp(12px,2vw,24px)">
-      <div class="wrap" style="max-width:820px">
-        <div class="detail" style="border:0;padding:0">
-          <h2 style="margin-bottom:12px">What we collect</h2>
-          <p style="color:var(--muted)">If you submit the enquiry form, we receive the name, email address, company name,
-             service selection, budget range (optional) and project description you provide. Nothing else is collected by
+        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated 22 August 2026.</p>
+        <div style="margin-top:30px">
+          <h2 style="font-size:1.3rem;margin-bottom:10px">What the form collects</h2>
+          <p style="color:var(--ink-dim)">If you submit the enquiry form we receive the name, email address, company
+             name, service selection, budget range (optional) and description you provide. Nothing else is collected by
              the form.</p>
-          <h3>Analytics</h3>
-          <p style="color:var(--muted)">This site uses Google Analytics 4 to measure aggregate traffic — pages viewed,
-             referral source and approximate region. Analytics is loaded after the page renders and is not used to
-             identify individuals.</p>
-          <h3>Cookies</h3>
-          <p style="color:var(--muted)">No advertising or profiling cookies are set. Analytics cookies are set by Google
-             Analytics as described above. Your browser settings can block them without affecting the site.</p>
-          <h3>How enquiries are used</h3>
-          <p style="color:var(--muted)">Enquiry details are used to reply to you and, if we work together, to deliver the
-             project. They are not sold, rented or added to a marketing list you did not ask for.</p>
-          <h3>Retention</h3>
-          <p style="color:var(--muted)">Enquiries are kept for as long as needed to deal with the request and any resulting
-             engagement, then deleted on request.</p>
-          <h3>Your rights</h3>
-          <p style="color:var(--muted)">You can ask what personal data we hold about you, ask for it to be corrected, or
-             ask for it to be deleted. Write to
-             <a href="mailto:{email}" style="color:var(--blue)">{email}</a>.</p>
-          <h3>Third parties</h3>
-          <p style="color:var(--muted)">The site is hosted by Vercel. Form submissions are delivered by email using a
-             transactional email provider. Analytics is provided by Google. No other third party receives enquiry data.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Analytics</h2>
+          <p style="color:var(--ink-dim)">This site uses Google Analytics 4 to measure aggregate traffic: pages viewed,
+             referral source and approximate region. It loads after the page has rendered and is not used to identify
+             individuals. No advertising or profiling cookies are set.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">How enquiries are used</h2>
+          <p style="color:var(--ink-dim)">To reply to you, and if we work together, to deliver the project. They are
+             not sold, rented or added to a marketing list you did not ask for. Enquiries are kept for as long as
+             needed to deal with the request and any resulting engagement.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Your rights</h2>
+          <p style="color:var(--ink-dim)">You can ask what personal data we hold about you, ask for it to be corrected,
+             or ask for it to be deleted. Write to
+             <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a>.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Third parties</h2>
+          <p style="color:var(--ink-dim)">The site is hosted by Vercel. Form submissions are delivered by email through
+             a transactional email provider. Analytics is provided by Google. No other third party receives enquiry
+             data.</p>
         </div>
       </div>
     </section>'''.format(email=EMAIL)
 
-    page('Privacy Notice | Elite Bot Studios',
-         'What the Elite Bot Studios website collects, why, and how to have it removed.',
+    page('Privacy notice | Elite Bot Studios',
+         'What the Elite Bot Studios website collects through its enquiry form and analytics, why, and how to have it '
+         'removed.',
          '/privacy.html', body)
 
 
 def terms():
     body = '''
-    <section class="page-head">
-      <div class="wrap">
-        <p class="eyebrow">Legal</p>
+    <section class="section">
+      <div class="wrap wrap-narrow">
+        <p class="slabel">Legal <span>Terms of use</span></p>
         <h1>Terms of use</h1>
-        <p class="lede">Last updated 22 August 2026.</p>
-      </div>
-    </section>
-    <section class="section" style="padding-top:clamp(12px,2vw,24px)">
-      <div class="wrap" style="max-width:820px">
-        <div class="detail" style="border:0;padding:0">
-          <h2 style="margin-bottom:12px">Website content</h2>
-          <p style="color:var(--muted)">The material on this site is provided for information. Descriptions of services
-             describe the work we offer to scope and build; they are not a guarantee of a specific outcome for a specific
-             business. Client engagements are governed by a separate written agreement.</p>
-          <h3>Demonstrations</h3>
-          <p style="color:var(--muted)">Interactive features on this site are demonstrations. The lead qualification tool
-             runs entirely in your browser, sends nothing anywhere, and is a rules-based illustration of a workflow we
-             would implement — not a trained model and not a client deliverable.</p>
-          <h3>No client relationship</h3>
-          <p style="color:var(--muted)">Submitting an enquiry does not create a contract. Work begins only under a signed
-             agreement with a defined scope.</p>
-          <h3>Intellectual property</h3>
-          <p style="color:var(--muted)">Site content, design and code are the property of Elite Bot Studios. Systems built
-             for a client are handed over as agreed in that client's contract.</p>
-          <h3>Liability</h3>
-          <p style="color:var(--muted)">The site is provided as is. We take reasonable care to keep it accurate and
+        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated 22 August 2026.</p>
+        <div style="margin-top:30px">
+          <h2 style="font-size:1.3rem;margin-bottom:10px">Website content</h2>
+          <p style="color:var(--ink-dim)">Material on this site is provided for information. Descriptions of services
+             describe the work we offer to scope and build; they are not a guarantee of a particular outcome for a
+             particular business. Client work is governed by a separate written agreement.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Demonstrations</h2>
+          <p style="color:var(--ink-dim)">The lead qualification tool on the work page runs entirely in your browser
+             and sends nothing anywhere. It is a rules-based illustration of a workflow we implement, not a trained
+             model and not a client deliverable. Systems described as specifications have not been built.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">No client relationship</h2>
+          <p style="color:var(--ink-dim)">Submitting an enquiry does not create a contract. Work begins only under a
+             signed agreement with a defined scope.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Intellectual property</h2>
+          <p style="color:var(--ink-dim)">Site content, design and code belong to Elite Bot Studios. Systems built for a
+             client are handed over as set out in that client's agreement.</p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Liability</h2>
+          <p style="color:var(--ink-dim)">The site is provided as is. We take reasonable care to keep it accurate and
              available, but we do not warrant uninterrupted access.</p>
-          <h3>Contact</h3>
-          <p style="color:var(--muted)">Questions about these terms: <a href="mailto:{email}" style="color:var(--blue)">{email}</a></p>
+          <h2 style="font-size:1.3rem;margin:28px 0 10px">Contact</h2>
+          <p style="color:var(--ink-dim)">Questions about these terms:
+             <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a></p>
         </div>
       </div>
     </section>'''.format(email=EMAIL)
 
-    page('Terms of Use | Elite Bot Studios',
-         'Terms covering use of the Elite Bot Studios website and the demonstrations published on it.',
+    page('Terms of use | Elite Bot Studios',
+         'Terms covering use of the Elite Bot Studios website, its demonstrations and the specifications published on '
+         'the work page.',
          '/terms.html', body)
 
 
 def page_404():
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">404</p>
+        <p class="slabel">404 <span>Not found</span></p>
         <h1>That page does not exist.</h1>
-        <p class="lede">The link may be out of date, or the page may have been part of the previous version of this site.
-           Everything below is current.</p>
-        <div class="hero-actions" style="margin-top:26px">
-          <a class="btn btn-primary" href="/">Back to the homepage</a>
-          <a class="btn btn-ghost" href="/services.html">See the services</a>
+        <p style="color:var(--ink-dim);margin-top:16px;max-width:52ch">The link may be out of date, or it may point at
+           a page from the previous version of this site. The current pages are below.</p>
+        <div class="hero-actions" style="margin-top:28px">
+          <a class="btn btn-gold" href="/">Home</a>
+          <a class="btn btn-outline" href="/services.html">Services</a>
+          <a class="btn btn-outline" href="/work.html">Work</a>
+          <a class="btn btn-outline" href="/contact.html">Contact</a>
         </div>
       </div>
     </section>'''
     page('Page not found | Elite Bot Studios',
-         'That page could not be found. Browse the services, solutions and demonstrations instead.',
+         'That page could not be found. The services, solutions, demonstrations and contact pages are all one click '
+         'away.',
          '/404.html', body)
 
 
 def offline():
     body = '''
-    <section class="page-head">
+    <section class="section">
       <div class="wrap">
-        <p class="eyebrow">Offline</p>
+        <p class="slabel">Offline <span>Cached page</span></p>
         <h1>You are offline.</h1>
-        <p class="lede">This page was cached so you would see something useful rather than a browser error. Reconnect and
-           the site will load normally.</p>
-        <div class="hero-actions" style="margin-top:26px">
-          <a class="btn btn-primary" href="/">Try the homepage</a>
+        <p style="color:var(--ink-dim);margin-top:16px;max-width:52ch">This page was cached so you would see a
+           explanation rather than a browser error. Reconnect and the site will load normally.</p>
+        <div class="hero-actions" style="margin-top:28px">
+          <a class="btn btn-gold" href="/">Try the homepage</a>
         </div>
       </div>
     </section>'''
     page('Offline | Elite Bot Studios',
-         'You are offline, so this cached page is all that is available right now. Reconnect to load the full site.',
+         'You are offline, so only this cached page is available. Reconnect to load the full site, including the '
+         'services and the working demonstration.',
          '/offline.html', body)

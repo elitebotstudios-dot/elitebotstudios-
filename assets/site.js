@@ -305,8 +305,8 @@
       if (outBars) {
         outBars.innerHTML = WEIGHTS.map(function (w) {
           var pct = Math.round((parts[w.key] / w.max) * 100);
-          return '<div class="demo-bar"><span>' + w.label + '</span>'
-            + '<span class="demo-bar-track"><span class="demo-bar-fill" style="width:' + pct + '%"></span></span>'
+          return '<div class="bar-row"><span>' + w.label + '</span>'
+            + '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>'
             + '<b>' + parts[w.key] + '/' + w.max + '</b></div>';
         }).join('');
       }

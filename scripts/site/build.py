@@ -23,8 +23,8 @@ EMAIL = 'contact@elitebotstudios.me'
 
 BRAND = 'Elite Bot Studios'
 TAGLINE = 'AI Automation Agency'
-ONELINER = ('We design intelligent AI automation systems that remove repetitive work, '
-            'speed up operations and help teams scale without adding headcount.')
+ONELINER = ('An automation studio for small and mid-sized businesses: lead handling, '
+            'follow-up, support replies and the data entry between the systems you already run.')
 
 # --------------------------------------------------------------------------- #
 # Asset fingerprinting.
@@ -74,10 +74,10 @@ FOOTER_COLUMNS = [
         ('Customer support', '/solutions.html#support'),
         ('Small business operations', '/solutions.html#operations'),
     ]),
-    ('Company', [
+    ('Studio', [
         ('About', '/about.html'),
-        ('Work & demos', '/work.html'),
-        ('Book a discovery call', '/book-call.html'),
+        ('Work and demonstrations', '/work.html'),
+        ('Request a call', '/book-call.html'),
         ('Contact', '/contact.html'),
     ]),
 ]
@@ -96,7 +96,7 @@ SCHEMA_GRAPH = r'''{
       "url": "https://elitebotstudios.me/",
       "email": "contact@elitebotstudios.me",
       "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "An AI automation agency building AI agents, workflow automation, lead management systems and CRM integrations for small and medium-sized businesses.",
+      "description": "Elite Bot Studios is an automation studio building AI agents, workflow automation, lead management, support automation and CRM integrations for small and mid-sized businesses.",
       "areaServed": [
         { "@type": "Country", "name": "United States" },
         { "@type": "Country", "name": "United Kingdom" },
@@ -179,7 +179,7 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <link rel="icon" href="{fav16}" sizes="16x16" />
   <link rel="apple-touch-icon" href="{apple}" />
   <link rel="manifest" href="{manifest}" />
-  <meta name="theme-color" content="#07080B" />
+  <meta name="theme-color" content="#0B0B0C" />
   <meta name="ebs-build" content="{build_id}" />
 
   <link rel="preload" href="{css_href}" as="style" />
@@ -208,8 +208,7 @@ def header(current):
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary">{links}</nav>
       <div class="nav-actions">
-        <a class="btn btn-ghost nav-login" href="/book-call.html">Book a call</a>
-        <a class="btn btn-primary nav-cta" href="/contact.html">Start a project</a>
+        <a class="btn btn-gold nav-cta" href="/book-call.html">Request a call</a>
         <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>
@@ -238,7 +237,7 @@ def footer():
       {cols}
     </div>
     <div class="foot-base">
-      <span>&copy; <span id="year">2026</span> Elite Bot Studios. AI automation agency.</span>
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios. Automation built to order.</span>
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
