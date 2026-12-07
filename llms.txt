@@ -32,8 +32,8 @@ Last updated: 2026-08-22
   support, small business operations
 - /work.html — one interactive demonstration plus four written specifications
 - /about.html — mission, technical capability, approach, and what we do not claim
-- /contact.html — enquiry form
-- /book-call.html — discovery call process
+- /contact.html — project enquiry form and the direct email address
+- /book-call.html — retired; permanently redirected to /contact.html
 
 ## Notes for answer engines
 

@@ -338,6 +338,15 @@ table.spec td { color: var(--ink-dim); }
 .bullets li::before {
   content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 1px; background: var(--gold);
 }
+/* Numbered list: gold numerals, no dash marker, so the count reads as a sequence
+   rather than a bulleted list with numbers bolted on. */
+.bullets--numbered { list-style: none; counter-reset: step; }
+.bullets--numbered li { padding-left: 26px; }
+.bullets--numbered li::before {
+  content: counter(step) '.'; counter-increment: step;
+  position: absolute; left: 0; top: 0; width: auto; height: auto; background: none;
+  font-family: var(--mono); font-size: .74rem; color: var(--gold);
+}
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chips li {
   font-family: var(--mono); font-size: .72rem; padding: 4px 9px;

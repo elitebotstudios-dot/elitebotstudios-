@@ -31,7 +31,7 @@ SPECS = [
                             'send reminders with a reschedule path, and update the CRM record.',
      'Specification',
      'Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look '
-     'finished. See the note on the request-a-call page.'),
+     'finished. See the note on the contact page.'),
 ]
 
 DEMO_NOTES = [
@@ -39,8 +39,9 @@ DEMO_NOTES = [
                         'already judges on a call; the model just applies the judgement the same way every time.'),
     ('The weights', 'Printed on the page and on the services page. You can disagree with them and change them. That '
                     'is the point of a model whose reasoning is visible.'),
-    ('The route', 'Three outcomes, not two: priority call, nurture sequence, or no sales contact at all. Being able '
-                  'to say "not now" without a human spending twenty minutes is worth as much as the fast routing.'),
+    ('The route', 'Three outcomes, not two: a reply from a person, a nurture sequence, or no sales contact at all. '
+                  'Being able to say "not now" without a human spending twenty minutes is worth as much as the fast '
+                  'routing.'),
     ('The reply', 'Drafted to match the route. The priority version asks for a specific slot; the cold version says '
                   'plainly that the timing looks wrong and closes the loop politely.'),
 ]
@@ -198,8 +199,8 @@ def work():
     '''.format(notes=notes, spec_rows=spec_rows) + cta_band(
         'Want one of these built for your business?',
         'Pick the closest one, tell us how your version differs, and we will scope it from there.',
-        ('/book-call.html', 'Request a discovery call'),
-        ('/contact.html', 'Send an enquiry'))
+        ('/contact.html', 'Send an enquiry'),
+        ('mailto:contact@elitebotstudios.me', 'Email us directly'))
 
     page(
         title='Automation work and demonstrations | Elite Bot Studios',
@@ -324,11 +325,11 @@ def about():
             <h2>Who you speak to, and when.</h2>
             <p style="color:var(--ink-dim);margin-top:14px">Enquiries reach one inbox and are answered by the person
                who would scope and build the system. The proposal comes from that same person, not from an account
-               manager you have never met. The first call is twenty minutes and free; it exists to work out whether
-               automation is the right answer, including when it is not.</p>
+               manager you have never met. It starts with one email and a written reply that says whether automation
+               is the right answer, including when it is not.</p>
             <div class="hero-actions" style="margin-top:24px">
-              <a class="btn btn-gold" href="/book-call.html">Request a discovery call</a>
-              <a class="btn btn-outline" href="/contact.html">Send an enquiry</a>
+              <a class="btn btn-gold" href="/contact.html">Send an enquiry</a>
+              <a class="btn btn-outline" href="mailto:contact@elitebotstudios.me">Email us directly</a>
             </div>
           </div>
           <div class="reveal">
@@ -337,7 +338,8 @@ def about():
                 <caption>Working arrangements</caption>
                 <tbody>
                   <tr><td>Where</td><td>United States, United Kingdom, Australia, Germany. Remote worldwide where the time difference allows.</td></tr>
-                  <tr><td>Delivery</td><td>Remote, written by default, with calls scheduled to overlap your working day.</td></tr>
+                  <tr><td>Delivery</td><td>Remote and written by default. If a call would help once a project is
+                     agreed, we arrange it by email.</td></tr>
                   <tr><td>Access</td><td>Least privilege, in your accounts wherever the platform allows it.</td></tr>
                   <tr><td>Email</td><td><a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a></td></tr>
                 </tbody>
@@ -444,24 +446,35 @@ def contact():
     body = '''
     <section class="section">
       <div class="wrap">
-        <p class="slabel">Contact <span>One form, one reply</span></p>
+        <p class="slabel">Contact <span>Email first</span></p>
         <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <h1 style="max-width:20ch">Tell us what happens today.</h1>
-            <p style="color:var(--ink-dim);margin:16px 0 28px;max-width:54ch">The most useful first message describes
+            <p style="color:var(--ink-dim);margin:16px 0 24px;max-width:54ch">The most useful first message describes
                the process as it runs now: the tools, the handoffs, roughly how many hours a week it costs, and who
                owns it. You do not need a specification. That is the part we do.</p>
+            <div class="note" style="margin-bottom:26px">
+              <p style="margin:0"><b>Email is the reliable route.</b> Write to
+                 <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a> and you will get a reply from a person,
+                 usually within one working day. The form below works the same way, but delivery is not switched on
+                 yet, so email is the safest option today.</p>
+            </div>
             {form}
           </div>
           <div class="reveal">
             <div class="note">
-              <h2>What happens next</h2>
-              <ul>
-                <li>We read it and reply with a straight answer: whether automation fits, and which of the five
-                    services it falls under.</li>
-                <li>If it fits, we offer a twenty-minute call to map the workflow properly.</li>
-                <li>If it does not, we say why and what we would do instead.</li>
-              </ul>
+              <h2>How this works, start to finish</h2>
+              <ol class="bullets bullets--numbered">
+                <li>You describe the process as it runs today, in whatever detail suits you.</li>
+                <li>We reply by email, usually within one working day, with a straight answer about whether
+                    automation fits.</li>
+                <li>Scope, price, timeline and what you receive are worked out in email, in writing.</li>
+                <li>You get a proposal: what will be built, what stays manual, the cost and the delivery window.</li>
+                <li>If you accept, the agreement is confirmed and onboarding starts.</li>
+              </ol>
+              <p style="margin-top:14px;color:var(--ink-dim);font-size:.92rem">Nothing here asks you to book a
+                 meeting, and there is no calendar to pick from. Once a project is agreed, a call can be arranged
+                 privately by email if something is easier said out loud.</p>
             </div>
             <div style="margin-top:22px">
               <p class="rail-note" style="font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px">Direct email</p>
@@ -482,101 +495,10 @@ def contact():
     '''.format(form=_contact_form(), email=EMAIL)
 
     page(
-        title='Contact the studio | Elite Bot Studios',
+        title='Send a project enquiry | Elite Bot Studios',
         desc='Tell us how the process runs today. We reply to automation enquiries within one working day with '
              'a straight answer about what is worth building.',
         path='/contact.html',
-        body=body,
-    )
-
-
-# --------------------------------------------------------------------------- #
-# Request a call
-#
-# There is deliberately no booking widget and no Calendly URL: no scheduling
-# account has been authorised for this site, and pointing at a link that does
-# not exist would be worse than asking for a reply. The page describes what the
-# call is and routes to the form. When a scheduler is connected, replace the
-# #bookingEmbed block below.
-# --------------------------------------------------------------------------- #
-def book_call():
-    body = '''
-    <section class="section">
-      <div class="wrap">
-        <p class="slabel">Discovery call <span>Twenty minutes</span></p>
-        <div class="head head--wide">
-          <h1>What the call is, and what it is not.</h1>
-          <p>It is a working conversation about one process: how it runs now, where the manual work sits, and whether
-             a system should own any of it. It is not a demonstration, a pitch, or a proposal meeting, and nobody
-             brings a slide deck.</p>
-        </div>
-
-        <h2 class="sr-only">How the twenty minutes are spent</h2>
-        <div class="timeline reveal">
-          <div><p class="when">0–5 min</p><h3>You describe the process</h3><p>No preparation needed. Just how it
-            works today and where it hurts.</p></div>
-          <div><p class="when">5–12 min</p><h3>We map it live</h3><p>The tools, the steps, the exceptions, and the
-            points where somebody has to check.</p></div>
-          <div><p class="when">12–18 min</p><h3>An honest assessment</h3><p>Whether it is worth automating, what the
-            smallest useful build is, and what that would involve.</p></div>
-          <div><p class="when">18–20 min</p><h3>Next step or no step</h3><p>If it fits, we agree what happens next.
-            If not, we tell you what we would do instead.</p></div>
-        </div>
-
-        <div class="detail-grid detail-grid--content" style="margin-top:44px">
-          <div class="reveal">
-            <h2 style="font-size:1.4rem;margin-bottom:12px">How to request a slot</h2>
-            <p style="color:var(--ink-dim);max-width:56ch">There is no online booking on this site: we have not
-               connected a scheduling tool, and we would rather say that than show a calendar that goes nowhere.
-               Nothing here displays availability. Send the enquiry form with a short description of the process and
-               the hours that suit you. We reply within one working day with two or three times, and one of them will
-               be made to work.</p>
-            <p style="color:var(--ink-dim);max-width:56ch">If you would rather write directly, email
-               <a href="mailto:{email}?subject=Discovery%20call" style="color:var(--gold-soft)">{email}</a> with
-               &ldquo;discovery call&rdquo; in the subject line.</p>
-            <div class="hero-actions" style="margin-top:26px">
-              <a class="btn btn-gold btn-lg" href="/contact.html?service=not-sure">Request a call</a>
-              <a class="btn btn-outline btn-lg" href="mailto:{email}?subject=Discovery%20call">Email instead</a>
-            </div>
-            <div id="bookingEmbed" aria-live="polite"></div>
-          </div>
-          <div class="reveal">
-            <div class="note">
-              <h2>Useful to have to hand</h2>
-              <ul>
-                <li>The tools involved today: CRM, spreadsheets, inbox, scheduling</li>
-                <li>How often the process runs and roughly how long it takes</li>
-                <li>Who owns it now, and what happens when they are away</li>
-                <li>What you would want to be true six months from now</li>
-              </ul>
-            </div>
-            <div class="table-wrap" tabindex="0" style="margin-top:22px">
-              <table class="spec">
-                <caption>The practical bits</caption>
-                <tbody>
-                  <tr><td>Cost</td><td>Nothing. No obligation, no follow-up sequence if you say no.</td></tr>
-                  <tr><td>Who</td><td>The person who would scope and build the system, not a sales representative.</td></tr>
-                  <tr><td>Time zones</td><td>Scheduled to overlap your working day across the US, UK, Australia and Germany.</td></tr>
-                  <tr><td>Async</td><td>Written detail works just as well if a call is awkward. Plenty of projects start that way.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    '''.format(email=EMAIL) + cta_band(
-        'Prefer to send the detail first?',
-        'The enquiry form is the other way in, and often the faster one: the detail is already written down by the '
-        'time we reply.',
-        ('/contact.html', 'Send an enquiry'),
-        ('/work.html', 'See the demonstration'))
-
-    page(
-        title='Request a discovery call | Elite Bot Studios',
-        desc='A free twenty-minute call about one process: how it runs now, what the smallest useful build would be, '
-             'and whether it is worth doing at all.',
-        path='/book-call.html',
         body=body,
     )
 
@@ -598,7 +520,9 @@ def privacy():
            <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a>.</p>
 
         <h2 style="font-size:1.3rem;margin:28px 0 10px">What the enquiry form collects</h2>
-        <p style="color:var(--ink-dim)">Your name, business email address, company name (optional), the service you
+        <p style="color:var(--ink-dim)">Email is how we work, so most of what we hold is email correspondence.
+           If you write to us directly, we keep your message and our replies. If you use the form, we hold your name,
+           business email address, company name (optional), the service you
            select, a budget range (optional), and the description you write. There is also a hidden field that only a
            bot fills in; if it is filled, the submission is discarded. Nothing else is collected, and there is no
            tracking of individual keystrokes or session recording.</p>
@@ -682,10 +606,14 @@ def terms():
         <p style="color:var(--ink-dim)">This site contains no client names, logos, testimonials or case studies,
            because none have been agreed with a client for publication. When that changes, the page will say so.</p>
 
-        <h2 style="font-size:1.3rem;margin:28px 0 10px">Call requests</h2>
-        <p style="color:var(--ink-dim)">There is no online booking system connected to this site. Requesting a call
-           sends us a message; no appointment exists until we confirm one in writing by email. Nothing on this site
-           displays live calendar availability.</p>
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">How enquiries work</h2>
+        <p style="color:var(--ink-dim)">Everything begins with an email. There is no booking system, no scheduler and
+           no calendar on this site, and no appointment of any kind exists until both sides have confirmed it in
+           writing. Scope, price, timeline and deliverables are agreed by email, and work begins only after an
+           agreement has been confirmed.</p>
+        <p style="color:var(--ink-dim)">Calls are not part of the sales process. Once a project is under agreement, a
+           call can be arranged privately by email where it helps, on both sides' agreement. Nothing on this site
+           advertises or promises a call.</p>
 
         <h2 style="font-size:1.3rem;margin:28px 0 10px">No client relationship</h2>
         <p style="color:var(--ink-dim)">Sending an enquiry does not create a contract. Work begins only under a signed
@@ -709,7 +637,7 @@ def terms():
 
     page('Terms of use | Elite Bot Studios',
          'Terms covering use of this website, its demonstrations, the specifications published on the work page, and '
-         'how call requests work.',
+         'how project enquiries work.',
          '/terms.html', body)
 
 

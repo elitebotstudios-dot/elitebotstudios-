@@ -280,7 +280,7 @@ FAQ_HOME = [
      'fallback so the work still gets done. You also get 30 days of defect fixes after launch. If you want ongoing '
      'monitoring after that, it is a separate arrangement, not something bundled in quietly.'),
     ('Do you work outside the US, UK, Australia and Germany?',
-     'Those are where most of our conversations happen because the time-zone overlap makes calls practical, but the '
+     'Those are where most of our work happens because the working-day overlap makes email straightforward, but the '
      'work is remote and written by default. Enquiries from anywhere are answered the same way.'),
 ]
 
@@ -291,8 +291,8 @@ FAQ_HOME = [
 def cta_band(title='Which process is costing you the most hours?',
              text='Tell us how it runs today. We will tell you what is worth automating, what is not, and what it '
                   'would take.',
-             primary=('/book-call.html', 'Request a discovery call'),
-             secondary=('/contact.html', 'Send an enquiry')):
+             primary=('/contact.html', 'Send an enquiry'),
+             secondary=('mailto:contact@elitebotstudios.me', 'Email us directly')):
     return '''
     <section class="cta">
       <div class="wrap cta-inner">
@@ -373,7 +373,7 @@ def home():
           support replies, and the copying between your CRM, inbox and spreadsheets. We scope it, build it, test it
           against real cases, and hand it over in accounts you own.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold btn-lg" href="/book-call.html">Request a discovery call</a>
+            <a class="btn btn-gold btn-lg" href="/contact.html">Send an enquiry</a>
             <a class="btn btn-outline btn-lg" href="/services.html">Read how the systems work</a>
           </div>
           <div class="hero-facts">
@@ -469,8 +469,8 @@ def home():
             <p class="pull">A studio this size is a deliberate choice: you talk to the person who scopes the work and
                the person who builds it.</p>
             <p style="color:var(--ink-dim);margin-top:22px">There is no account layer and no proposal written by
-               somebody who will not be involved. The first call is twenty minutes and free. It exists to work out
-               whether automation is the right answer for your case, including when it is not.</p>
+               somebody who will not be involved. Everything starts with one email, and the reply is a straight
+               answer: whether automation is the right answer for your case, including when it is not.</p>
           </div>
           <div class="reveal">
             <h3 style="font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:14px">What every handover includes</h3>
@@ -616,7 +616,7 @@ SERVICES = [
             'The third and fourth follow-up actually happen',
             'Every dropped lead has a recorded reason',
         ],
-        'integrations': ['HubSpot', 'Pipedrive', 'Google Sheets', 'Gmail and Outlook', 'Calendly or Cal.com',
+        'integrations': ['HubSpot', 'Pipedrive', 'Google Sheets', 'Gmail and Outlook', 'Google Calendar',
                          'Twilio', 'Web forms'],
         'status': 'The scoring model is running on this site and you can test it. The capture-to-CRM pipeline around '
                   'it is a build, not a download.',
@@ -791,7 +791,7 @@ def services():
              is built to scope rather than available as a product, it says so.</p>
         </div>
         <div class="hero-actions">
-          <a class="btn btn-gold" href="/book-call.html">Request a discovery call</a>
+          <a class="btn btn-gold" href="/contact.html">Send an enquiry</a>
           <a class="btn btn-outline" href="/work.html">See the demonstration</a>
         </div>
       </div>
@@ -882,7 +882,7 @@ SOLUTIONS = [
       'Invoices raised from completed work and reconciled against payments received',
       'Scheduling, reminders and rescheduling handled without a phone call',
       'A weekly operating summary assembled and sent without anybody building it'],
-     ['Google Workspace', 'Xero and QuickBooks', 'Stripe', 'Airtable', 'n8n', 'Calendly or Cal.com'],
+     ['Google Workspace', 'Xero and QuickBooks', 'Stripe', 'Airtable', 'n8n', 'Outlook Calendar'],
      'It will not turn a business with no process into one with a process. If there is no consistent way of doing '
      'the work today, we write that down first.'),
 ]
@@ -947,4 +947,4 @@ def solutions():
     )
 
 
-from pages_more import work, about, contact, book_call, privacy, terms, page_404, offline  # noqa: E402,F401
+from pages_more import work, about, contact, privacy, terms, page_404, offline  # noqa: E402,F401

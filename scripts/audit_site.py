@@ -34,7 +34,7 @@ GA_ID = 'G-HLQ4G5HBMZ'
 
 REQUIRED = [
     'index.html', 'services.html', 'solutions.html', 'work.html', 'about.html',
-    'contact.html', 'book-call.html', 'privacy.html', 'terms.html', '404.html',
+    'contact.html', 'privacy.html', 'terms.html', '404.html',
     'offline.html', 'sitemap.xml', 'robots.txt', 'site.webmanifest', 'sw.js',
     'vercel.json', 'api/contact.js', 'assets/site.css', 'assets/site.js',
 ]
@@ -297,22 +297,72 @@ def main():
     for phrase in ('illustrative', 'not an ai model', 'runs locally'):
         if phrase not in work:
             err('work.html must label the demonstration: missing %r' % phrase)
-    if 'calendly' in work.lower():
-        err('work.html links to a scheduling tool that is not connected')
+    if 'calendly' in work.lower() or 'cal.com' in work.lower():
+        err('work.html names a scheduling tool')
 
-    # No page may imply a booking system exists.
+    # -------------------------------------------------- email-first channel --
+    # The studio sells and works by email. No page may offer, imply or link to a
+    # booking system, and the retired booking URL must stay retired.
+    BOOKING_PATTERNS = [
+        r'\bbook a (call|demo|discovery|meeting|slot)',
+        r'\brequest a (call|discovery)',
+        r'\bdiscovery call\b',
+        r'\bschedule a (meeting|call)',
+        r'\bbooking (system|page|link|widget|calendar)',
+        r'\bcalendly\b',
+        r'\bcal\.com\b',
+        r'\bbookingembed\b',
+    ]
     for name, (p, raw) in pages.items():
         low = raw.lower()
-        if 'calendly.com' in low or 'cal.com/' in low:
-            err('%s links to a scheduling tool that is not connected' % name)
-        if re.search(r'\bbook a (call|demo|discovery)', low):
-            err('%s still uses booking language instead of request language' % name)
+        for pat in BOOKING_PATTERNS:
+            for m in re.finditer(pat, low):
+                # A sentence that denies booking ("there is no booking system",
+                # "we do not invent a booking link") is the honest opposite of an
+                # offer, so it is not a failure.
+                before = low[max(0, m.start() - 26):m.start()]
+                if re.search(r'\b(no|not|never|without)\b[^.]{0,20}$', before):
+                    continue
+                err('%s still carries booking language: %r' % (name, m.group(0)))
+                break
+        if 'book-call' in low:
+            err('%s still links to the retired booking page' % name)
+        if 'book_call_click' in low:
+            err('%s still fires the retired booking analytics event' % name)
 
-    call = flat(pages['book-call.html'][1])
-    if 'no online booking' not in call:
-        err('book-call.html must state that no online booking exists')
-    if not re.search(r'request a call|request a discovery', call.lower()):
-        err('book-call.html must ask the visitor to request a call')
+    if (ROOT / 'book-call.html').exists():
+        err('book-call.html is still being built; it must be a redirect, not a page')
+    vercel = (ROOT / 'vercel.json').read_text(encoding='utf-8')
+    if '"/book-call.html"' not in vercel or '"/contact.html"' not in vercel:
+        err('vercel.json does not redirect /book-call.html to /contact.html')
+    if '/book-call.html' in (ROOT / 'sitemap.xml').read_text(encoding='utf-8'):
+        err('the sitemap still lists the retired booking page')
+    if '/book-call.html' in (ROOT / 'sw.js').read_text(encoding='utf-8'):
+        err('the service worker still precaches the retired booking page')
+
+    # The enquiry page carries the whole journey, in email.
+    contact_all = flat(pages['contact.html'][1])
+    for phrase in ('email is the reliable route', 'by email', 'within one working day'):
+        if phrase not in contact_all:
+            err('contact.html must present email as the channel: missing %r' % phrase)
+    if 'no calendar' not in contact_all and 'no booking' not in contact_all:
+        err('contact.html must state plainly that there is no booking and no calendar')
+    if 'once a project is agreed' not in contact_all:
+        err('contact.html must say calls come only after a project is agreed')
+    for phrase in ('reply by email', 'proposal', 'agreement is confirmed', 'onboarding'):
+        if phrase not in contact_all:
+            err('contact.html journey is missing %r' % phrase)
+
+    # The header CTA on every page has to be the email route.
+    for name, (p, raw) in pages.items():
+        m = re.search(r'<a class="btn btn-gold nav-cta" href="([^"]+)">([^<]+)</a>', raw)
+        if not m:
+            err('%s has no header CTA' % name); continue
+        href, label = m.group(1), m.group(2).strip()
+        if not href.startswith('mailto:contact@elitebotstudios.me'):
+            err('%s header CTA does not open the mail client (%s)' % (name, href))
+        if not re.search(r'email|enquir', label, re.I):
+            err('%s header CTA wording is not email-first (%r)' % (name, label))
 
     # Contact: a hard fallback when the form cannot deliver.
     contact_html = pages['contact.html'][1]
@@ -328,7 +378,7 @@ def main():
     legal_required = {
         'privacy.html': ['G-HLQ4G5HBMZ', 'Vercel', 'Resend', 'Cloudflare', 'Google Analytics 4',
                          'Last updated', '503'],
-        'terms.html': ['Last updated', 'illustrative', 'no online booking'],
+        'terms.html': ['Last updated', 'illustrative', 'how enquiries work'],
     }
     for name, phrases in legal_required.items():
         raw = flat(pages[name][1])

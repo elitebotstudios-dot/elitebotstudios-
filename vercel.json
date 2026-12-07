@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/book-call.html", "destination": "/contact.html", "permanent": true },
+    { "source": "/book-call", "destination": "/contact.html", "permanent": true },
     { "source": "/projects.html", "destination": "/work.html", "permanent": true },
     { "source": "/projects/:path*", "destination": "/work.html", "permanent": true },
     { "source": "/expertise.html", "destination": "/about.html", "permanent": true },

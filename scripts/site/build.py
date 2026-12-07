@@ -80,7 +80,7 @@ FOOTER_COLUMNS = [
     ('Studio', [
         ('About', '/about.html'),
         ('Work and demonstrations', '/work.html'),
-        ('Request a call', '/book-call.html'),
+        ('Email us', 'mailto:contact@elitebotstudios.me'),
         ('Contact', '/contact.html'),
     ]),
 ]
@@ -212,7 +212,7 @@ def header(current):
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary">{links}</nav>
       <div class="nav-actions">
-        <a class="btn btn-gold nav-cta" href="/book-call.html">Request a call</a>
+        <a class="btn btn-gold nav-cta" href="mailto:contact@elitebotstudios.me?subject=Project%20enquiry">Email us</a>
         <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>

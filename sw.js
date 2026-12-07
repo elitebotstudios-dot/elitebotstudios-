@@ -13,7 +13,6 @@ const PRECACHE = [
   '/work.html',
   '/about.html',
   '/contact.html',
-  '/book-call.html',
   '/privacy.html',
   '/terms.html',
   '/offline.html',

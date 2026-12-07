@@ -25,10 +25,17 @@
   };
   window.ebsTrack = track;
 
-  /* Book-a-call intent, from any link or button that points at the call page. */
+  /* Enquiry intent. Email is the channel this site is built around, so a mailto
+     click and a click through to the enquiry form are the two things worth
+     counting. No booking or scheduling event exists any more. */
   document.addEventListener('click', function (e) {
-    var link = e.target.closest && e.target.closest('a[href*="book-call"]');
-    if (link) track('book_call_click', { link_text: (link.textContent || '').trim().slice(0, 60) });
+    var link = e.target.closest && e.target.closest('a[href^="mailto:"], a[href*="contact.html"]');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    track('enquiry_click', {
+      enquiry_channel: href.indexOf('mailto:') === 0 ? 'email' : 'form',
+      link_text: (link.textContent || '').trim().slice(0, 60)
+    });
   }, true);
 
   /* ---------------------------------------------------- 1. header state -- */
@@ -299,13 +306,13 @@
 
       var verdict = total >= 78 ? 'hot' : (total >= 52 ? 'warm' : 'cold');
       var route = {
-        hot: 'Route to a discovery call: propose two times, notify the account owner, create the deal in the CRM.',
+        hot: 'Route to a written reply: answer the question they asked, ask for the two details needed to scope it, create the deal in the CRM.',
         warm: 'Route to a nurture sequence: send the relevant case context, follow up in 3 business days, add a task in the CRM.',
         cold: 'Route to a long-term newsletter segment: no sales notification, review again in 90 days.'
       }[verdict];
       var action = {
         hot: 'Immediate: reply within 1 business hour, propose two meeting times, log the lead as a qualified opportunity.',
-        warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) offering a call.',
+        warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) inviting a reply with the details.',
         cold: 'Next step: add to the low-frequency nurture list and skip the sales notification entirely.'
       }[verdict];
 
@@ -314,15 +321,14 @@
       var mail = {
         hot: 'Subject: ' + (company ? company + ': ' : '') + 'next steps on your automation enquiry\n\n'
           + 'Hi ' + name + ',\n\n'
-          + 'Thanks for getting in touch. Based on what you described, the fastest path is a 20-minute discovery call '
-          + 'where we map the exact workflow, the tools it touches, and where the manual steps sit today.\n\n'
-          + 'Would either of these two times work? These are placeholder times: this demo has no calendar connected.\n'
-          + '  • Thursday, 15:00\n  • Friday, 10:30\n\n'
-          + 'If neither suits, send me two times that do and I will make one of them work.\n\n'
+          + 'Thanks for getting in touch. Based on what you described, the shortest path is for me to write down how '
+          + 'I would build it: the steps, the tools it touches, what stays manual, and a price.\n\n'
+          + 'Two things would help first: which system currently holds your customer records, and who decides when a '
+          + 'lead gets followed up. Reply with those and I will send the plan.\n\n'
           + 'Best regards,\nElite Bot Studios',
         warm: 'Subject: ' + (company ? company + ': ' : '') + 'automating that workflow\n\n'
           + 'Hi ' + name + ',\n\n'
-          + 'Thanks for the detail you shared. Before we take a call, here is the short version of how we would approach it: '
+          + 'Thanks for the detail you shared. Before we go further, here is the short version of how we would approach it: '
           + 'we map the workflow end to end, identify the two or three steps that consume the most time, and automate those first.\n\n'
           + 'If you want to see what that looks like in practice, reply with a good week and I will send over a short plan.\n\n'
           + 'Best regards,\nElite Bot Studios',

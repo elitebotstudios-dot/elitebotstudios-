@@ -3,7 +3,7 @@
 
     python3 scripts/build_site.py
 
-Writes: index, services, solutions, work, about, contact, book-call, privacy,
+Writes: index, services, solutions, work, about, contact, privacy,
 terms, 404, offline. Then run scripts/build_sitemap.py for sitemap.xml.
 """
 import sys
@@ -24,7 +24,6 @@ def main():
     P.work()
     P.about()
     P.contact()
-    P.book_call()
     P.privacy()
     P.terms()
     P.page_404()

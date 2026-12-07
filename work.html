@@ -30,8 +30,8 @@
   <meta name="theme-color" content="#0B0B0C" />
   <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R2" />
 
-  <link rel="preload" href="/assets/site.css?v=64a4dbbc" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=64a4dbbc" />
+  <link rel="preload" href="/assets/site.css?v=d51af533" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=d51af533" />
   
   <script type="application/ld+json">
 {
@@ -94,7 +94,7 @@
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary"><a href="/services.html" class="">Services</a><a href="/solutions.html" class="">Solutions</a><a href="/work.html" class="" aria-current="page">Work</a><a href="/about.html" class="">About</a><a href="/contact.html" class="">Contact</a></nav>
       <div class="nav-actions">
-        <a class="btn btn-gold nav-cta" href="/book-call.html">Request a call</a>
+        <a class="btn btn-gold nav-cta" href="mailto:contact@elitebotstudios.me?subject=Project%20enquiry">Email us</a>
         <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
           <span></span><span></span><span></span>
         </button>
@@ -220,7 +220,7 @@
                score, the route, the drafted email) is generated from the sample record above. None of it describes a
                real person or a real business.</p>
           </div>
-          <div class="reveal"><ol class="notes"><li><strong>The five inputs.</strong> Budget, timeline, service fit, company size and source. Each is a field a salesperson already judges on a call; the model just applies the judgement the same way every time.</li><li><strong>The weights.</strong> Printed on the page and on the services page. You can disagree with them and change them. That is the point of a model whose reasoning is visible.</li><li><strong>The route.</strong> Three outcomes, not two: priority call, nurture sequence, or no sales contact at all. Being able to say "not now" without a human spending twenty minutes is worth as much as the fast routing.</li><li><strong>The reply.</strong> Drafted to match the route. The priority version asks for a specific slot; the cold version says plainly that the timing looks wrong and closes the loop politely.</li></ol></div>
+          <div class="reveal"><ol class="notes"><li><strong>The five inputs.</strong> Budget, timeline, service fit, company size and source. Each is a field a salesperson already judges on a call; the model just applies the judgement the same way every time.</li><li><strong>The weights.</strong> Printed on the page and on the services page. You can disagree with them and change them. That is the point of a model whose reasoning is visible.</li><li><strong>The route.</strong> Three outcomes, not two: a reply from a person, a nurture sequence, or no sales contact at all. Being able to say "not now" without a human spending twenty minutes is worth as much as the fast routing.</li><li><strong>The reply.</strong> Drafted to match the route. The priority version asks for a specific slot; the cold version says plainly that the timing looks wrong and closes the loop politely.</li></ol></div>
         </div>
       </div>
     </section>
@@ -240,7 +240,7 @@
               <tr><th scope="col">System</th><th scope="col">What it does</th><th scope="col">Status</th>
                   <th scope="col">Why it is not a live demo</th></tr>
             </thead>
-            <tbody><tr><td>CRM lead management</td><td>Capture from any form, ad platform or portal; enrich; match duplicates; score; write to HubSpot or Sheets; notify the owner; schedule the follow-up.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Needs a CRM account and a delivery endpoint, which we do not create for a public page. The written design is the same document used to scope a client build.</td></tr><tr><td>Support triage assistant</td><td>Classify inbound email or helpdesk messages, retrieve the relevant documentation, draft a grounded reply, and escalate with sources attached when confidence drops.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>A generic bot answering invented questions would demonstrate nothing. An honest version needs your documentation and your mailbox.</td></tr><tr><td>Automated follow-up</td><td>Sequence steps with defined delays and success conditions, reply detection that stops the sequence immediately, different branches for non-opens, and suppression across every sequence.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>It sends real email, so it needs a verified sending domain and a real audience before it can be shown.</td></tr><tr><td>Appointment booking</td><td>Read calendar availability, offer two or three slots, write the booking on confirmation, send reminders with a reschedule path, and update the CRM record.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look finished. See the note on the request-a-call page.</td></tr></tbody>
+            <tbody><tr><td>CRM lead management</td><td>Capture from any form, ad platform or portal; enrich; match duplicates; score; write to HubSpot or Sheets; notify the owner; schedule the follow-up.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Needs a CRM account and a delivery endpoint, which we do not create for a public page. The written design is the same document used to scope a client build.</td></tr><tr><td>Support triage assistant</td><td>Classify inbound email or helpdesk messages, retrieve the relevant documentation, draft a grounded reply, and escalate with sources attached when confidence drops.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>A generic bot answering invented questions would demonstrate nothing. An honest version needs your documentation and your mailbox.</td></tr><tr><td>Automated follow-up</td><td>Sequence steps with defined delays and success conditions, reply detection that stops the sequence immediately, different branches for non-opens, and suppression across every sequence.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>It sends real email, so it needs a verified sending domain and a real audience before it can be shown.</td></tr><tr><td>Appointment booking</td><td>Read calendar availability, offer two or three slots, write the booking on confirmation, send reminders with a reschedule path, and update the CRM record.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look finished. See the note on the contact page.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -253,8 +253,8 @@
           <p>Pick the closest one, tell us how your version differs, and we will scope it from there.</p>
         </div>
         <div class="cta-actions reveal">
-          <a class="btn btn-gold btn-lg" href="/book-call.html">Request a discovery call</a>
-          <a class="btn btn-outline btn-lg" href="/contact.html">Send an enquiry</a>
+          <a class="btn btn-gold btn-lg" href="/contact.html">Send an enquiry</a>
+          <a class="btn btn-outline btn-lg" href="mailto:contact@elitebotstudios.me">Email us directly</a>
         </div>
       </div>
     </section>
@@ -270,14 +270,14 @@
         <p>An automation studio for small and mid-sized businesses: lead handling, follow-up, support replies and the data entry between the systems you already run.</p>
         <a class="foot-mail" href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>
       </div>
-      <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Studio</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work and demonstrations</a></li><li><a href="/book-call.html">Request a call</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
+      <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Studio</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work and demonstrations</a></li><li><a href="mailto:contact@elitebotstudios.me">Email us</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
     </div>
     <div class="foot-base">
       <span>&copy; <span id="year">2026</span> Elite Bot Studios. Automation built to order.</span>
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=9f2c3acb" defer></script>
+  <script src="/assets/site.js?v=a524df24" defer></script>
   <script>
   /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

@@ -16,7 +16,6 @@ CHANGEFREQ = {
     '/services.html': ('monthly', '0.9'),
     '/solutions.html': ('monthly', '0.9'),
     '/work.html': ('weekly', '0.9'),
-    '/book-call.html': ('monthly', '0.8'),
     '/contact.html': ('monthly', '0.8'),
     '/about.html': ('monthly', '0.7'),
     '/privacy.html': ('yearly', '0.3'),
