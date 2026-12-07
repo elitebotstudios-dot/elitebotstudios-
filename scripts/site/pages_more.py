@@ -5,7 +5,7 @@ The work page carries the one genuinely interactive system on the site. Anything
 not built is presented as a written specification, with its status in the same
 row — never as a product.
 """
-from build import page, EMAIL, SITE_BUILD, SITE_UPDATED
+from build import page, EMAIL, SITE_UPDATED
 from pages_agency import cta_band, faq_block, faq_schema
 
 # --------------------------------------------------------------------------- #
@@ -199,11 +199,11 @@ def work():
             <tbody>%s</tbody>
           </table>
         </div>
-        <p class="small" style="margin-top:16px">Build stamp %s. Every label on this page is checked against what is
-          actually implemented before a deploy.</p>
+        <p class="small" style="margin-top:16px">Last reviewed %s. Every label on this page is checked against what is
+          actually implemented before a change is published.</p>
       </div>
     </section>
-''' % (specs, SITE_BUILD) + cta_band(
+''' % (specs, SITE_UPDATED) + cta_band(
         title='Want one of these built for your business?',
         text='Pick the closest one, tell us how your version differs, and we will scope it from there.',
         idx='03 · Next')
@@ -448,16 +448,11 @@ def _contact_form():
 
 
 JOURNEY = [
-    ('You describe the process', 'In whatever detail suits you: the tools, the handoffs, roughly how many hours a week '
-                                 'it costs, and who owns it now. You do not need a specification.'),
-    ('We reply by email', 'Usually within one working day, with a straight answer about whether automation fits, and '
-                          'what we would do first if it does.'),
-    ('Scope, price and timeline', 'Worked out in writing: what gets built, what stays manual and why, how failures are '
-                                  'handled, and what you receive at handover.'),
-    ('A proposal you can accept', 'One document, one price, one delivery window. You can reject it or take it '
-                                  'elsewhere; it is written to be read without us in the room.'),
-    ('Agreement, then onboarding', 'Nothing starts before an agreement is confirmed. After that, access, build, test and '
-                                   'handover run in that order.'),
+    ('You describe the process', 'The tools, the handoffs, roughly how many hours a week it costs, and who owns it now. '
+                                 'You do not need a specification.'),
+    ('We reply by email', 'Usually within one working day, with a straight answer about whether automation fits.'),
+    ('A written proposal', 'What gets built, what stays manual, how failures are handled, and one fixed price.'),
+    ('Agreement, then onboarding', 'Nothing starts before an agreement is confirmed. Then access, build, test and handover.'),
 ]
 
 
@@ -508,17 +503,17 @@ def contact():
       </div>
     </section>
 
-    <section class="sect">
+    <section class="sect sect--tight" style="padding-bottom:clamp(34px,3.6vw,56px)">
       <div class="rail">
         <span class="rail-num">02 · Start to finish</span>
-        <p class="rail-note">There is nothing to schedule here and no calendar to pick from. Once a
-          project is agreed, a call can be arranged privately by email if something is easier said out loud.</p>
+        <p class="rail-note">Four steps, all in writing. There is no calendar to pick from; once a
+          project is agreed, a call can be arranged privately by email.</p>
       </div>
       <div>
         <div class="sect-head">
-          <h2 class="h2">How this works, end to end.</h2>
+          <h2 class="h2" style="margin-bottom:18px">How this works, end to end.</h2>
         </div>
-        <div class="thread reveal">%s</div>
+        <div class="thread thread--compact reveal">%s</div>
       </div>
     </section>
 ''' % (_contact_form(), EMAIL, EMAIL, journey) + cta_band(
@@ -585,8 +580,8 @@ def privacy():
           referral source and approximate region. IP anonymisation is on. Advertising features and Google Signals are
           not enabled, and no data from this site is used for ad targeting.</p>
         <p>The tag loads only after the page has rendered, or on your first interaction, so it never delays the page.
-          It sets the usual Google Analytics cookies (<span class="mono mono--plain">_ga</span> and
-          <span class="mono mono--plain">_ga_*</span>). Blocking them has no effect on how the site works.</p>
+          It sets the usual Google Analytics cookies: <code>_ga</code> and <code>_ga_&lt;container-id&gt;</code>.
+          Blocking them has no effect on how the site works.</p>
 
         <h2>The demonstration on the work page</h2>
         <p>The lead qualification tool runs entirely in your browser. It sends no data anywhere, calls no server, and
@@ -666,10 +661,10 @@ def terms():
 
         <h2>Contact</h2>
         <p>Questions about these terms: <a href="mailto:%s">%s</a></p>
-        <p class="mono mono--faint" style="margin-top:26px">Build %s</p>
+        <p class="mono mono--faint" style="margin-top:26px">These terms were last reviewed on %s</p>
       </div>
     </section>
-''' % (SITE_UPDATED, EMAIL, EMAIL, SITE_BUILD)
+''' % (SITE_UPDATED, EMAIL, EMAIL, SITE_UPDATED)
     page('Terms of use | Elite Bot Studios', 'Terms for using this website, how demonstrations and specifications '
          'differ from delivered work, and how enquiries are handled.', '/terms.html', body)
 

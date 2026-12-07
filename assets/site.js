@@ -106,38 +106,74 @@
   var reduces = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var targets = document.querySelectorAll('.reveal');
   if (targets.length && !reduces && 'IntersectionObserver' in window) {
-    var pending = [];
-    var show = function (el) { el.classList.remove('is-pending'); };
+    /* Scoped on purpose: a second, unrelated `show()` in this file once
+       overwrote this one, which left a whole section invisible on the one page
+       that also had a form. Nothing outside this block may touch `reveal`. */
+    var revealPending = [];
+    var revealNow = function (el) { el.classList.remove('is-pending'); };
+    var revealAll = function () {
+      revealPending.forEach(revealNow);
+      revealPending = [];
+    };
+    var revealInView = function () {
+      revealPending = revealPending.filter(function (el) {
+        var r = el.getBoundingClientRect();
+        var seen = r.top < window.innerHeight * 1.05 && r.bottom > -window.innerHeight * 0.5;
+        if (seen) revealNow(el);
+        return !seen;
+      });
+    };
 
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
-          show(entry.target);
+          revealNow(entry.target);
+          var i = revealPending.indexOf(entry.target);
+          if (i > -1) revealPending.splice(i, 1);
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    }, { rootMargin: '120px 0px -4% 0px', threshold: 0.01 });
 
     Array.prototype.forEach.call(targets, function (el) {
       /* Anything already in view is left alone: no flash, no wasted frame. */
       if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
         el.classList.add('is-pending');
-        pending.push(el);
+        revealPending.push(el);
         io.observe(el);
       }
     });
 
-    /* Safety net: if anything is still hidden a few seconds after load (an
-       observer that never fired, a print render, an extension interfering),
-       reveal it rather than leaving a blank section. */
-    setTimeout(function () {
-      pending.forEach(function (el) {
-        if (el.getBoundingClientRect().top < window.innerHeight * 1.5) show(el);
-      });
-    }, 4000);
-    window.addEventListener('beforeprint', function () {
-      Array.prototype.forEach.call(targets, show);
+    /* Three independent safety nets, because a blank section is a far worse
+       outcome than a missing transition: a sweep on scroll, a sweep shortly
+       after load, and a hard un-hide a few seconds in. */
+    var sweepQueued = false;
+    var sweep = function () {
+      if (sweepQueued || !revealPending.length) return;
+      sweepQueued = true;
+      window.requestAnimationFrame(function () { sweepQueued = false; revealInView(); });
+    };
+    window.addEventListener('scroll', sweep, { passive: true });
+    window.addEventListener('resize', sweep, { passive: true });
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, sweep, { passive: true });
     });
+    /* The observer is the fast path; this timer is the reliable one. A browser
+       can coalesce or skip intersection updates during a fast flick, and a
+       whole section staying invisible is far worse than a late fade. It stops
+       as soon as every element has resolved. */
+    var revealTick = window.setInterval(function () {
+      if (!revealPending.length) { window.clearInterval(revealTick); return; }
+      revealInView();
+    }, 250);
+    window.addEventListener('load', function () { setTimeout(revealInView, 60); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { revealInView(); }).catch(function () {});
+    }
+    setTimeout(revealInView, 1200);
+    setTimeout(revealAll, 5000);
+    window.addEventListener('beforeprint', revealAll);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) revealAll(); });
   }
 
   /* ------------------------------------------- 3b. figures draw themselves -- */
@@ -172,7 +208,7 @@
   if (form) {
     var status = document.getElementById('formStatus');
     var submit = form.querySelector('button[type="submit"]');
-    var show = function (tone, html) {
+    var setStatus = function (tone, html) {
       if (!status) return;
       status.setAttribute('data-tone', tone);
       status.innerHTML = html;
@@ -221,7 +257,7 @@
         markError(form.elements.message, 'Please describe the process you want automated (at least 20 characters).'); problems++;
       }
       if (problems) {
-        show('error', 'Please fix the ' + problems + ' highlighted field' + (problems > 1 ? 's' : '') + ' and send again.');
+        setStatus('error', 'Please fix the ' + problems + ' highlighted field' + (problems > 1 ? 's' : '') + ' and send again.');
         var first = form.querySelector('.has-error input, .has-error select, .has-error textarea');
         if (first) first.focus();
         return;
@@ -255,19 +291,19 @@
             has_company: data.company ? 'yes' : 'no'
           });
           form.reset();
-          show('ok', '<strong>Enquiry received.</strong> We reply to business enquiries within one working day. '
+          setStatus('ok', '<strong>Enquiry received.</strong> We reply to business enquiries within one working day. '
             + 'If it is urgent, email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
         } else if (out.status === 503) {
-          show('warn', '<strong>The enquiry form is not connected on this deployment yet.</strong> '
+          setStatus('warn', '<strong>The enquiry form is not connected on this deployment yet.</strong> '
             + 'Nothing was sent. Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> directly '
             + 'and we will respond to your message there.');
         } else {
-          show('error', '<strong>That did not send.</strong> '
+          setStatus('error', '<strong>That did not send.</strong> '
             + (out.json && out.json.error ? 'The server said: ' + out.json.error + '. ' : '')
             + 'Please try again, or email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
         }
       }).catch(function () {
-        show('error', timedOut
+        setStatus('error', timedOut
           ? '<strong>The form did not get an answer in time, so your message was not sent.</strong> '
             + 'Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> instead; '
             + 'it reaches the same inbox.'
