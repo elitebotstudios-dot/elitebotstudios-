@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Regenerate assets/social-preview.png (1200×630) from the brand mark.
+"""Regenerate assets/social-preview.png (1200x630) for the agency identity.
 
-Social cards are the one place the full logo appears at a large size, so the
-master artwork is composited rather than redrawn. Run after changing the logo:
+The master brand mark is composited rather than redrawn, so the social card can
+never drift away from the real logo. Run after changing the logo or the tagline:
 
     python3 scripts/build_social_preview.py
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 W, H = 1200, 630
-GOLD = (216, 182, 106)
-WHITE = (244, 246, 248)
-MUTED = (157, 170, 184)
-BG = (9, 12, 17)
+VIOLET = (124, 92, 255)
+BLUE = (59, 158, 255)
+WHITE = (245, 247, 250)
+MUTED = (164, 175, 191)
+BG = (7, 8, 11)
 
 
 def font(name, size):
@@ -25,47 +27,48 @@ def font(name, size):
 
 def main():
     card = Image.new('RGB', (W, H), BG)
-    d = ImageDraw.Draw(card)
 
-    # quiet blueprint grid
-    for x in range(40, W, 40):
-        d.line((x, 0, x, H), fill=(15, 20, 27), width=1)
-    for y in range(30, H, 40):
-        d.line((0, y, W, y), fill=(15, 20, 27), width=1)
-
-    # warm panel glow behind the mark
-    mark = Image.open(ASSETS / 'logo-mark.webp').convert('RGBA')
-    mark.thumbnail((430, 430), Image.LANCZOS)
-    glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    # Two soft accent glows, matching the site's hero treatment.
+    glow = Image.new('RGB', (W, H), BG)
     gd = ImageDraw.Draw(glow)
-    for r in range(360, 0, -6):
-        a = int(16 * (1 - r / 360))
-        gd.ellipse((150 + 215 - r, 300 - r, 150 + 215 + r, 300 + r), fill=(216, 182, 106, a))
-    card = Image.alpha_composite(card.convert('RGBA'), glow).convert('RGB')
-    card.paste(mark, (150, 300 - mark.height // 2), mark)
+    gd.ellipse((-260, -340, 620, 420), fill=(34, 24, 74))
+    gd.ellipse((720, -420, 1500, 300), fill=(16, 40, 76))
+    glow = glow.filter(ImageFilter.GaussianBlur(120))
+    card = Image.blend(card, glow, 0.85)
+
     d = ImageDraw.Draw(card)
 
-    mono = font('DejaVuSansMono.ttf', 17)
-    bold = font('DejaVuSans-Bold.ttf', 60)
-    body = font('DejaVuSans.ttf', 22)
-    small = font('DejaVuSansMono.ttf', 15)
+    # Hairline frame
+    d.rectangle((0, 0, W - 1, H - 1), outline=(30, 36, 48), width=1)
 
-    x = 620
-    d.text((x, 176), 'ELITE BOT STUDIOS', font=mono, fill=WHITE)
-    d.line((x, 214, x + 120, 214), fill=(60, 54, 40), width=2)
-    d.rectangle((x, 213, x + 40, 215), fill=GOLD)
+    # Brand mark, right-hand side, clear of the text column
+    mark = Image.open(ASSETS / 'logo-mark.webp').convert('RGBA')
+    mark.thumbnail((330, 330), Image.LANCZOS)
+    card.paste(mark, (W - 400, 150), mark)
 
-    d.text((x, 246), 'Power. Control.', font=bold, fill=WHITE)
-    d.text((x, 312), 'Intelligence.', font=bold, fill=GOLD)
-    d.text((x, 404), 'Embedded systems  ·  Power electronics', font=body, fill=MUTED)
-    d.text((x, 436), 'Intelligent hardware  ·  Documented design', font=body, fill=MUTED)
+    # Brand lock-up, top left
+    d.text((72, 66), 'ELITE BOT STUDIOS', font=font('DejaVuSans-Bold.ttf', 27), fill=WHITE)
+    d.text((72, 104), 'AI AUTOMATION AGENCY', font=font('DejaVuSans.ttf', 21), fill=VIOLET)
 
-    d.line((72, 528, W - 72, 528), fill=(38, 46, 54), width=1)
-    d.text((72, 556), 'MUHAMMAD SHAHZAIB ABBAS  /  NUST · PAKISTAN', font=small, fill=(183, 192, 202))
-    d.text((W - 72, 556), 'ELITEBOTSTUDIOS.ME', font=small, fill=GOLD, anchor='ra')
+    # Headline, three lines, tight leading
+    lines = ['Automate smarter.', 'Operate faster.', 'Scale without limits.']
+    y = 208
+    for i, line in enumerate(lines):
+        d.text((72, y), line, font=font('DejaVuSans-Bold.ttf', 54),
+               fill=BLUE if i == 2 else WHITE)
+        y += 68
 
-    card.save(ASSETS / 'social-preview.png', quality=94, optimize=True)
-    print('social-preview.png', card.size, (ASSETS / 'social-preview.png').stat().st_size, 'bytes')
+    d.text((72, 456), 'AI agents  •  workflow automation  •  lead management',
+           font=font('DejaVuSans.ttf', 23), fill=MUTED)
+    d.text((72, 490), 'CRM integrations  •  support automation',
+           font=font('DejaVuSans.ttf', 23), fill=MUTED)
+    d.text((72, 536), 'elitebotstudios.me', font=font('DejaVuSans-Bold.ttf', 26), fill=WHITE)
+
+    # Accent rule
+    d.rectangle((72, 582, 372, 584), fill=VIOLET)
+
+    card.save(ASSETS / 'social-preview.png', 'PNG', optimize=True)
+    print('wrote assets/social-preview.png (%dx%d)' % (W, H))
 
 
 if __name__ == '__main__':

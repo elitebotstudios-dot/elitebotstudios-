@@ -1,41 +1,63 @@
 #!/usr/bin/env python3
-"""Rebuild sitemap.xml from generated canonical HTML pages."""
-from pathlib import Path
-from datetime import date
+"""Rebuild sitemap.xml from the canonical URL declared by each generated page.
+
+The canonical tag is the single source of truth: if a page declares a canonical
+that is not on this site, or declares noindex, it is not listed.
+"""
 from html.parser import HTMLParser
-from xml.etree.ElementTree import Element, SubElement, ElementTree, register_namespace
+from pathlib import Path
+from xml.etree.ElementTree import Element, ElementTree, SubElement, register_namespace
 
-ROOT=Path(__file__).resolve().parents[1]
-SITE='https://elitebotstudios.me'
+ROOT = Path(__file__).resolve().parents[1]
+SITE = 'https://elitebotstudios.me'
+
+CHANGEFREQ = {
+    '/': ('weekly', '1.0'),
+    '/services.html': ('monthly', '0.9'),
+    '/solutions.html': ('monthly', '0.9'),
+    '/work.html': ('weekly', '0.9'),
+    '/book-call.html': ('monthly', '0.8'),
+    '/contact.html': ('monthly', '0.8'),
+    '/about.html': ('monthly', '0.7'),
+    '/privacy.html': ('yearly', '0.3'),
+    '/terms.html': ('yearly', '0.3'),
+}
+
+
 class CanonicalParser(HTMLParser):
-    canonical=None
-    def handle_starttag(self, tag, attrs):
-        a=dict(attrs)
-        if tag=='link' and a.get('rel')=='canonical': self.canonical=a.get('href')
+    canonical = None
 
-urls=set()
-for f in ROOT.rglob('*.html'):
-    if f.name in ('404.html','offline.html'): continue
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'link' and a.get('rel') == 'canonical':
+            self.canonical = a.get('href')
+
+
+urls = set()
+for f in sorted(ROOT.rglob('*.html')):
+    if any(part in ('.git', 'node_modules') for part in f.parts):
+        continue
     raw = f.read_text(encoding='utf-8')
-    # A noindex page is not a page of the site — a print source, for example —
-    # so its canonical must not pull its target into the sitemap.
-    if 'name="robots" content="noindex"' in raw: continue
-    parser=CanonicalParser(); parser.feed(raw)
-    url=parser.canonical
-    if url and url.startswith(SITE): urls.add(url)
+    if 'name="robots" content="noindex"' in raw:
+        continue
+    parser = CanonicalParser()
+    parser.feed(raw)
+    if parser.canonical and parser.canonical.startswith(SITE):
+        urls.add(parser.canonical)
+
 register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
-ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
-root=Element(ns+'urlset')
+ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+root = Element(ns + 'urlset')
+today = '2026-08-22'  # release date; update when content changes
+
 for url in sorted(urls):
-    entry=SubElement(root,ns+'url'); SubElement(entry,ns+'loc').text=url
-    SubElement(entry,ns+'lastmod').text=date.today().isoformat()
-    path=url.removeprefix(SITE)
-    if path in ('','/'): freq,priority='monthly','1.0'
-    elif path in ('/projects.html','/expertise.html','/lab.html','/tools.html'): freq,priority='weekly','0.9'
-    elif path.startswith('/lab/'): freq,priority='yearly','0.6'
-    elif path in ('/contact.html','/about.html'): freq,priority='monthly','0.8'
-    elif path.startswith('/tools/'): freq,priority='monthly','0.7'
-    else: freq,priority='yearly','0.3'
-    SubElement(entry,ns+'changefreq').text=freq; SubElement(entry,ns+'priority').text=priority
-ElementTree(root).write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+    entry = SubElement(root, ns + 'url')
+    SubElement(entry, ns + 'loc').text = url
+    SubElement(entry, ns + 'lastmod').text = today
+    path = url[len(SITE):] or '/'
+    freq, priority = CHANGEFREQ.get(path, ('monthly', '0.6'))
+    SubElement(entry, ns + 'changefreq').text = freq
+    SubElement(entry, ns + 'priority').text = priority
+
+ElementTree(root).write(ROOT / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
 print('Wrote sitemap.xml with %d canonical URLs' % len(urls))
