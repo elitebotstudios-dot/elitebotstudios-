@@ -171,12 +171,12 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <meta property="og:image" content="{site}{og}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Elite Bot Studios — AI automation agency" />
+  <meta property="og:image:alt" content="Elite Bot Studios | AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
   <meta name="twitter:image" content="{site}{og}" />
-  <meta name="twitter:image:alt" content="Elite Bot Studios — AI automation agency" />
+  <meta name="twitter:image:alt" content="Elite Bot Studios | AI automation agency" />
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="{fav32}" sizes="32x32" />
@@ -206,7 +206,7 @@ def header(current):
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="nav" id="siteHeader">
     <div class="nav-inner">
-      <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+      <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
         <img class="brand-mark" src="{mark}" width="34" height="38" alt="" decoding="async" />
         <span class="brand-text">Elite Bot <b>Studios</b></span>
       </a>
@@ -231,7 +231,7 @@ def footer():
   <footer class="site-foot">
     <div class="foot-inner">
       <div class="foot-brand">
-        <a class="brand" href="/" aria-label="Elite Bot Studios — home">
+        <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
           <img class="brand-mark" src="{mark}" width="30" height="34" alt="" decoding="async" loading="lazy" />
           <span class="brand-text">Elite Bot <b>Studios</b></span>
         </a>
@@ -247,7 +247,7 @@ def footer():
   </footer>
   <script src="{js}" defer></script>
   <script>
-  /* Google Analytics 4 — measurement ID preserved from the previous build
+  /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor
      interacts, so the measurement tag never competes with LCP. */
   (function () {{

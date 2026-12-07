@@ -343,6 +343,37 @@ def main():
     if re.search(r'^Disallow: /', robots, re.M):
         err('robots.txt disallows the whole site')
 
+    # ----------------------------------------------------------- punctuation --
+    # House style, checked on the built output: no em dashes, no spaced hyphens,
+    # no double hyphens, and en dashes only inside numeric ranges. Pipes carry
+    # short label separators and never appear in running prose. This exists so
+    # the copy style cannot quietly regress in a later edit.
+    for name, (p, raw) in pages.items():
+        body = re.sub(r'<(script|style)\b.*?</\1>', ' ', raw, flags=re.S | re.I)
+        text = re.sub(r'<[^>]+>', ' ', body)
+        text = re.sub(r'&[a-z]+;', ' ', text)
+        text = re.sub(r'\s+', ' ', text)
+        if '\u2014' in text:
+            err('%s: em dash in visible copy' % name)
+        for m in re.finditer('\u2013', text):
+            before = text[m.start() - 1:m.start()]
+            after = text[m.end():m.end() + 1]
+            if not (before.isdigit() or before == '$') or not (after.isdigit() or after == '$'):
+                err('%s: en dash outside a numeric range near %r'
+                    % (name, text[max(0, m.start() - 24):m.end() + 24]))
+        if re.search(r'(?<=\s)-(?=\s)', text):
+            err('%s: spaced hyphen standing in for a dash' % name)
+        if re.search(r'(?<!-)-{2,}(?!-)', text):
+            err('%s: double hyphen in visible copy' % name)
+        for m in re.finditer(r'<p(?:\s[^>]*)?>(.*?)</p>', body, re.S | re.I):
+            inner = re.sub(r'<[^>]+>', ' ', m.group(1))
+            if '|' in inner:
+                err('%s: pipe inside a paragraph: %r'
+                    % (name, re.sub(r'\s+', ' ', inner).strip()[:70]))
+        for m in re.finditer(r'<meta[^>]+content="([^"]*)"', raw):
+            if '\u2014' in m.group(1) or '\u2013' in m.group(1):
+                err('%s: dash in a meta tag: %r' % (name, m.group(1)[:60]))
+
     # ---------------------------------------------------------------- report --
     print('Pages audited: %d' % len(pages))
     for note in notes:

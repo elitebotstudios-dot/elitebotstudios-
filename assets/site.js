@@ -67,6 +67,31 @@
     });
   }
 
+  /* ------------------------------------------- 3. scrollable region focus -- */
+  /* Diagrams and wide tables scroll sideways on a phone. A region that scrolls
+     but cannot be reached with the keyboard is a dead end for anyone not using
+     a mouse, so it takes focus only while it actually overflows. Desktop stays
+     out of the tab order, where nothing overflows. */
+  function syncScrollFocus() {
+    var regions = document.querySelectorAll('.figure, .table-wrap, .demo-output pre, pre');
+    Array.prototype.forEach.call(regions, function (el) {
+      /* tabindex alone is what a keyboard needs. No role is added: <figure>
+         already has one, and overriding it would only confuse a screen reader. */
+      if (el.scrollWidth > el.clientWidth + 2) {
+        if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      } else if (el.getAttribute('tabindex') === '0') {
+        el.removeAttribute('tabindex');
+      }
+    });
+  }
+  syncScrollFocus();
+  window.addEventListener('load', syncScrollFocus);
+  var scrollTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(syncScrollFocus, 120);
+  });
+
   /* ---------------------------------------------------------- 3. reveal -- */
   /* Animation is an enhancement. Elements are only hidden once JavaScript has
      confirmed it can reveal them again, and a timeout un-hides everything if
@@ -213,10 +238,10 @@
         }
       }).catch(function () {
         show('error', timedOut
-          ? '<strong>The form did not get an answer in time — your message was not sent.</strong> '
+          ? '<strong>The form did not get an answer in time, so your message was not sent.</strong> '
             + 'Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> instead; '
             + 'it reaches the same inbox.'
-          : '<strong>Network error — your message was not sent.</strong> '
+          : '<strong>Network error. Your message was not sent.</strong> '
             + 'Please check your connection and try again, or email '
             + '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
       }).then(function () {
@@ -274,9 +299,9 @@
 
       var verdict = total >= 78 ? 'hot' : (total >= 52 ? 'warm' : 'cold');
       var route = {
-        hot: 'Route to a discovery call — offer the next available slot, notify the account owner, create the deal in the CRM.',
-        warm: 'Route to a nurture sequence — send the relevant case context, follow up in 3 business days, add a task in the CRM.',
-        cold: 'Route to a long-term newsletter segment — no sales notification, review again in 90 days.'
+        hot: 'Route to a discovery call: propose two times, notify the account owner, create the deal in the CRM.',
+        warm: 'Route to a nurture sequence: send the relevant case context, follow up in 3 business days, add a task in the CRM.',
+        cold: 'Route to a long-term newsletter segment: no sales notification, review again in 90 days.'
       }[verdict];
       var action = {
         hot: 'Immediate: reply within 1 business hour, propose two meeting times, log the lead as a qualified opportunity.',
@@ -287,21 +312,21 @@
       var name = (f('leadName').value || 'there').trim().split(' ')[0] || 'there';
       var company = (f('leadCompany').value || '').trim();
       var mail = {
-        hot: 'Subject: ' + (company ? company + ' — ' : '') + 'next steps on your automation enquiry\n\n'
+        hot: 'Subject: ' + (company ? company + ': ' : '') + 'next steps on your automation enquiry\n\n'
           + 'Hi ' + name + ',\n\n'
           + 'Thanks for getting in touch. Based on what you described, the fastest path is a 20-minute discovery call '
           + 'where we map the exact workflow, the tools it touches, and where the manual steps sit today.\n\n'
-          + 'I have two slots open — would either of these work?\n'
+          + 'Would either of these two times work? These are placeholder times: this demo has no calendar connected.\n'
           + '  • Thursday, 15:00\n  • Friday, 10:30\n\n'
           + 'If neither suits, send me two times that do and I will make one of them work.\n\n'
           + 'Best regards,\nElite Bot Studios',
-        warm: 'Subject: ' + (company ? company + ' — ' : '') + 'automating that workflow\n\n'
+        warm: 'Subject: ' + (company ? company + ': ' : '') + 'automating that workflow\n\n'
           + 'Hi ' + name + ',\n\n'
           + 'Thanks for the detail you shared. Before we take a call, here is the short version of how we would approach it: '
           + 'we map the workflow end to end, identify the two or three steps that consume the most time, and automate those first.\n\n'
           + 'If you want to see what that looks like in practice, reply with a good week and I will send over a short plan.\n\n'
           + 'Best regards,\nElite Bot Studios',
-        cold: 'Subject: ' + (company ? company + ' — ' : '') + 'keeping the door open\n\n'
+        cold: 'Subject: ' + (company ? company + ': ' : '') + 'keeping the door open\n\n'
           + 'Hi ' + name + ',\n\n'
           + 'Thanks for reaching out. It sounds like the timing may not be right just yet, so I will not fill your inbox.\n\n'
           + 'I will check back in a few months. In the meantime, if a specific process starts costing you real hours each week, '
@@ -311,7 +336,7 @@
 
       if (outScore) outScore.textContent = String(total);
       if (outVerdict) {
-        outVerdict.textContent = verdict === 'hot' ? 'Qualified — priority' : (verdict === 'warm' ? 'Qualified — nurture' : 'Not qualified');
+        outVerdict.textContent = verdict === 'hot' ? 'Qualified | priority' : (verdict === 'warm' ? 'Qualified | nurture' : 'Not qualified');
         outVerdict.setAttribute('data-v', verdict);
       }
       if (outRoute) outRoute.textContent = route;

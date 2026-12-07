@@ -31,13 +31,13 @@ SPECS = [
                             'send reminders with a reschedule path, and update the CRM record.',
      'Specification',
      'Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look '
-     'finished — see the note on the request-a-call page.'),
+     'finished. See the note on the request-a-call page.'),
 ]
 
 DEMO_NOTES = [
     ('The five inputs', 'Budget, timeline, service fit, company size and source. Each is a field a salesperson '
                         'already judges on a call; the model just applies the judgement the same way every time.'),
-    ('The weights', 'Printed on the page and on the services page. You can disagree with them and change them — that '
+    ('The weights', 'Printed on the page and on the services page. You can disagree with them and change them. That '
                     'is the point of a model whose reasoning is visible.'),
     ('The route', 'Three outcomes, not two: priority call, nurture sequence, or no sales contact at all. Being able '
                   'to say "not now" without a human spending twenty minutes is worth as much as the fast routing.'),
@@ -70,7 +70,7 @@ def work():
       <div class="wrap">
         <div class="demo" id="leadDemo">
           <div class="demo-bar">
-            <h2>Working demonstration — lead qualification</h2>
+            <h2>Working demonstration: lead qualification</h2>
             <span class="figure-note">illustrative data &middot; rules-based, not an AI model &middot; runs locally,
               sends nothing</span>
           </div>
@@ -166,8 +166,8 @@ def work():
                applies five fixed weights in your browser and prints the result. That is deliberate. A qualification
                model nobody can inspect is one nobody should act on, and most of the value in lead routing comes from
                applying the same judgement every time rather than from cleverness.</p>
-            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">Everything you see on the right — the
-               score, the route, the drafted email — is generated from the sample record above. None of it describes a
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">Everything on the right (the
+               score, the route, the drafted email) is generated from the sample record above. None of it describes a
                real person or a real business.</p>
           </div>
           <div class="reveal"><ol class="notes">{notes}</ol></div>
@@ -224,13 +224,13 @@ CAPABILITY = [
      'REST and GraphQL APIs, webhooks, OAuth, field mapping, deduplication and conflict rules across CRMs, accounting '
      'tools, spreadsheets and internal systems.'),
     ('Support automation',
-     'Classification, retrieval-grounded drafting, confidence thresholds and handoff design — so the system stays '
+     'Classification, retrieval-grounded drafting, confidence thresholds and handoff design, so the system stays '
      'inside the cases it can actually handle.'),
     ('Security and access',
      'Least-privilege access, credentials in environment variables rather than code, retention agreed in writing, and '
      'an audit trail on anything that changes a record.'),
     ('Measurement',
-     'Every build carries a baseline taken before work starts — response time, hours per week, error rate — because a '
+     'Every build carries a baseline taken before work starts (response time, hours per week, error rate), because a '
      'system nobody measured cannot be defended at renewal.'),
 ]
 
@@ -323,9 +323,9 @@ def about():
           <div class="reveal">
             <h2>Who you speak to, and when.</h2>
             <p style="color:var(--ink-dim);margin-top:14px">Enquiries reach one inbox and are answered by the person
-               who would scope and build the system. There is no account layer and no proposal written by somebody
-               who will not be involved in the work. The first call is twenty minutes and free; it exists to work out
-               whether automation is the right answer, including when it is not.</p>
+               who would scope and build the system. The proposal comes from that same person, not from an account
+               manager you have never met. The first call is twenty minutes and free; it exists to work out whether
+               automation is the right answer, including when it is not.</p>
             <div class="hero-actions" style="margin-top:24px">
               <a class="btn btn-gold" href="/book-call.html">Request a discovery call</a>
               <a class="btn btn-outline" href="/contact.html">Send an enquiry</a>
@@ -367,13 +367,13 @@ SERVICE_OPTIONS = [
     ('lead-management', 'Lead management automation'),
     ('customer-support', 'AI customer support'),
     ('crm-integrations', 'CRM and business integrations'),
-    ('not-sure', 'Not sure yet — help me decide'),
+    ('not-sure', 'Not sure yet, help me decide'),
 ]
 BUDGET_OPTIONS = [
     ('', 'Prefer not to say'),
     ('under-2k', 'Under $2,000'),
-    ('2k-5k', '$2,000 – $5,000'),
-    ('5k-15k', '$5,000 – $15,000'),
+    ('2k-5k', '$2,000–$5,000'),
+    ('5k-15k', '$5,000–$15,000'),
     ('15k-plus', '$15,000+'),
     ('retainer', 'Ongoing arrangement'),
 ]
@@ -426,7 +426,7 @@ def _contact_form():
             <p class="hint" style="margin-top:10px">If the form does not confirm that your message was delivered, it
                was not delivered. Email
                <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-soft)">contact@elitebotstudios.me</a>
-               instead — it reaches the same inbox.</p>
+               instead; it reaches the same inbox.</p>
             <noscript>
               <p class="hint" style="margin-top:10px;color:var(--gold-soft)">This form needs JavaScript to send
                  safely. Please email
@@ -449,7 +449,7 @@ def contact():
           <div class="reveal">
             <h1 style="max-width:20ch">Tell us what happens today.</h1>
             <p style="color:var(--ink-dim);margin:16px 0 28px;max-width:54ch">The most useful first message describes
-               the process as it runs now — the tools, the handoffs, roughly how many hours a week it costs, and who
+               the process as it runs now: the tools, the handoffs, roughly how many hours a week it costs, and who
                owns it. You do not need a specification. That is the part we do.</p>
             {form}
           </div>
@@ -482,7 +482,7 @@ def contact():
     '''.format(form=_contact_form(), email=EMAIL)
 
     page(
-        title='Contact — tell us what happens today | Elite Bot Studios',
+        title='Contact the studio | Elite Bot Studios',
         desc='Tell us how the process runs today. We reply to automation enquiries within one working day with '
              'a straight answer about what is worth building.',
         path='/contact.html',
@@ -507,19 +507,19 @@ def book_call():
         <div class="head head--wide">
           <h1>What the call is, and what it is not.</h1>
           <p>It is a working conversation about one process: how it runs now, where the manual work sits, and whether
-             a system should own any of it. It is not a demonstration, a pitch, or a proposal meeting. There is no
-             deck.</p>
+             a system should own any of it. It is not a demonstration, a pitch, or a proposal meeting, and nobody
+             brings a slide deck.</p>
         </div>
 
         <h2 class="sr-only">How the twenty minutes are spent</h2>
         <div class="timeline reveal">
-          <div><p class="when">0 – 5 min</p><h3>You describe the process</h3><p>No preparation needed. Just how it
+          <div><p class="when">0–5 min</p><h3>You describe the process</h3><p>No preparation needed. Just how it
             works today and where it hurts.</p></div>
-          <div><p class="when">5 – 12 min</p><h3>We map it live</h3><p>The tools, the steps, the exceptions, and the
+          <div><p class="when">5–12 min</p><h3>We map it live</h3><p>The tools, the steps, the exceptions, and the
             points where somebody has to check.</p></div>
-          <div><p class="when">12 – 18 min</p><h3>An honest assessment</h3><p>Whether it is worth automating, what the
+          <div><p class="when">12–18 min</p><h3>An honest assessment</h3><p>Whether it is worth automating, what the
             smallest useful build is, and what that would involve.</p></div>
-          <div><p class="when">18 – 20 min</p><h3>Next step or no step</h3><p>If it fits, we agree what happens next.
+          <div><p class="when">18–20 min</p><h3>Next step or no step</h3><p>If it fits, we agree what happens next.
             If not, we tell you what we would do instead.</p></div>
         </div>
 
@@ -567,13 +567,13 @@ def book_call():
     </section>
     '''.format(email=EMAIL) + cta_band(
         'Prefer to send the detail first?',
-        'The enquiry form is the other way in, and often the faster one — the detail is already written down by the '
+        'The enquiry form is the other way in, and often the faster one: the detail is already written down by the '
         'time we reply.',
         ('/contact.html', 'Send an enquiry'),
         ('/work.html', 'See the demonstration'))
 
     page(
-        title='Request a discovery call — Elite Bot Studios',
+        title='Request a discovery call | Elite Bot Studios',
         desc='A free twenty-minute call about one process: how it runs now, what the smallest useful build would be, '
              'and whether it is worth doing at all.',
         path='/book-call.html',
@@ -632,7 +632,7 @@ def privacy():
             <tbody>
               <tr><td>Vercel</td><td>Hosts the site and runs the form endpoint</td><td>Standard request data: IP address, user agent, requested URL</td></tr>
               <tr><td>Google Analytics 4</td><td>Aggregate traffic measurement</td><td>Page views, referrer, approximate location, cookie identifiers</td></tr>
-              <tr><td>Resend</td><td>Sends the enquiry email — once delivery is configured</td><td>The contents of the form you submitted</td></tr>
+              <tr><td>Resend</td><td>Sends the enquiry email, once delivery is configured</td><td>The contents of the form you submitted</td></tr>
               <tr><td>Cloudflare</td><td>DNS and proxy for the domain</td><td>Standard request data</td></tr>
             </tbody>
           </table>
@@ -675,7 +675,7 @@ def terms():
         <h2 style="font-size:1.3rem;margin:28px 0 10px">Demonstrations and specifications</h2>
         <p style="color:var(--ink-dim)">The lead qualification tool on the work page is a rules-based demonstration
            that runs in your browser. It is not an AI model, not trained on any data, not connected to a server, and
-           not a client deliverable. The record it starts with is illustrative — the name, company and values are
+           not a client deliverable. The record it starts with is illustrative: the name, company and values are
            examples. Systems described as specifications have not been built; they are written designs.</p>
 
         <h2 style="font-size:1.3rem;margin:28px 0 10px">No client work is published yet</h2>
