@@ -289,6 +289,53 @@ def main():
     if 'not_configured' not in api:
         err('contact API no longer reports its unconfigured state honestly')
 
+    # ------------------------------------------------- authenticity checks --
+    def flat(html):
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html)).lower()
+
+    work = flat(pages['work.html'][1])
+    for phrase in ('illustrative', 'not an ai model', 'runs locally'):
+        if phrase not in work:
+            err('work.html must label the demonstration: missing %r' % phrase)
+    if 'calendly' in work.lower():
+        err('work.html links to a scheduling tool that is not connected')
+
+    # No page may imply a booking system exists.
+    for name, (p, raw) in pages.items():
+        low = raw.lower()
+        if 'calendly.com' in low or 'cal.com/' in low:
+            err('%s links to a scheduling tool that is not connected' % name)
+        if re.search(r'\bbook a (call|demo|discovery)', low):
+            err('%s still uses booking language instead of request language' % name)
+
+    call = flat(pages['book-call.html'][1])
+    if 'no online booking' not in call:
+        err('book-call.html must state that no online booking exists')
+    if not re.search(r'request a call|request a discovery', call.lower()):
+        err('book-call.html must ask the visitor to request a call')
+
+    # Contact: a hard fallback when the form cannot deliver.
+    contact_html = pages['contact.html'][1]
+    contact_flat = flat(contact_html)
+    if '<noscript>' not in contact_html:
+        err('contact.html has no <noscript> fallback')
+    if contact_flat.count('contact@elitebotstudios.me') < 2:
+        err('contact.html needs a mailto fallback visible next to the form')
+    if 'was not delivered' not in contact_flat:
+        err('contact.html must say plainly when a submission was not delivered')
+
+    # Legal pages must describe the integrations that actually exist.
+    legal_required = {
+        'privacy.html': ['G-HLQ4G5HBMZ', 'Vercel', 'Resend', 'Cloudflare', 'Google Analytics 4',
+                         'Last updated', '503'],
+        'terms.html': ['Last updated', 'illustrative', 'no online booking'],
+    }
+    for name, phrases in legal_required.items():
+        raw = flat(pages[name][1])
+        for phrase in phrases:
+            if phrase.lower() not in raw:
+                err('%s does not mention %r' % (name, phrase))
+
     # ---------------------------------------------------------------- robots --
     robots = (ROOT / 'robots.txt').read_text(encoding='utf-8')
     if 'Sitemap: %s/sitemap.xml' % SITE not in robots:

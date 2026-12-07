@@ -18,7 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = str(ROOT)
 SITE = 'https://elitebotstudios.me'
-SITE_BUILD = 'EBS-AGENCY-2026.08.22-R1'
+SITE_BUILD = 'EBS-AGENCY-2026.08.22-R2'
+# The date shown on the legal pages. Kept next to the build marker so the two
+# cannot drift apart.
+SITE_UPDATED = '22 August 2026'
 EMAIL = 'contact@elitebotstudios.me'
 
 BRAND = 'Elite Bot Studios'

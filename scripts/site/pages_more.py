@@ -5,7 +5,7 @@ The work page carries the one genuinely interactive system on the site. Anything
 not built is presented as a written specification, in a table, with its status
 in the same row — never as a product.
 """
-from build import page, EMAIL, SITE_BUILD
+from build import page, EMAIL, SITE_BUILD, SITE_UPDATED
 from pages_agency import cta_band, faq_block, faq_schema
 
 # --------------------------------------------------------------------------- #
@@ -71,10 +71,15 @@ def work():
         <div class="demo" id="leadDemo">
           <div class="demo-bar">
             <h2>Working demonstration — lead qualification</h2>
-            <span class="figure-note">runs locally &middot; sends nothing</span>
+            <span class="figure-note">illustrative data &middot; rules-based, not an AI model &middot; runs locally,
+              sends nothing</span>
           </div>
           <div class="demo-grid">
             <div class="demo-inputs">
+              <p class="demo-caption" style="padding-bottom:12px;border-bottom:1px solid var(--rule)">
+                The record below is illustrative: the name, the company and every value are examples, not a real
+                enquiry. Edit any field to see the rules work.
+              </p>
               <div class="field">
                 <label for="d-name">Lead name</label>
                 <input id="d-name" type="text" name="leadName" value="Sarah Whitfield" autocomplete="off" />
@@ -153,13 +158,17 @@ def work():
           </div>
         </div>
 
-        <div class="detail-grid" style="margin-top:34px">
+        <div class="detail-grid detail-grid--content" style="margin-top:34px">
           <div class="reveal">
             <h2 style="font-size:1.35rem">What you are looking at</h2>
-            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not a language
-               model. It applies fixed weights to five inputs and returns a route and a draft. That is deliberate: a
-               qualification model people cannot inspect is a model they will not trust, and most of the value in lead
-               routing comes from consistency rather than cleverness.</p>
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not an AI
+               model. There is no language model behind it, no training data, and no request to any server: the page
+               applies five fixed weights in your browser and prints the result. That is deliberate. A qualification
+               model nobody can inspect is one nobody should act on, and most of the value in lead routing comes from
+               applying the same judgement every time rather than from cleverness.</p>
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">Everything you see on the right — the
+               score, the route, the drafted email — is generated from the sample record above. None of it describes a
+               real person or a real business.</p>
           </div>
           <div class="reveal"><ol class="notes">{notes}</ol></div>
         </div>
@@ -256,7 +265,7 @@ def about():
         <div class="head head--wide">
           <h1>We take the repetitive work out of the business, and leave the judgement with the people.</h1>
         </div>
-        <div class="detail-grid" style="margin-top:8px">
+        <div class="detail-grid detail-grid--content" style="margin-top:8px">
           <div class="reveal">
             <p style="color:var(--ink-dim)">Elite Bot Studios is an automation studio working with
                small and mid-sized companies in the US, UK, Australia and Germany. That usually means an owner or an
@@ -298,7 +307,7 @@ def about():
     <section class="section">
       <div class="wrap">
         <p class="slabel">02 <span>Four rules we work by</span></p>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <p class="pull">If a project can be finished with less than we proposed, it should be.</p>
           </div>
@@ -310,7 +319,7 @@ def about():
     <section class="section section--band">
       <div class="wrap">
         <p class="slabel">03 <span>Practicalities</span></p>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <h2>Who you speak to, and when.</h2>
             <p style="color:var(--ink-dim);margin-top:14px">Enquiries reach one inbox and are answered by the person
@@ -323,7 +332,7 @@ def about():
             </div>
           </div>
           <div class="reveal">
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0">
               <table class="spec">
                 <caption>Working arrangements</caption>
                 <tbody>
@@ -414,6 +423,16 @@ def _contact_form():
             <button class="btn btn-gold btn-lg" type="submit">Send enquiry</button>
             <p class="hint" style="margin-top:12px">Business enquiries are answered within one working day.
                No newsletter, no sequence.</p>
+            <p class="hint" style="margin-top:10px">If the form does not confirm that your message was delivered, it
+               was not delivered. Email
+               <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-soft)">contact@elitebotstudios.me</a>
+               instead — it reaches the same inbox.</p>
+            <noscript>
+              <p class="hint" style="margin-top:10px;color:var(--gold-soft)">This form needs JavaScript to send
+                 safely. Please email
+                 <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-soft)">contact@elitebotstudios.me</a>
+                 with a short description of the process and we will reply within one working day.</p>
+            </noscript>
           </div>
         </div>
       </form>'''.format(
@@ -426,7 +445,7 @@ def contact():
     <section class="section">
       <div class="wrap">
         <p class="slabel">Contact <span>One form, one reply</span></p>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <h1 style="max-width:20ch">Tell us what happens today.</h1>
             <p style="color:var(--ink-dim);margin:16px 0 28px;max-width:54ch">The most useful first message describes
@@ -504,13 +523,14 @@ def book_call():
             If not, we tell you what we would do instead.</p></div>
         </div>
 
-        <div class="detail-grid" style="margin-top:44px">
+        <div class="detail-grid detail-grid--content" style="margin-top:44px">
           <div class="reveal">
             <h2 style="font-size:1.4rem;margin-bottom:12px">How to request a slot</h2>
-            <p style="color:var(--ink-dim);max-width:56ch">There is no instant booking on this site yet — we have not
-               connected a scheduling tool, and we would rather say so than show a calendar that goes nowhere. Send
-               the enquiry form with a short description of the process and the hours that suit you. We reply within
-               one working day with two or three times, and one of them will be made to work.</p>
+            <p style="color:var(--ink-dim);max-width:56ch">There is no online booking on this site: we have not
+               connected a scheduling tool, and we would rather say that than show a calendar that goes nowhere.
+               Nothing here displays availability. Send the enquiry form with a short description of the process and
+               the hours that suit you. We reply within one working day with two or three times, and one of them will
+               be made to work.</p>
             <p style="color:var(--ink-dim);max-width:56ch">If you would rather write directly, email
                <a href="mailto:{email}?subject=Discovery%20call" style="color:var(--gold-soft)">{email}</a> with
                &ldquo;discovery call&rdquo; in the subject line.</p>
@@ -530,7 +550,7 @@ def book_call():
                 <li>What you would want to be true six months from now</li>
               </ul>
             </div>
-            <div class="table-wrap" style="margin-top:22px">
+            <div class="table-wrap" tabindex="0" style="margin-top:22px">
               <table class="spec">
                 <caption>The practical bits</caption>
                 <tbody>
@@ -570,35 +590,71 @@ def privacy():
       <div class="wrap wrap-narrow">
         <p class="slabel">Legal <span>Privacy notice</span></p>
         <h1>Privacy notice</h1>
-        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated 22 August 2026.</p>
-        <div style="margin-top:30px">
-          <h2 style="font-size:1.3rem;margin-bottom:10px">What the form collects</h2>
-          <p style="color:var(--ink-dim)">If you submit the enquiry form we receive the name, email address, company
-             name, service selection, budget range (optional) and description you provide. Nothing else is collected by
-             the form.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Analytics</h2>
-          <p style="color:var(--ink-dim)">This site uses Google Analytics 4 to measure aggregate traffic: pages viewed,
-             referral source and approximate region. It loads after the page has rendered and is not used to identify
-             individuals. No advertising or profiling cookies are set.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">How enquiries are used</h2>
-          <p style="color:var(--ink-dim)">To reply to you, and if we work together, to deliver the project. They are
-             not sold, rented or added to a marketing list you did not ask for. Enquiries are kept for as long as
-             needed to deal with the request and any resulting engagement.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Your rights</h2>
-          <p style="color:var(--ink-dim)">You can ask what personal data we hold about you, ask for it to be corrected,
-             or ask for it to be deleted. Write to
-             <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a>.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Third parties</h2>
-          <p style="color:var(--ink-dim)">The site is hosted by Vercel. Form submissions are delivered by email through
-             a transactional email provider. Analytics is provided by Google. No other third party receives enquiry
-             data.</p>
+        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated {updated}. This notice
+           describes what this website does today, not what it might do later.</p>
+
+        <h2 style="font-size:1.3rem;margin:32px 0 10px">Who we are</h2>
+        <p style="color:var(--ink-dim)">Elite Bot Studios. The only contact address for data questions is
+           <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a>.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">What the enquiry form collects</h2>
+        <p style="color:var(--ink-dim)">Your name, business email address, company name (optional), the service you
+           select, a budget range (optional), and the description you write. There is also a hidden field that only a
+           bot fills in; if it is filled, the submission is discarded. Nothing else is collected, and there is no
+           tracking of individual keystrokes or session recording.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Where a submission goes</h2>
+        <p style="color:var(--ink-dim)">The form posts to a serverless function on Vercel, which validates the fields
+           and sends the enquiry to us as an email through Resend. There is no database and no CRM record: the enquiry
+           exists only as an email in our inbox.</p>
+        <p style="color:var(--ink-dim)"><strong style="color:var(--ink)">Delivery is not configured at the moment of
+           writing.</strong> Until it is, the function refuses the submission (HTTP 503), nothing is transmitted to
+           Resend, and nothing is stored anywhere. The page tells you so at the time rather than after the fact, and
+           asks you to email instead.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Analytics</h2>
+        <p style="color:var(--ink-dim)">The site uses Google Analytics 4 (measurement ID G-HLQ4G5HBMZ) for aggregate
+           traffic figures: pages viewed, referral source and approximate region. IP anonymisation is on. Advertising
+           features and Google Signals are not enabled, and no data from this site is used for ad targeting.</p>
+        <p style="color:var(--ink-dim)">The tag loads only after the page has rendered, or on your first interaction,
+           so it never delays the page. It sets the usual Google Analytics cookies (<span class="mono">_ga</span> and
+           <span class="mono">_ga_*</span>). Blocking them has no effect on how the site works.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">The demonstration on the work page</h2>
+        <p style="color:var(--ink-dim)">The lead qualification tool runs entirely in your browser. It sends no data
+           anywhere, calls no server, and stores nothing. The record it starts with is illustrative.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Third parties that receive data</h2>
+        <div class="table-wrap" tabindex="0" style="margin-top:12px">
+          <table class="spec">
+            <caption>Who processes what</caption>
+            <thead><tr><th scope="col">Provider</th><th scope="col">What it does</th><th scope="col">What it receives</th></tr></thead>
+            <tbody>
+              <tr><td>Vercel</td><td>Hosts the site and runs the form endpoint</td><td>Standard request data: IP address, user agent, requested URL</td></tr>
+              <tr><td>Google Analytics 4</td><td>Aggregate traffic measurement</td><td>Page views, referrer, approximate location, cookie identifiers</td></tr>
+              <tr><td>Resend</td><td>Sends the enquiry email — once delivery is configured</td><td>The contents of the form you submitted</td></tr>
+              <tr><td>Cloudflare</td><td>DNS and proxy for the domain</td><td>Standard request data</td></tr>
+            </tbody>
+          </table>
         </div>
+        <p style="color:var(--ink-dim);margin-top:12px">No other third party receives enquiry data. We do not sell,
+           rent or share it, and we do not add you to a marketing list you did not ask for.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">How long enquiries are kept</h2>
+        <p style="color:var(--ink-dim)">For as long as needed to answer you and, if we work together, to deliver the
+           project. Ask us to delete an enquiry and it is deleted, subject to any record we are required to keep.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Your rights</h2>
+        <p style="color:var(--ink-dim)">You can ask what personal data we hold about you, ask for it to be corrected,
+           ask for a copy, or ask for it to be deleted. Write to
+           <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a> and we will answer within a reasonable
+           time.</p>
       </div>
-    </section>'''.format(email=EMAIL)
+    </section>'''.format(email=EMAIL, updated=SITE_UPDATED)
 
     page('Privacy notice | Elite Bot Studios',
-         'What the Elite Bot Studios website collects through its enquiry form and analytics, why, and how to have it '
-         'removed.',
+         'What this website collects through its enquiry form and analytics, which providers receive it, and how to '
+         'have your data removed.',
          '/privacy.html', body)
 
 
@@ -608,35 +664,52 @@ def terms():
       <div class="wrap wrap-narrow">
         <p class="slabel">Legal <span>Terms of use</span></p>
         <h1>Terms of use</h1>
-        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated 22 August 2026.</p>
-        <div style="margin-top:30px">
-          <h2 style="font-size:1.3rem;margin-bottom:10px">Website content</h2>
-          <p style="color:var(--ink-dim)">Material on this site is provided for information. Descriptions of services
-             describe the work we offer to scope and build; they are not a guarantee of a particular outcome for a
-             particular business. Client work is governed by a separate written agreement.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Demonstrations</h2>
-          <p style="color:var(--ink-dim)">The lead qualification tool on the work page runs entirely in your browser
-             and sends nothing anywhere. It is a rules-based illustration of a workflow we implement, not a trained
-             model and not a client deliverable. Systems described as specifications have not been built.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">No client relationship</h2>
-          <p style="color:var(--ink-dim)">Submitting an enquiry does not create a contract. Work begins only under a
-             signed agreement with a defined scope.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Intellectual property</h2>
-          <p style="color:var(--ink-dim)">Site content, design and code belong to Elite Bot Studios. Systems built for a
-             client are handed over as set out in that client's agreement.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Liability</h2>
-          <p style="color:var(--ink-dim)">The site is provided as is. We take reasonable care to keep it accurate and
-             available, but we do not warrant uninterrupted access.</p>
-          <h2 style="font-size:1.3rem;margin:28px 0 10px">Contact</h2>
-          <p style="color:var(--ink-dim)">Questions about these terms:
-             <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a></p>
-        </div>
+        <p style="color:var(--ink-faint);margin-top:12px;font-size:.9rem">Last updated {updated}.</p>
+
+        <h2 style="font-size:1.3rem;margin:32px 0 10px">This website</h2>
+        <p style="color:var(--ink-dim)">The material here is provided for information. Descriptions of services
+           describe work we offer to scope and build; they are not a guarantee of a particular outcome for a particular
+           business. Client work is governed by a separate signed agreement, and where that agreement conflicts with
+           anything on this page, the agreement wins.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Demonstrations and specifications</h2>
+        <p style="color:var(--ink-dim)">The lead qualification tool on the work page is a rules-based demonstration
+           that runs in your browser. It is not an AI model, not trained on any data, not connected to a server, and
+           not a client deliverable. The record it starts with is illustrative — the name, company and values are
+           examples. Systems described as specifications have not been built; they are written designs.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">No client work is published yet</h2>
+        <p style="color:var(--ink-dim)">This site contains no client names, logos, testimonials or case studies,
+           because none have been agreed with a client for publication. When that changes, the page will say so.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Call requests</h2>
+        <p style="color:var(--ink-dim)">There is no online booking system connected to this site. Requesting a call
+           sends us a message; no appointment exists until we confirm one in writing by email. Nothing on this site
+           displays live calendar availability.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">No client relationship</h2>
+        <p style="color:var(--ink-dim)">Sending an enquiry does not create a contract. Work begins only under a signed
+           agreement with a defined scope, price and delivery window.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Intellectual property</h2>
+        <p style="color:var(--ink-dim)">The design, copy and code of this site belong to Elite Bot Studios. Systems
+           built for a client are handed over as set out in that client's agreement; the client's own systems and data
+           remain theirs throughout.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Liability</h2>
+        <p style="color:var(--ink-dim)">The site is provided as is. We take reasonable care to keep it accurate and
+           available, but we do not warrant uninterrupted access, and we are not liable for decisions taken on the
+           basis of a demonstration. Liability for client work is set out in the relevant agreement.</p>
+
+        <h2 style="font-size:1.3rem;margin:28px 0 10px">Contact</h2>
+        <p style="color:var(--ink-dim)">Questions about these terms:
+           <a href="mailto:{email}" style="color:var(--gold-soft)">{email}</a></p>
       </div>
-    </section>'''.format(email=EMAIL)
+    </section>'''.format(email=EMAIL, updated=SITE_UPDATED)
 
     page('Terms of use | Elite Bot Studios',
-         'Terms covering use of the Elite Bot Studios website, its demonstrations and the specifications published on '
-         'the work page.',
+         'Terms covering use of this website, its demonstrations, the specifications published on the work page, and '
+         'how call requests work.',
          '/terms.html', body)
 
 

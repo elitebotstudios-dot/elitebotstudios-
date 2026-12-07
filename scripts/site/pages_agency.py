@@ -158,6 +158,51 @@ FIG_PIPELINE = '''
 </svg>
 '''
 
+# Services 01: what a single agent run looks like, including where a person stops it.
+FIG_AGENT = '''
+<svg viewBox="0 0 400 176" role="img" aria-label="One agent run, from job definition to a logged outcome">
+  <desc>The job and its permitted sources are defined first. The agent retrieves from those sources, drafts or
+  decides, and acts only within the limits set at the start. Anything above its confidence threshold is held for a
+  person to approve before it acts. Every run is logged with the sources it used and whether a person approved it.</desc>
+  <defs>
+    <marker id="aar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C9A227"/>
+    </marker>
+    <marker id="aarDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5F5B53"/>
+    </marker>
+  </defs>
+
+  <g fill="#121213" stroke="#3A3A40">
+    <rect x="2" y="14" width="92" height="28"/>
+    <rect x="106" y="14" width="88" height="28"/>
+    <rect x="206" y="14" width="88" height="28"/>
+    <rect x="306" y="14" width="92" height="28"/>
+  </g>
+  <g fill="#F2EFE8" font-family="ui-monospace, Menlo, monospace" font-size="9.5">
+    <text x="12" y="32">job + sources</text>
+    <text x="116" y="32">retrieve</text>
+    <text x="216" y="32">draft, decide</text>
+    <text x="316" y="32">act in limits</text>
+  </g>
+  <g stroke="#C9A227" stroke-width="1">
+    <line x1="94" y1="28" x2="102" y2="28" marker-end="url(#aar)"/>
+    <line x1="194" y1="28" x2="202" y2="28" marker-end="url(#aar)"/>
+    <line x1="294" y1="28" x2="302" y2="28" marker-end="url(#aar)"/>
+  </g>
+
+  <path d="M250 42 V70" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#aarDim)"/>
+  <rect x="206" y="70" width="152" height="26" fill="#0E0E10" stroke="#3A3A40"/>
+  <text x="218" y="87" fill="#A8A39A" font-family="ui-monospace, Menlo, monospace" font-size="9.5">held for a person</text>
+  <path d="M358 83 H376 V44" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#aarDim)"/>
+  <text x="256" y="112" fill="#8E8A81" font-family="Georgia, serif" font-style="italic" font-size="9.5">above its threshold it stops and asks</text>
+
+  <line x1="0" y1="130" x2="400" y2="130" stroke="#26262B"/>
+  <text x="0" y="150" fill="#8E8A81" font-family="ui-monospace, Menlo, monospace" font-size="9">logged: input · sources used · output · who approved it</text>
+  <text x="0" y="168" fill="#C9A227" font-family="ui-monospace, Menlo, monospace" font-size="9">read-only where read-only is enough</text>
+</svg>
+'''
+
 ICONS = {}
 
 SERVICE_CARDS = [
@@ -390,7 +435,7 @@ def home():
     <section class="section">
       <div class="wrap">
         <p class="slabel">04 <span>What exists so far</span></p>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <h2>One system you can use right now. Four specifications you can read in full.</h2>
             <p style="color:var(--ink-dim);margin-top:14px">We are a new studio, so there is no client wall on this
@@ -419,7 +464,7 @@ def home():
     <section class="section section--band">
       <div class="wrap">
         <p class="slabel">05 <span>Working with us</span></p>
-        <div class="detail-grid">
+        <div class="detail-grid detail-grid--content">
           <div class="reveal">
             <p class="pull">A studio this size is a deliberate choice: you talk to the person who scopes the work and
                the person who builds it.</p>
@@ -505,7 +550,10 @@ SERVICES = [
         'integrations': ['OpenAI or Anthropic API', 'n8n', 'HubSpot', 'Google Drive', 'Notion', 'Slack', 'Internal APIs'],
         'status': 'Built to scope, per client. This is not a product you can buy off a shelf, and we do not sell it '
                   'as one.',
-        'visual': None,
+        'visual': ('agent', 'fig. 02 — one agent run',
+                   'The step that matters is on the left: the job and the sources it may read are fixed before the '
+                   'agent runs, not chosen by it. The second is the dashed branch — above its confidence threshold it '
+                   'stops and asks, which is what makes it usable inside a real business.'),
     },
     {
         'anchor': 'workflows', 'n': '02',
@@ -513,7 +561,7 @@ SERVICES = [
         'short': 'The multi-step process between your apps, rebuilt with real error handling.',
         'problem': 'A process that takes six manual steps across four apps, where step four is skipped whenever the '
                    'person who owns it is away. Nobody designed it. It accumulated.',
-        'solution': 'The process is mapped end to end, then rebuilt in n8n or Make with explicit branches, retries, '
+        'solution': 'The process is mapped step by step, then rebuilt in n8n or Make with explicit branches, retries, '
                     'and a named person notified when something needs a human.',
         'how': [
             'We document the current process, including the exceptions nobody wrote down.',
@@ -530,7 +578,7 @@ SERVICES = [
         'integrations': ['n8n', 'Make', 'Webhooks', 'REST and GraphQL APIs', 'Google Workspace', 'Slack', 'Airtable'],
         'status': 'Delivered as a fixed scope. Simple two-step automations are usually cheaper to do yourself, and we '
                   'will say so.',
-        'visual': ('pipeline', 'fig. 02 — the intake pipeline, with the branches that matter',
+        'visual': ('pipeline', 'fig. 03 — the intake pipeline, with the branches that matter',
                    'This is the shape we build for most lead or order intake work. The two branches on the right are '
                    'the difference between a workflow that survives a bad payload and one that quietly loses a '
                    'customer.'),
@@ -572,7 +620,7 @@ SERVICES = [
                          'Twilio', 'Web forms'],
         'status': 'The scoring model is running on this site and you can test it. The capture-to-CRM pipeline around '
                   'it is a build, not a download.',
-        'visual': ('score', 'fig. 03 — the scoring model, in full', None),
+        'visual': ('score', 'fig. 04 — the scoring model, in full', None),
     },
     {
         'anchor': 'support', 'n': '04',
@@ -599,7 +647,7 @@ SERVICES = [
         'integrations': ['Gmail and Outlook', 'Zendesk', 'Helpdesk APIs', 'Help-centre content', 'Slack', 'CRM records'],
         'status': 'Implemented per client against your own documentation. We do not claim an untested support bot is '
                   'ready to switch on.',
-        'visual': ('ladder', 'fig. 04 — how a message is handled', None),
+        'visual': ('ladder', 'fig. 05 — how a message is handled', None),
         'ladder': [
             ('Clear and low risk', 'The answer exists in the documentation and the consequence of being wrong is '
                                    'small. Drafted, and sent if you want it sent automatically.'),
@@ -633,7 +681,7 @@ SERVICES = [
         ],
         'integrations': ['HubSpot', 'Google Sheets', 'Gmail', 'Airtable', 'Stripe', 'Xero and QuickBooks', 'Custom APIs'],
         'status': 'Delivered as a fixed scope. Field mapping and conflict rules are agreed before any data moves.',
-        'visual': ('wor', 'fig. 05 — who owns which record', None),
+        'visual': ('wor', 'fig. 06 — who owns which record', None),
     },
 ]
 
@@ -643,20 +691,28 @@ def _service_visual(s):
     if not v:
         return ''
     kind = v[0]
+    fig_no = v[1].split('—')[0].strip() if '—' in v[1] else 'fig.'
+    if kind == 'agent':
+        return '''
+          <figure class="figure" style="margin-top:28px">
+            <div class="figure-head"><span class="figure-title">One agent run</span><span class="figure-note">%s</span></div>
+            %s
+            <figcaption>%s</figcaption>
+          </figure>''' % (fig_no, FIG_AGENT, v[2])
     if kind == 'pipeline':
         return '''
           <figure class="figure" style="margin-top:28px">
-            <div class="figure-head"><span class="figure-title">The intake pipeline</span><span class="figure-note">fig. 02</span></div>
+            <div class="figure-head"><span class="figure-title">The intake pipeline</span><span class="figure-note">%s</span></div>
             %s
             <figcaption>%s</figcaption>
           </figure>
           <ol class="notes" style="margin-top:22px">%s</ol>''' % (
-            FIG_PIPELINE, v[2],
+            fig_no, FIG_PIPELINE, v[2],
             ''.join('<li>%s</li>' % n for n in s.get('notes', [])))
     if kind == 'score':
         rows = ''.join('<tr><td>%s</td><td class="mono">%s</td><td>%s</td></tr>' % r for r in SCORE_ROWS)
         return '''
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
               <caption>%s</caption>
               <thead><tr><th scope="col">Signal</th><th scope="col">Weight</th><th scope="col">Why it is weighted that way</th></tr></thead>
@@ -669,7 +725,7 @@ def _service_visual(s):
     if kind == 'ladder':
         rows = ''.join('<tr><td>%s</td><td>%s</td></tr>' % r for r in s['ladder'])
         return '''
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
               <caption>%s</caption>
               <thead><tr><th scope="col">Case</th><th scope="col">What happens</th></tr></thead>
@@ -679,7 +735,7 @@ def _service_visual(s):
     if kind == 'wor':
         rows = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % r for r in WOR_SECTIONS)
         return '''
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
               <caption>%s</caption>
               <thead><tr><th scope="col">Record</th><th scope="col">Owns</th><th scope="col">Why</th></tr></thead>
@@ -836,8 +892,11 @@ def solutions():
     blocks = []
     for i, (anchor, title, story, builds, tools, limit) in enumerate(SOLUTIONS):
         band = ' section--band' if i % 2 else ''
+        # Every other sector puts the rail on the right, so five similar blocks
+        # do not read as one template repeated five times.
+        alt = ' detail--alt' if i % 2 else ''
         blocks.append('''
-    <section class="detail{band}" id="{anchor}">
+    <section class="detail{band}{alt}" id="{anchor}">
       <div class="wrap detail-grid">
         <div class="detail-rail reveal">
           <span class="n">0{n} — Sector</span>
@@ -856,7 +915,7 @@ def solutions():
         </div>
       </div>
     </section>'''.format(
-            band=band, anchor=anchor, n=i + 1, title=title, story=story, limit=limit,
+            band=band, alt=alt, anchor=anchor, n=i + 1, title=title, story=story, limit=limit,
             builds=''.join('<li>%s</li>' % b for b in builds),
             tools=''.join('<li>%s</li>' % t for t in tools)))
 

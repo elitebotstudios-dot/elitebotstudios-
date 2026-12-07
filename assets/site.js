@@ -174,10 +174,20 @@
 
       if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = 'Sending…'; }
 
+      /* A request that never answers is a failure, not a wait. After 20s the
+         visitor is told plainly and given the email address. */
+      var controller = ('AbortController' in window) ? new AbortController() : null;
+      var timedOut = false;
+      var timer = setTimeout(function () {
+        timedOut = true;
+        if (controller) controller.abort();
+      }, 20000);
+
       fetch(form.getAttribute('action'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal: controller ? controller.signal : undefined
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (json) {
           return { ok: res.ok, status: res.status, json: json };
@@ -202,10 +212,15 @@
             + 'Please try again, or email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
         }
       }).catch(function () {
-        show('error', '<strong>Network error — your message was not sent.</strong> '
-          + 'Please check your connection and try again, or email '
-          + '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+        show('error', timedOut
+          ? '<strong>The form did not get an answer in time — your message was not sent.</strong> '
+            + 'Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> instead; '
+            + 'it reaches the same inbox.'
+          : '<strong>Network error — your message was not sent.</strong> '
+            + 'Please check your connection and try again, or email '
+            + '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
       }).then(function () {
+        clearTimeout(timer);
         if (submit) {
           submit.disabled = false;
           submit.textContent = submit.dataset.label || 'Send enquiry';
@@ -265,7 +280,7 @@
       }[verdict];
       var action = {
         hot: 'Immediate: reply within 1 business hour, propose two meeting times, log the lead as a qualified opportunity.',
-        warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) with an offer to book a call.',
+        warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) offering a call.',
         cold: 'Next step: add to the low-frequency nurture list and skip the sales notification entirely.'
       }[verdict];
 

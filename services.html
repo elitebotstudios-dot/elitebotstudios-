@@ -27,10 +27,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dd9eaed5" />
   <link rel="manifest" href="/site.webmanifest?v=a07d5040" />
   <meta name="theme-color" content="#0B0B0C" />
-  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R1" />
+  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R2" />
 
-  <link rel="preload" href="/assets/site.css?v=6618690d" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=6618690d" />
+  <link rel="preload" href="/assets/site.css?v=64a4dbbc" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=64a4dbbc" />
   
   <script type="application/ld+json">
 {
@@ -60,7 +60,7 @@
       "position": 2,
       "name": "Business workflow automation",
       "serviceType": "Business workflow automation",
-      "description": "The process is mapped end to end, then rebuilt in n8n or Make with explicit branches, retries, and a named person notified when something needs a human.",
+      "description": "The process is mapped step by step, then rebuilt in n8n or Make with explicit branches, retries, and a named person notified when something needs a human.",
       "provider": {
         "@id": "https://elitebotstudios.me/#organization"
       },
@@ -184,6 +184,53 @@
           <h3>Integrations</h3>
           <ul class="chips"><li>OpenAI or Anthropic API</li><li>n8n</li><li>HubSpot</li><li>Google Drive</li><li>Notion</li><li>Slack</li><li>Internal APIs</li></ul>
           
+          <figure class="figure" style="margin-top:28px">
+            <div class="figure-head"><span class="figure-title">One agent run</span><span class="figure-note">fig. 02</span></div>
+            
+<svg viewBox="0 0 400 176" role="img" aria-label="One agent run, from job definition to a logged outcome">
+  <desc>The job and its permitted sources are defined first. The agent retrieves from those sources, drafts or
+  decides, and acts only within the limits set at the start. Anything above its confidence threshold is held for a
+  person to approve before it acts. Every run is logged with the sources it used and whether a person approved it.</desc>
+  <defs>
+    <marker id="aar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C9A227"/>
+    </marker>
+    <marker id="aarDim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5F5B53"/>
+    </marker>
+  </defs>
+
+  <g fill="#121213" stroke="#3A3A40">
+    <rect x="2" y="14" width="92" height="28"/>
+    <rect x="106" y="14" width="88" height="28"/>
+    <rect x="206" y="14" width="88" height="28"/>
+    <rect x="306" y="14" width="92" height="28"/>
+  </g>
+  <g fill="#F2EFE8" font-family="ui-monospace, Menlo, monospace" font-size="9.5">
+    <text x="12" y="32">job + sources</text>
+    <text x="116" y="32">retrieve</text>
+    <text x="216" y="32">draft, decide</text>
+    <text x="316" y="32">act in limits</text>
+  </g>
+  <g stroke="#C9A227" stroke-width="1">
+    <line x1="94" y1="28" x2="102" y2="28" marker-end="url(#aar)"/>
+    <line x1="194" y1="28" x2="202" y2="28" marker-end="url(#aar)"/>
+    <line x1="294" y1="28" x2="302" y2="28" marker-end="url(#aar)"/>
+  </g>
+
+  <path d="M250 42 V70" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#aarDim)"/>
+  <rect x="206" y="70" width="152" height="26" fill="#0E0E10" stroke="#3A3A40"/>
+  <text x="218" y="87" fill="#A8A39A" font-family="ui-monospace, Menlo, monospace" font-size="9.5">held for a person</text>
+  <path d="M358 83 H376 V44" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#aarDim)"/>
+  <text x="256" y="112" fill="#8E8A81" font-family="Georgia, serif" font-style="italic" font-size="9.5">above its threshold it stops and asks</text>
+
+  <line x1="0" y1="130" x2="400" y2="130" stroke="#26262B"/>
+  <text x="0" y="150" fill="#8E8A81" font-family="ui-monospace, Menlo, monospace" font-size="9">logged: input · sources used · output · who approved it</text>
+  <text x="0" y="168" fill="#C9A227" font-family="ui-monospace, Menlo, monospace" font-size="9">read-only where read-only is enough</text>
+</svg>
+
+            <figcaption>The step that matters is on the left: the job and the sources it may read are fixed before the agent runs, not chosen by it. The second is the dashed branch — above its confidence threshold it stops and asks, which is what makes it usable inside a real business.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -200,7 +247,7 @@
           <h3>The problem</h3>
           <p class="lede">A process that takes six manual steps across four apps, where step four is skipped whenever the person who owns it is away. Nobody designed it. It accumulated.</p>
           <h3>What we propose</h3>
-          <p>The process is mapped end to end, then rebuilt in n8n or Make with explicit branches, retries, and a named person notified when something needs a human.</p>
+          <p>The process is mapped step by step, then rebuilt in n8n or Make with explicit branches, retries, and a named person notified when something needs a human.</p>
           <h3>How it works</h3>
           <ul class="bullets"><li>We document the current process, including the exceptions nobody wrote down.</li><li>Every branch of the new pipeline is visible in the workflow tool, not hidden in code.</li><li>Webhooks and API calls replace the copy-paste between systems.</li><li>A failure retries, then alerts. It never stops silently.</li></ul>
           <h3>What usually changes</h3>
@@ -209,7 +256,7 @@
           <ul class="chips"><li>n8n</li><li>Make</li><li>Webhooks</li><li>REST and GraphQL APIs</li><li>Google Workspace</li><li>Slack</li><li>Airtable</li></ul>
           
           <figure class="figure" style="margin-top:28px">
-            <div class="figure-head"><span class="figure-title">The intake pipeline</span><span class="figure-note">fig. 02</span></div>
+            <div class="figure-head"><span class="figure-title">The intake pipeline</span><span class="figure-note">fig. 03</span></div>
             
 <svg viewBox="0 0 520 400" role="img" aria-label="Lead intake pipeline with its failure branches">
   <desc>A lead arrives from a form, ad or portal. It is validated, enriched, matched against existing records,
@@ -301,9 +348,9 @@
           <h3>Integrations</h3>
           <ul class="chips"><li>HubSpot</li><li>Pipedrive</li><li>Google Sheets</li><li>Gmail and Outlook</li><li>Calendly or Cal.com</li><li>Twilio</li><li>Web forms</li></ul>
           
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
-              <caption>fig. 03 — the scoring model, in full</caption>
+              <caption>fig. 04 — the scoring model, in full</caption>
               <thead><tr><th scope="col">Signal</th><th scope="col">Weight</th><th scope="col">Why it is weighted that way</th></tr></thead>
               <tbody><tr><td>Budget signal</td><td class="mono">30</td><td>Whether money has been discussed and approved. Strongest predictor of a real project.</td></tr><tr><td>Timeline</td><td class="mono">25</td><td>A date beats an interest level. "This month" and "next year" are different leads.</td></tr><tr><td>Service fit</td><td class="mono">25</td><td>Whether the request is one of the five things we build. Adjacent work gets a lower score, not a rejection.</td></tr><tr><td>Company size</td><td class="mono">12</td><td>Enough people that a saved hour per week means something, without layers of approval.</td></tr><tr><td>Source quality</td><td class="mono">8</td><td>A referral is worth more attention than a cold list. It is weighted lowest because it is the easiest signal to fake.</td></tr></tbody>
             </table>
@@ -335,9 +382,9 @@
           <h3>Integrations</h3>
           <ul class="chips"><li>Gmail and Outlook</li><li>Zendesk</li><li>Helpdesk APIs</li><li>Help-centre content</li><li>Slack</li><li>CRM records</li></ul>
           
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
-              <caption>fig. 04 — how a message is handled</caption>
+              <caption>fig. 05 — how a message is handled</caption>
               <thead><tr><th scope="col">Case</th><th scope="col">What happens</th></tr></thead>
               <tbody><tr><td>Clear and low risk</td><td>The answer exists in the documentation and the consequence of being wrong is small. Drafted, and sent if you want it sent automatically.</td></tr><tr><td>Clear but consequential</td><td>The answer is known, but the decision has money or a contract attached. Drafted, held for a person to approve.</td></tr><tr><td>Ambiguous</td><td>Two documents disagree, or the question needs account context. Escalated immediately with both sources attached.</td></tr><tr><td>Outside the scope</td><td>Not a support question, or not something we can answer. Routed to the right queue instead of being guessed at.</td></tr></tbody>
             </table>
@@ -366,9 +413,9 @@
           <h3>Integrations</h3>
           <ul class="chips"><li>HubSpot</li><li>Google Sheets</li><li>Gmail</li><li>Airtable</li><li>Stripe</li><li>Xero and QuickBooks</li><li>Custom APIs</li></ul>
           
-          <div class="table-wrap" style="margin-top:26px">
+          <div class="table-wrap" tabindex="0" style="margin-top:26px">
             <table class="spec">
-              <caption>fig. 05 — who owns which record</caption>
+              <caption>fig. 06 — who owns which record</caption>
               <thead><tr><th scope="col">Record</th><th scope="col">Owns</th><th scope="col">Why</th></tr></thead>
               <tbody><tr><td>Enquiries</td><td>Lead · company · deal</td><td>The CRM. Nothing else is allowed to be the source of truth for a person or an opportunity.</td></tr><tr><td>Money</td><td>Invoice · payment</td><td>Accounting, usually Xero or QuickBooks. The CRM records the value, not the invoice.</td></tr><tr><td>Work in progress</td><td>Task · ticket</td><td>The project or helpdesk tool. Completion is never tracked in a sheet.</td></tr><tr><td>Reporting</td><td>Read-only</td><td>Sheets or a dashboard, fed by the systems above and never typed into.</td></tr></tbody>
             </table>
@@ -408,7 +455,7 @@
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=73f44ce1" defer></script>
+  <script src="/assets/site.js?v=ea514cbe" defer></script>
   <script>
   /* Google Analytics 4 — measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

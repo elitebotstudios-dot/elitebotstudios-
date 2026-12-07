@@ -27,10 +27,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dd9eaed5" />
   <link rel="manifest" href="/site.webmanifest?v=a07d5040" />
   <meta name="theme-color" content="#0B0B0C" />
-  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R1" />
+  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R2" />
 
-  <link rel="preload" href="/assets/site.css?v=6618690d" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=6618690d" />
+  <link rel="preload" href="/assets/site.css?v=64a4dbbc" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=64a4dbbc" />
   
   <script type="application/ld+json">
 {
@@ -120,10 +120,15 @@
         <div class="demo" id="leadDemo">
           <div class="demo-bar">
             <h2>Working demonstration — lead qualification</h2>
-            <span class="figure-note">runs locally &middot; sends nothing</span>
+            <span class="figure-note">illustrative data &middot; rules-based, not an AI model &middot; runs locally,
+              sends nothing</span>
           </div>
           <div class="demo-grid">
             <div class="demo-inputs">
+              <p class="demo-caption" style="padding-bottom:12px;border-bottom:1px solid var(--rule)">
+                The record below is illustrative: the name, the company and every value are examples, not a real
+                enquiry. Edit any field to see the rules work.
+              </p>
               <div class="field">
                 <label for="d-name">Lead name</label>
                 <input id="d-name" type="text" name="leadName" value="Sarah Whitfield" autocomplete="off" />
@@ -202,13 +207,17 @@
           </div>
         </div>
 
-        <div class="detail-grid" style="margin-top:34px">
+        <div class="detail-grid detail-grid--content" style="margin-top:34px">
           <div class="reveal">
             <h2 style="font-size:1.35rem">What you are looking at</h2>
-            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not a language
-               model. It applies fixed weights to five inputs and returns a route and a draft. That is deliberate: a
-               qualification model people cannot inspect is a model they will not trust, and most of the value in lead
-               routing comes from consistency rather than cleverness.</p>
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not an AI
+               model. There is no language model behind it, no training data, and no request to any server: the page
+               applies five fixed weights in your browser and prints the result. That is deliberate. A qualification
+               model nobody can inspect is one nobody should act on, and most of the value in lead routing comes from
+               applying the same judgement every time rather than from cleverness.</p>
+            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">Everything you see on the right — the
+               score, the route, the drafted email — is generated from the sample record above. None of it describes a
+               real person or a real business.</p>
           </div>
           <div class="reveal"><ol class="notes"><li><strong>The five inputs.</strong> Budget, timeline, service fit, company size and source. Each is a field a salesperson already judges on a call; the model just applies the judgement the same way every time.</li><li><strong>The weights.</strong> Printed on the page and on the services page. You can disagree with them and change them — that is the point of a model whose reasoning is visible.</li><li><strong>The route.</strong> Three outcomes, not two: priority call, nurture sequence, or no sales contact at all. Being able to say "not now" without a human spending twenty minutes is worth as much as the fast routing.</li><li><strong>The reply.</strong> Drafted to match the route. The priority version asks for a specific slot; the cold version says plainly that the timing looks wrong and closes the loop politely.</li></ol></div>
         </div>
@@ -267,7 +276,7 @@
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=73f44ce1" defer></script>
+  <script src="/assets/site.js?v=ea514cbe" defer></script>
   <script>
   /* Google Analytics 4 — measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor
