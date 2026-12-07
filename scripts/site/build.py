@@ -178,6 +178,7 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <meta name="twitter:image" content="{site}{og}" />
   <meta name="twitter:image:alt" content="Elite Bot Studios — AI automation agency" />
 
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" href="{fav32}" sizes="32x32" />
   <link rel="icon" href="{fav16}" sizes="16x16" />
   <link rel="apple-touch-icon" href="{apple}" />
