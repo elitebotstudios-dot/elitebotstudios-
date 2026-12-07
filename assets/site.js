@@ -80,11 +80,11 @@
      a mouse, so it takes focus only while it actually overflows. Desktop stays
      out of the tab order, where nothing overflows. */
   function syncScrollFocus() {
-    var regions = document.querySelectorAll('.figure, .table-wrap, .demo-output pre, pre');
+    var regions = document.querySelectorAll('.figure, .fig-body, .table-wrap, .demo-output pre, pre');
     Array.prototype.forEach.call(regions, function (el) {
       /* tabindex alone is what a keyboard needs. No role is added: <figure>
          already has one, and overriding it would only confuse a screen reader. */
-      if (el.scrollWidth > el.clientWidth + 2) {
+      if (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2) {
         if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
       } else if (el.getAttribute('tabindex') === '0') {
         el.removeAttribute('tabindex');
@@ -138,6 +138,29 @@
     window.addEventListener('beforeprint', function () {
       Array.prototype.forEach.call(targets, show);
     });
+  }
+
+  /* ------------------------------------------- 3b. figures draw themselves -- */
+  /* A drawing sheet is drawn, not printed: the first figure in the first
+     section traces its own lines once. Everything else stays still, because
+     twenty animated diagrams is a slideshow, not a studio. */
+  var figures = document.querySelectorAll('.figure--draw');
+  /* Arm first: the strokes are only hidden once this script is running, so a
+     failed or blocked script leaves a fully drawn figure. */
+  Array.prototype.forEach.call(figures, function (el) {
+    if (!reduces) el.classList.add('is-armed');
+  });
+  if (figures.length && !reduces && 'IntersectionObserver' in window) {
+    var figIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-drawn');
+        figIo.unobserve(entry.target);
+      });
+    }, { threshold: 0.25 });
+    Array.prototype.forEach.call(figures, function (el) { figIo.observe(el); });
+  } else {
+    Array.prototype.forEach.call(figures, function (el) { el.classList.add('is-drawn'); });
   }
 
   /* ------------------------------------------------------------ 4. year -- */
@@ -311,7 +334,7 @@
         cold: 'Route to a long-term newsletter segment: no sales notification, review again in 90 days.'
       }[verdict];
       var action = {
-        hot: 'Immediate: reply within 1 business hour, propose two meeting times, log the lead as a qualified opportunity.',
+        hot: 'Immediate: reply within 1 business hour with the two questions that unblock a scope, and log the lead as a qualified opportunity.',
         warm: 'Next step: automated 3-touch follow-up (day 0, day 3, day 10) inviting a reply with the details.',
         cold: 'Next step: add to the low-frequency nurture list and skip the sales notification entirely.'
       }[verdict];
@@ -362,5 +385,8 @@
     demo.addEventListener('input', score);
     demo.addEventListener('change', score);
     score();
+    /* The drafted reply grows after the score is written, so the scrollable
+       region is re-measured once it has content. */
+    syncScrollFocus();
   }
 }());

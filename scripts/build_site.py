@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'site'))
 
 import pages_agency as P  # noqa: E402
+import pages_more as M  # noqa: E402
 from build import SITE_BUILD  # noqa: E402
 
 
@@ -21,13 +22,13 @@ def main():
     P.home()
     P.services()
     P.solutions()
-    P.work()
-    P.about()
-    P.contact()
-    P.privacy()
-    P.terms()
-    P.page_404()
-    P.offline()
+    M.work()
+    M.about()
+    M.contact()
+    M.privacy()
+    M.terms()
+    M.page_404()
+    M.offline()
     print('\nDone. Now run: python3 scripts/build_sitemap.py')
 
 

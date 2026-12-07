@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Automation work and demonstrations | Elite Bot Studios</title>
-  <meta name="description" content="A lead qualification demonstration you can test, plus written specifications for CRM management, support triage, follow-up and booking. Every status labelled." />
+  <title>Work and demonstrations | what is built, what is specified</title>
+  <meta name="description" content="One working demonstration you can use in your browser, and four written specifications for the automation systems we build most often. Each labelled for what it is." />
 <link rel="canonical" href="https://elitebotstudios.me/work.html" />
 <meta property="og:url" content="https://elitebotstudios.me/work.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
-  <meta property="og:title" content="Automation work and demonstrations | Elite Bot Studios" />
-  <meta property="og:description" content="A lead qualification demonstration you can test, plus written specifications for CRM management, support triage, follow-up and booking. Every status labelled." />
+  <meta property="og:title" content="Work and demonstrations | what is built, what is specified" />
+  <meta property="og:description" content="One working demonstration you can use in your browser, and four written specifications for the automation systems we build most often. Each labelled for what it is." />
   <meta property="og:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Elite Bot Studios | AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Automation work and demonstrations | Elite Bot Studios" />
-  <meta name="twitter:description" content="A lead qualification demonstration you can test, plus written specifications for CRM management, support triage, follow-up and booking. Every status labelled." />
+  <meta name="twitter:title" content="Work and demonstrations | what is built, what is specified" />
+  <meta name="twitter:description" content="One working demonstration you can use in your browser, and four written specifications for the automation systems we build most often. Each labelled for what it is." />
   <meta name="twitter:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta name="twitter:image:alt" content="Elite Bot Studios | AI automation agency" />
 
@@ -27,11 +27,12 @@
   <link rel="icon" href="/assets/favicon-16x16.png?v=3a582b91" sizes="16x16" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=dd9eaed5" />
   <link rel="manifest" href="/site.webmanifest?v=a07d5040" />
-  <meta name="theme-color" content="#0B0B0C" />
-  <meta name="ebs-build" content="EBS-AGENCY-2026.08.22-R2" />
+  <meta name="theme-color" content="#F2EEE4" />
+  <meta name="ebs-build" content="EBS-DRAWING-2027.08.22-R1" />
 
-  <link rel="preload" href="/assets/site.css?v=d51af533" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=d51af533" />
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/site.css?v=be4a2f98" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=be4a2f98" />
   
   <script type="application/ld+json">
 {
@@ -91,7 +92,7 @@
   <header class="nav" id="siteHeader">
     <div class="nav-inner">
       <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
-        <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="34" height="38" alt="" decoding="async" />
+        <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="30" height="34" alt="" decoding="async" />
         <span class="brand-text">Elite Bot <b>Studios</b></span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary"><a href="/services.html" class="">Services</a><a href="/solutions.html" class="">Solutions</a><a href="/work.html" class="" aria-current="page">Work</a><a href="/about.html" class="">About</a><a href="/contact.html" class="">Contact</a></nav>
@@ -106,157 +107,204 @@
 
   <main id="main">
 
-    <section class="section">
-      <div class="wrap">
-        <p class="slabel">Work <span>What exists, and what does not</span></p>
-        <div class="head head--wide">
-          <h1>One system that runs. Four that are still drawings.</h1>
-          <p>Nothing on this page is client work, because we have not published any client work yet. What follows is a
-             qualification engine that runs in your browser with its scoring weights printed on the page, and four
-             specifications for the systems we build most often. Each is labelled for what it is.</p>
+    <div class="sheet-head">
+      <p class="kicker">Work <span class="sep">·</span> what exists, and what does not</p>
+      <h1 class="display">One system that runs. Four that are still <em>drawings</em>.</h1>
+      <p class="lede">Nothing on this page is client work, because we have not published any client work yet. What
+        follows is a qualification engine that runs in your browser with its scoring weights printed on the page, and
+        four specifications for the systems we build most often. Each is labelled for what it is.</p>
+    </div>
+
+    <section class="sect">
+      <div class="rail">
+        <span class="rail-num">01 · Working demonstration</span>
+        <p class="rail-note">Illustrative data. Rules-based, not an AI model. Runs locally and sends nothing.</p>
+      </div>
+      <div>
+        <div class="sect-head">
+          <h2 class="h2">Lead qualification, with the reasoning visible.</h2>
+          <p class="lede">The record below is illustrative: the name, the company and every value are examples, not a
+            real enquiry. Edit any field to see the rules work.</p>
+        </div>
+
+        <div class="demo reveal" id="leadDemo">
+          <div class="demo-in">
+            <h3>The record</h3>
+            <div class="field">
+              <label for="leadName">Lead name</label>
+              <input id="leadName" name="leadName" type="text" value="Dana Whitfield" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="leadCompany">Company (optional)</label>
+              <input id="leadCompany" name="leadCompany" type="text" value="Northline Freight" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="budget">Budget signal</label>
+              <select id="budget" name="budget">
+                <option value="high">Discussed and approved</option>
+                <option value="mid">Exists, needs sign-off</option>
+                <option value="low">Small, price sensitive</option>
+                <option value="none">Not discussed yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="timeline">Timeline</label>
+              <select id="timeline" name="timeline">
+                <option value="month">Live this month</option>
+                <option value="quarter" selected>Next one to two months</option>
+                <option value="browsing">Researching only</option>
+                <option value="urgent">This week, something is broken</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fit">Service fit</label>
+              <select id="fit" name="fit">
+                <option value="core" selected>One of our five services</option>
+                <option value="adjacent">Related but vague</option>
+                <option value="unclear">Not clear yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="size">Company size</label>
+              <select id="size" name="size">
+                <option value="mid" selected>11 to 50 people</option>
+                <option value="large">50 or more people</option>
+                <option value="small">2 to 10 people</option>
+                <option value="solo">Solo operator</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="channel">Source</label>
+              <select id="channel" name="channel">
+                <option value="referral" selected>Referral</option>
+                <option value="search">Organic search</option>
+                <option value="social">Social or direct message</option>
+                <option value="cold">Cold outreach</option>
+              </select>
+            </div>
+          </div>
+          <div class="demo-out">
+            <h3>The decision</h3>
+            <div class="demo-score">
+              <b data-out="score">0</b><span>out of 100</span>
+              <span class="demo-verdict" data-out="verdict" data-v="warm" style="margin-left:auto"></span>
+            </div>
+            <div class="bars" data-out="bars"></div>
+            <p class="mono mono--faint" style="margin-bottom:4px">Routing decision</p>
+            <p class="demo-route" data-out="route"></p>
+            <p class="mono mono--faint" style="margin-bottom:4px">Next action</p>
+            <p class="demo-route" data-out="action"></p>
+            <p class="mono mono--faint" style="margin-bottom:6px">Drafted reply</p>
+            <pre class="demo-mail" data-out="mail"></pre>
+          </div>
+        </div>
+
+        <noscript>
+          <div class="callout" style="margin-top:20px">
+            <span class="mono">The demonstration needs JavaScript</span>
+            Nothing here runs without it. The score, the route and the drafted reply are computed in your browser, so
+            with scripts off the panel above stays empty. The written logic and the weights follow below, and the
+            specifications are further down the page.
+          </div>
+        </noscript>
+        <div class="split split--even" style="margin-top:32px">
+          <div>
+            <h3 class="h3" style="margin-bottom:12px">What you are looking at</h3>
+            <p class="body">This is a rules engine, not an AI model. There is no language model behind it, no training
+              data, and no request to any server: the page applies five fixed weights in your browser and prints the
+              result.</p>
+            <p class="body">That is deliberate. A qualification model nobody can inspect is one nobody should act on,
+              and most of the value in lead routing comes from applying the same judgement every time rather than from
+              cleverness.</p>
+            <p class="body">Everything on the right is generated from the sample record on the left. None of it
+              describes a real person or a real business.</p>
+          </div>
+          <div>
+            <p class="stack-head">Four things to notice</p>
+            <ul class="notes">
+              <li><b>The five inputs.</b> Budget, timeline, service fit, company size and source. Each is a field a
+                salesperson already judges on a first read; the model applies that judgement the same way every
+                time.</li>
+              <li><b>The weights.</b> Printed here and on the services page. You can disagree with them and change
+                them. That is the point of a model whose reasoning is visible.</li>
+              <li><b>The route.</b> Three outcomes, not two: a reply from a person, a nurture sequence, or no sales
+                contact at all. Being able to say “not now” without a human spending twenty minutes is worth as much
+                as the fast routing.</li>
+              <li><b>The reply.</b> Drafted to match the route. The priority version asks for the two details needed to
+                scope the work; the cold version says plainly that the timing looks wrong and closes the loop.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--tight">
-      <div class="wrap">
-        <div class="demo" id="leadDemo">
-          <div class="demo-bar">
-            <h2>Working demonstration: lead qualification</h2>
-            <span class="figure-note">illustrative data &middot; rules-based, not an AI model &middot; runs locally,
-              sends nothing</span>
-          </div>
-          <div class="demo-grid">
-            <div class="demo-inputs">
-              <p class="demo-caption" style="padding-bottom:12px;border-bottom:1px solid var(--rule)">
-                The record below is illustrative: the name, the company and every value are examples, not a real
-                enquiry. Edit any field to see the rules work.
-              </p>
-              <div class="field">
-                <label for="d-name">Lead name</label>
-                <input id="d-name" type="text" name="leadName" value="Sarah Whitfield" autocomplete="off" />
-              </div>
-              <div class="field">
-                <label for="d-co">Company <span class="hint">(optional)</span></label>
-                <input id="d-co" type="text" name="leadCompany" value="Northgate Property Group" autocomplete="off" />
-              </div>
-              <div class="field">
-                <label for="d-budget">Budget signal</label>
-                <select id="d-budget" name="budget">
-                  <option value="high">Discussed and approved</option>
-                  <option value="mid" selected>Exists, needs sign-off</option>
-                  <option value="low">Small, price sensitive</option>
-                  <option value="none">Not discussed yet</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="d-time">Timeline</label>
-                <select id="d-time" name="timeline">
-                  <option value="urgent">Live this month</option>
-                  <option value="month" selected>Next one to two months</option>
-                  <option value="quarter">This quarter or later</option>
-                  <option value="browsing">Researching only</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="d-fit">Service fit</label>
-                <select id="d-fit" name="fit">
-                  <option value="core" selected>One of our five services</option>
-                  <option value="adjacent">Related but vague</option>
-                  <option value="unclear">Not clear yet</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="d-size">Company size</label>
-                <select id="d-size" name="size">
-                  <option value="large">50 or more people</option>
-                  <option value="mid" selected>11 to 50 people</option>
-                  <option value="small">2 to 10 people</option>
-                  <option value="solo">Solo operator</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="d-src">Source</label>
-                <select id="d-src" name="channel">
-                  <option value="referral">Referral</option>
-                  <option value="search" selected>Organic search</option>
-                  <option value="social">Social or direct message</option>
-                  <option value="cold">Cold outreach</option>
-                </select>
-              </div>
-              <p class="demo-caption">Change anything on the left. The score, the routing decision and the drafted
-                 reply update immediately.</p>
-            </div>
-            <div class="demo-output">
-              <div class="score-row">
-                <b data-out="score">0</b>
-                <span>out of 100</span>
-                <span class="verdict" data-out="verdict" data-v="warm">&mdash;</span>
-              </div>
-              <div class="bars" data-out="bars" aria-live="polite"></div>
-              <div>
-                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Routing decision</h3>
-                <p data-out="route" style="font-size:.9rem;color:var(--ink-dim);margin:0"></p>
-              </div>
-              <div>
-                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Next action</h3>
-                <p data-out="action" style="font-size:.9rem;color:var(--ink-dim);margin:0"></p>
-              </div>
-              <div>
-                <h3 style="font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:400;margin-bottom:8px">Drafted reply</h3>
-                <div class="mail-out" data-out="mail"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="detail-grid detail-grid--content" style="margin-top:34px">
-          <div class="reveal">
-            <h2 style="font-size:1.35rem">What you are looking at</h2>
-            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">This is a rules engine, not an AI
-               model. There is no language model behind it, no training data, and no request to any server: the page
-               applies five fixed weights in your browser and prints the result. That is deliberate. A qualification
-               model nobody can inspect is one nobody should act on, and most of the value in lead routing comes from
-               applying the same judgement every time rather than from cleverness.</p>
-            <p style="color:var(--ink-dim);margin-top:12px;font-size:.94rem">Everything on the right (the
-               score, the route, the drafted email) is generated from the sample record above. None of it describes a
-               real person or a real business.</p>
-          </div>
-          <div class="reveal"><ol class="notes"><li><strong>The five inputs.</strong> Budget, timeline, service fit, company size and source. Each is a field a salesperson already judges on a call; the model just applies the judgement the same way every time.</li><li><strong>The weights.</strong> Printed on the page and on the services page. You can disagree with them and change them. That is the point of a model whose reasoning is visible.</li><li><strong>The route.</strong> Three outcomes, not two: a reply from a person, a nurture sequence, or no sales contact at all. Being able to say "not now" without a human spending twenty minutes is worth as much as the fast routing.</li><li><strong>The reply.</strong> Drafted to match the route. The priority version asks for a specific slot; the cold version says plainly that the timing looks wrong and closes the loop politely.</li></ol></div>
-        </div>
+    <section class="sect">
+      <div class="rail">
+        <span class="rail-num">02 · Specifications</span>
+        <p class="rail-note">Designed and published, not built. Written the way we would scope them for a client, so
+          the conversation starts from a document rather than a blank page.</p>
       </div>
-    </section>
-
-    <section class="section section--band">
-      <div class="wrap">
-        <p class="slabel">Specifications <span>Designed, published, not built</span></p>
-        <div class="head">
-          <h2>The other four, in full.</h2>
-          <p>Written the way we would scope them for a client. If you want one of these built, the conversation
-             starts from this document rather than a blank page.</p>
+      <div>
+        <div class="sect-head">
+          <h2 class="h2">The four systems we are most often asked for.</h2>
+          <p class="lede">If you want one of these built, the specification below is the starting document. It says
+            what the system does, and why it is not a live demonstration on a public page.</p>
         </div>
-        <div class="table-wrap reveal">
-          <table class="spec">
-            <caption>The four systems we are most often asked for</caption>
+        <div class="table-wrap">
+          <table class="spec spec--plain spec--stack">
             <thead>
-              <tr><th scope="col">System</th><th scope="col">What it does</th><th scope="col">Status</th>
-                  <th scope="col">Why it is not a live demo</th></tr>
+              <tr><th scope="col">System</th><th scope="col">What it does</th><th scope="col">Status</th><th scope="col">Why it is not a live demo</th></tr>
             </thead>
-            <tbody><tr><td>CRM lead management</td><td>Capture from any form, ad platform or portal; enrich; match duplicates; score; write to HubSpot or Sheets; notify the owner; schedule the follow-up.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Needs a CRM account and a delivery endpoint, which we do not create for a public page. The written design is the same document used to scope a client build.</td></tr><tr><td>Support triage assistant</td><td>Classify inbound email or helpdesk messages, retrieve the relevant documentation, draft a grounded reply, and escalate with sources attached when confidence drops.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>A generic bot answering invented questions would demonstrate nothing. An honest version needs your documentation and your mailbox.</td></tr><tr><td>Automated follow-up</td><td>Sequence steps with defined delays and success conditions, reply detection that stops the sequence immediately, different branches for non-opens, and suppression across every sequence.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>It sends real email, so it needs a verified sending domain and a real audience before it can be shown.</td></tr><tr><td>Appointment booking</td><td>Read calendar availability, offer two or three slots, write the booking on confirmation, send reminders with a reschedule path, and update the CRM record.</td><td class="mono" style="white-space:nowrap;color:var(--gold-soft)">Specification</td><td>Depends on a calendar account belonging to a client. We do not invent a booking link to make the demo look finished. See the note on the contact page.</td></tr></tbody>
+            <tbody>
+              <tr>
+                <th scope="row">CRM lead management</th>
+                <td data-label="What it does">Capture from any form, ad platform or portal; enrich; match duplicates; score; write to HubSpot or Sheets; notify the owner; schedule the follow-up.</td>
+                <td data-label="Status"><span class="state state--spec">Specification</span></td>
+                <td data-label="Why it is not a live demo">Needs a CRM account and a delivery endpoint, which we do not create for a public page. The written design is the same document used to scope a client build.</td>
+              </tr>
+              <tr>
+                <th scope="row">Support triage assistant</th>
+                <td data-label="What it does">Classify inbound email or helpdesk messages, retrieve the relevant documentation, draft a grounded reply, and escalate with sources attached when confidence drops.</td>
+                <td data-label="Status"><span class="state state--spec">Specification</span></td>
+                <td data-label="Why it is not a live demo">A generic bot answering invented questions would demonstrate nothing. An honest version needs your documentation and your mailbox.</td>
+              </tr>
+              <tr>
+                <th scope="row">Automated follow-up</th>
+                <td data-label="What it does">Sequence steps with defined delays and success conditions, reply detection that stops the sequence immediately, different branches for non-opens, and suppression across every sequence.</td>
+                <td data-label="Status"><span class="state state--spec">Specification</span></td>
+                <td data-label="Why it is not a live demo">It sends real email, so it needs a verified sending domain and a real audience before it can be shown.</td>
+              </tr>
+              <tr>
+                <th scope="row">Invoice reconciliation</th>
+                <td data-label="What it does">Read completed work from the project tool, raise the invoice from a template, match incoming payments, and flag anything unpaid after an agreed interval.</td>
+                <td data-label="Status"><span class="state state--spec">Specification</span></td>
+                <td data-label="Why it is not a live demo">Needs live accounting and banking data belonging to a client. A demonstration on invented numbers would prove only that arithmetic works.</td>
+              </tr></tbody>
           </table>
         </div>
+        <p class="small" style="margin-top:16px">Build stamp EBS-DRAWING-2027.08.22-R1. Every label on this page is checked against what is
+          actually implemented before a deploy.</p>
       </div>
     </section>
-    
-    <section class="cta">
-      <div class="wrap cta-inner">
-        <div class="reveal">
-          <h2>Want one of these built for your business?</h2>
-          <p>Pick the closest one, tell us how your version differs, and we will scope it from there.</p>
+
+    <section class="plate-ink close-plate">
+      <div class="sect">
+        <div class="rail">
+          <span class="rail-num">03 · Next</span>
+          <p class="rail-note">A written reply, usually within one working day. No sequence, no newsletter.</p>
         </div>
-        <div class="cta-actions reveal">
-          <a class="btn btn-gold btn-lg" href="/contact.html">Send an enquiry</a>
-          <a class="btn btn-outline btn-lg" href="mailto:contact@elitebotstudios.me">Email us directly</a>
+        <div class="close-inner">
+          <div>
+            <h2 class="display">Want one of these built for your business?</h2>
+            <p class="lede" style="margin-top:20px">Pick the closest one, tell us how your version differs, and we will scope it from there.</p>
+          </div>
+          <div>
+            <div class="cta-row">
+              <a class="btn btn--lg" href="/contact.html">Send an enquiry <span class="arw" aria-hidden="true">→</span></a>
+              <a class="btn btn--line btn--lg" href="mailto:contact@elitebotstudios.me">Email us directly</a>
+            </div>
+            <p class="mono email" style="margin-top:18px;color:var(--gold-lit)">contact@elitebotstudios.me</p>
+          </div>
         </div>
       </div>
     </section>
@@ -266,7 +314,7 @@
     <div class="foot-inner">
       <div class="foot-brand">
         <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
-          <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="30" height="34" alt="" decoding="async" loading="lazy" />
+          <img class="brand-mark" src="/assets/logo-mark.webp?v=adc77c23" width="26" height="30" alt="" decoding="async" loading="lazy" />
           <span class="brand-text">Elite Bot <b>Studios</b></span>
         </a>
         <p>An automation studio for small and mid-sized businesses: lead handling, follow-up, support replies and the data entry between the systems you already run.</p>
@@ -275,11 +323,12 @@
       <div class="foot-col"><h2>Services</h2><ul><li><a href="/services.html#agents">AI agent development</a></li><li><a href="/services.html#workflows">Workflow automation</a></li><li><a href="/services.html#leads">Lead management</a></li><li><a href="/services.html#support">AI customer support</a></li><li><a href="/services.html#integrations">CRM integrations</a></li></ul></div><div class="foot-col"><h2>Solutions</h2><ul><li><a href="/solutions.html#real-estate">Real estate</a></li><li><a href="/solutions.html#agencies">Marketing agencies</a></li><li><a href="/solutions.html#lead-generation">Lead generation</a></li><li><a href="/solutions.html#support">Customer support</a></li><li><a href="/solutions.html#operations">Small business operations</a></li></ul></div><div class="foot-col"><h2>Studio</h2><ul><li><a href="/about.html">About</a></li><li><a href="/work.html">Work and demonstrations</a></li><li><a href="mailto:contact@elitebotstudios.me">Email us</a></li><li><a href="/contact.html">Contact</a></li></ul></div>
     </div>
     <div class="foot-base">
-      <span>&copy; <span id="year">2026</span> Elite Bot Studios. Automation built to order.</span>
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios · Automation built to order</span>
+      <span>Email first · written by default</span>
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=a524df24" defer></script>
+  <script src="/assets/site.js?v=e462f1b6" defer></script>
   <script>
   /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

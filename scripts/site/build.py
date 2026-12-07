@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = str(ROOT)
 SITE = 'https://elitebotstudios.me'
-SITE_BUILD = 'EBS-AGENCY-2026.08.22-R2'
+SITE_BUILD = 'EBS-DRAWING-2027.08.22-R1'
 # The date shown on the legal pages. Kept next to the build marker so the two
 # cannot drift apart.
 SITE_UPDATED = '22 August 2026'
@@ -183,9 +183,10 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <link rel="icon" href="{fav16}" sizes="16x16" />
   <link rel="apple-touch-icon" href="{apple}" />
   <link rel="manifest" href="{manifest}" />
-  <meta name="theme-color" content="#0B0B0C" />
+  <meta name="theme-color" content="#F2EEE4" />
   <meta name="ebs-build" content="{build_id}" />
 
+  <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="{css_href}" as="style" />
   <link rel="stylesheet" href="{css_href}" />
   {extra}
@@ -201,13 +202,13 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
 
 
 def header(current):
-    """Site header: brand, primary navigation, single conversion CTA."""
+    """Site header: brand, primary navigation, one conversion route (email)."""
     return '''
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="nav" id="siteHeader">
     <div class="nav-inner">
       <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
-        <img class="brand-mark" src="{mark}" width="34" height="38" alt="" decoding="async" />
+        <img class="brand-mark" src="{mark}" width="30" height="34" alt="" decoding="async" />
         <span class="brand-text">Elite Bot <b>Studios</b></span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary">{links}</nav>
@@ -232,7 +233,7 @@ def footer():
     <div class="foot-inner">
       <div class="foot-brand">
         <a class="brand" href="/" aria-label="Elite Bot Studios, home page">
-          <img class="brand-mark" src="{mark}" width="30" height="34" alt="" decoding="async" loading="lazy" />
+          <img class="brand-mark" src="{mark}" width="26" height="30" alt="" decoding="async" loading="lazy" />
           <span class="brand-text">Elite Bot <b>Studios</b></span>
         </a>
         <p>{oneliner}</p>
@@ -241,7 +242,8 @@ def footer():
       {cols}
     </div>
     <div class="foot-base">
-      <span>&copy; <span id="year">2026</span> Elite Bot Studios. Automation built to order.</span>
+      <span>&copy; <span id="year">2026</span> Elite Bot Studios · Automation built to order</span>
+      <span>Email first · written by default</span>
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
