@@ -285,12 +285,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus
 .detail h3 { font-size: .78rem; letter-spacing: .15em; text-transform: uppercase; color: var(--faint); margin: 26px 0 10px; font-weight: 600; }
 .detail p { color: var(--muted); }
 .detail-aside { padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.detail-aside h3:first-child { margin-top: 0; }
-.detail-aside h2 {
+/* Asides are used both inside .detail sections and inside plain .section
+   wrappers, so their label headings are styled here rather than inherited. */
+.detail-aside h2, .detail-aside h3 {
   font-size: .78rem; letter-spacing: .15em; text-transform: uppercase; color: var(--faint);
-  margin: 26px 0 10px; font-weight: 600;
+  margin: 26px 0 10px; font-weight: 600; line-height: 1.4;
 }
-.detail-aside h2:first-child { margin-top: 0; }
+.detail-aside h2:first-child, .detail-aside h3:first-child { margin-top: 0; }
 .integration-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
 .integration-list li { font-size: .78rem; padding: 5px 10px; border-radius: 7px; background: rgba(255,255,255,.04); border: 1px solid var(--line-2); color: var(--muted); }
 .outcome-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
