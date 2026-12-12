@@ -99,6 +99,9 @@ def main():
                 print('  %-52s ERRORS %s' % (url, '; '.join(errs[:2])))
             else:
                 print('  %-52s ok' % url)
+        if unreachable:
+            print('\n  %d URL(s) could not be checked (the validator rate-limits by IP). '
+                  'That is not a validation result.' % unreachable)
         print('\n%s' % ('schema.org validator (live URLs): clean' if not problems else 'flagged'))
         return 1 if problems else (2 if unreachable else 0)
     pages = args or DEFAULT_PAGES
