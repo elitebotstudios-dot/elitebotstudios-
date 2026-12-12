@@ -64,9 +64,11 @@ submission counts as delivered only when the body says `stored: true`.
 connection, in the owner's account, and is fully formatted:
 
 - Name: `Elite Bot Studios | Client Inquiries`
-- ID: `11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE`
-- URL: <https://docs.google.com/spreadsheets/d/11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE/edit>
-- Owner: `elitebotstudios@gmail.com`
+- ID: the long string between `/d/` and `/edit` in the spreadsheet's own URL.
+  It is **deliberately not written in this repository**, because this repository
+  is public. Open the file from Drive when you need it, or read it from the
+  address bar.
+- Owner: the Google account that deployed the web app
 
 `setup()` therefore **adopts** it; it does not create a second one. See the
 adoption rules at the top of `Code.gs`.
@@ -138,8 +140,8 @@ needed for a public form and neither grants read access to the sheet.
 
 1. In the Apps Script editor, open **Project Settings** (the gear) and scroll to
    **Script Properties**.
-2. **Add script property**: name `SPREADSHEET_ID`, value
-   `11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE`. Save.
+2. **Add script property**: name `SPREADSHEET_ID`, value: the spreadsheet's own
+   id — the part of its URL between `/d/` and `/edit`. Save.
 3. In the editor's function dropdown choose **`setup`** and click **Run**.
 4. Google asks for authorisation: **Review permissions** → choose the account →
    **Advanced** → **Go to Elite Bot Studios — Lead Capture (unsafe)**. The
