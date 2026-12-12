@@ -434,7 +434,11 @@ def international_block():
 # --------------------------------------------------------------------------- #
 def _contact_form():
     return '''
-        <form id="contactForm" action="/api/contact" method="post" novalidate>
+        <!-- The submit path is JavaScript: assets/site.js posts to a Google Apps
+             Script web app. The action is a mailto so that, with scripting off,
+             the button still does something honest rather than posting to an
+             endpoint that is no longer there. See apps-script/README.md. -->
+        <form id="contactForm" action="mailto:%s" method="post" enctype="text/plain" novalidate>
           <div class="form-grid">
             <div class="field">
               <label for="name">Your name</label>
@@ -487,17 +491,18 @@ def _contact_form():
               newsletter, no sequence.</span>
           </div>
           <div class="form-status" id="formStatus" aria-live="polite"></div>
-          <p class="small" style="margin-top:14px">If the form does not confirm that your message was delivered, it
-            was not delivered. Email <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-deep);font-weight:600">contact@elitebotstudios.me</a>
+          <p class="small" style="margin-top:14px">If the form does not confirm that your enquiry was received, it was
+            not received: the page only says so once the enquiry is stored. Email <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-deep);font-weight:600">contact@elitebotstudios.me</a>
             instead; it reaches the same inbox.</p>
           <noscript>
             <div class="callout callout--oxide" style="margin-top:18px">
               <span class="mono">This form needs JavaScript</span>
               Please email <a href="mailto:%s">%s</a> with a short description of the process and we will reply
-              within one working day.
+              within one working day. With scripting off, this form hands the details to
+              your own mail app rather than sending anything from the page.
             </div>
           </noscript>
-        </form>''' % (EMAIL, EMAIL)
+        </form>''' % (EMAIL, EMAIL, EMAIL)
 
 
 JOURNEY = [
@@ -528,8 +533,9 @@ def contact():
     <section class="sect">
       <div class="rail">
         <span class="rail-num">01 · Write to us</span>
-        <p class="rail-note">Email is the reliable route. The form below works the same way, but delivery is not
-          switched on yet, so email is the safest option today.</p>
+        <p class="rail-note">Email is the reliable route, and always will be. The form below writes your enquiry
+          straight into the studio's own records and shows you a reference once it is stored. If it cannot confirm
+          that, it says so and keeps your answers, so email stays the fallback.</p>
       </div>
       <div class="split split--12">
         <div>
@@ -587,10 +593,13 @@ def contact():
 # Legal
 # --------------------------------------------------------------------------- #
 THIRD_PARTIES = [
-    ('Vercel', 'Hosts the site and runs the form endpoint', 'Standard request data: IP address, user agent, requested URL'),
+    ('Vercel', 'Hosts and serves this website', 'Standard request data: IP address, user agent, requested URL'),
+    ('Google Apps Script', 'Receives the enquiry form and adds it to the enquiry sheet',
+     'The fields you submit: name, business email, company, service, budget range and your description'),
+    ('Google Sheets', 'Stores enquiries in Elite Bot Studios | Client Inquiries, a private spreadsheet in our Drive',
+     'The same fields, plus a submission timestamp and an enquiry reference'),
     ('Google Analytics 4', 'Aggregate traffic measurement',
      'Page views, referrer, approximate location, cookie identifiers'),
-    ('Resend', 'Sends the enquiry email, once delivery is configured', 'The contents of the form you submitted'),
     ('Cloudflare', 'DNS and proxy for the domain', 'Standard request data'),
 ]
 
@@ -621,12 +630,17 @@ def privacy():
           collected, and there is no tracking of individual keystrokes or session recording.</p>
 
         <h2>Where a submission goes</h2>
-        <p>The form posts to a serverless function on Vercel, which validates the fields and sends the enquiry to us
-          as an email through Resend. There is no database and no CRM record: the enquiry exists only as an email in
-          our inbox.</p>
-        <p>Delivery is not configured at the moment of writing. Until it is, the function refuses the submission
-          (HTTP 503), nothing is transmitted to Resend, and nothing is stored anywhere. The page tells you so at the
-          time rather than after the fact, and asks you to email instead.</p>
+        <p>The form sends your answers to a Google Apps Script web app that belongs to our Google account. The script
+          checks them and adds one row to our client inquiries spreadsheet, which sits in our own Google Drive. The
+          name of the file is listed in the table further down. Each row holds the submission time in UTC, an enquiry reference, the fields you
+          entered, the page you sent it from, and a status column we use to track the reply.</p>
+        <p>The spreadsheet is private. It is not published, not shared by link, and there is no read endpoint on the
+          web app: the only thing a visitor can do is add a row. You cannot see anyone else's enquiry, and nobody
+          else can see yours. It is not used for marketing, and it is not connected to any CRM or mailing list.</p>
+        <p>The page tells you that an enquiry was recorded only after the script confirms that the row was written.
+          If anything fails, it says so, keeps your answers in the form, and asks you to send again or email instead.
+          A submission that is caught by the hidden bot field, or one that repeats an enquiry we already received, is
+          not stored a second time.</p>
 
         <h2>Analytics</h2>
         <p>The site uses Google Analytics 4 (measurement ID G-HLQ4G5HBMZ) for aggregate traffic figures: pages viewed,
@@ -650,18 +664,26 @@ def privacy():
         <p style="margin-top:16px">No other third party receives enquiry data. We do not sell, rent or share it, and we
           do not add you to a marketing list you did not ask for.</p>
 
-        <h2>How long enquiries are kept</h2>
-        <p>For as long as needed to answer you and, if we work together, to deliver the project. Ask us to delete an
-          enquiry and it is deleted, subject to any record we are required to keep.</p>
+        <h2>How long enquiries are kept, and how to have one deleted</h2>
+        <p>An enquiry stays in the spreadsheet for as long as needed to answer you and, if we work together, to
+          deliver the project: in practice, we clear enquiries that went no further once a year has passed. Rows hold
+          no attachments and no analytics identifiers, so deleting a row removes that enquiry completely, apart from
+          any copies in our email correspondence, which follow the same rule.</p>
+        <p>To have an enquiry deleted, email <a href="mailto:%s">%s</a> with the enquiry reference shown when you
+          submitted the form (or the email address you used if you no longer have it). We confirm when the row is
+          gone. Google, as the provider of Apps Script and Sheets, processes the data on our instructions and holds
+          it in our account; their retention of backups is outside our control and is described in Google's own
+          terms.</p>
 
         <h2>Your rights</h2>
         <p>You can ask what personal data we hold about you, ask for it to be corrected, ask for a copy, or ask for it
           to be deleted. Write to <a href="mailto:%s">%s</a> and we will answer within a reasonable time.</p>
       </div>
     </section>
-''' % (SITE_UPDATED, EMAIL, EMAIL, rows, EMAIL, EMAIL)
-    page('Privacy notice: cookies, enquiries and data | Elite Bot Studios', 'What this website collects, where an enquiry goes, which third '
-         'parties receive data, and how to ask for it to be deleted.', '/privacy.html', body)
+''' % (SITE_UPDATED, EMAIL, EMAIL, rows, EMAIL, EMAIL, EMAIL, EMAIL)
+    page('Privacy notice: cookies, enquiries and data | Elite Bot Studios',
+         'What this website collects, where an enquiry goes, which third parties receive data, '
+         'how long it is kept, and how to ask for it to be deleted.', '/privacy.html', body)
 
 
 def terms():

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Privacy notice: cookies, enquiries and data | Elite Bot Studios</title>
-  <meta name="description" content="What this website collects, where an enquiry goes, which third parties receive data, and how to ask for it to be deleted." />
+  <meta name="description" content="What this website collects, where an enquiry goes, which third parties receive data, how long it is kept, and how to ask for it to be deleted." />
 <link rel="canonical" href="https://elitebotstudios.me/privacy.html" />
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
 <meta property="og:url" content="https://elitebotstudios.me/privacy.html" />
@@ -12,14 +12,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
   <meta property="og:title" content="Privacy notice: cookies, enquiries and data | Elite Bot Studios" />
-  <meta property="og:description" content="What this website collects, where an enquiry goes, which third parties receive data, and how to ask for it to be deleted." />
+  <meta property="og:description" content="What this website collects, where an enquiry goes, which third parties receive data, how long it is kept, and how to ask for it to be deleted." />
   <meta property="og:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Elite Bot Studios | AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Privacy notice: cookies, enquiries and data | Elite Bot Studios" />
-  <meta name="twitter:description" content="What this website collects, where an enquiry goes, which third parties receive data, and how to ask for it to be deleted." />
+  <meta name="twitter:description" content="What this website collects, where an enquiry goes, which third parties receive data, how long it is kept, and how to ask for it to be deleted." />
   <meta name="twitter:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta name="twitter:image:alt" content="Elite Bot Studios | AI automation agency" />
 
@@ -387,12 +387,17 @@
           collected, and there is no tracking of individual keystrokes or session recording.</p>
 
         <h2>Where a submission goes</h2>
-        <p>The form posts to a serverless function on Vercel, which validates the fields and sends the enquiry to us
-          as an email through Resend. There is no database and no CRM record: the enquiry exists only as an email in
-          our inbox.</p>
-        <p>Delivery is not configured at the moment of writing. Until it is, the function refuses the submission
-          (HTTP 503), nothing is transmitted to Resend, and nothing is stored anywhere. The page tells you so at the
-          time rather than after the fact, and asks you to email instead.</p>
+        <p>The form sends your answers to a Google Apps Script web app that belongs to our Google account. The script
+          checks them and adds one row to our client inquiries spreadsheet, which sits in our own Google Drive. The
+          name of the file is listed in the table further down. Each row holds the submission time in UTC, an enquiry reference, the fields you
+          entered, the page you sent it from, and a status column we use to track the reply.</p>
+        <p>The spreadsheet is private. It is not published, not shared by link, and there is no read endpoint on the
+          web app: the only thing a visitor can do is add a row. You cannot see anyone else's enquiry, and nobody
+          else can see yours. It is not used for marketing, and it is not connected to any CRM or mailing list.</p>
+        <p>The page tells you that an enquiry was recorded only after the script confirms that the row was written.
+          If anything fails, it says so, keeps your answers in the form, and asks you to send again or email instead.
+          A submission that is caught by the hidden bot field, or one that repeats an enquiry we already received, is
+          not stored a second time.</p>
 
         <h2>Analytics</h2>
         <p>The site uses Google Analytics 4 (measurement ID G-HLQ4G5HBMZ) for aggregate traffic figures: pages viewed,
@@ -410,15 +415,22 @@
         <div class="table-wrap">
           <table class="spec spec--plain spec--stack">
             <thead><tr><th scope="col">Provider</th><th scope="col">What it does</th><th scope="col">What it receives</th></tr></thead>
-            <tbody><tr><th scope="row">Vercel</th><td data-label="What it does">Hosts the site and runs the form endpoint</td><td data-label="What it receives">Standard request data: IP address, user agent, requested URL</td></tr><tr><th scope="row">Google Analytics 4</th><td data-label="What it does">Aggregate traffic measurement</td><td data-label="What it receives">Page views, referrer, approximate location, cookie identifiers</td></tr><tr><th scope="row">Resend</th><td data-label="What it does">Sends the enquiry email, once delivery is configured</td><td data-label="What it receives">The contents of the form you submitted</td></tr><tr><th scope="row">Cloudflare</th><td data-label="What it does">DNS and proxy for the domain</td><td data-label="What it receives">Standard request data</td></tr></tbody>
+            <tbody><tr><th scope="row">Vercel</th><td data-label="What it does">Hosts and serves this website</td><td data-label="What it receives">Standard request data: IP address, user agent, requested URL</td></tr><tr><th scope="row">Google Apps Script</th><td data-label="What it does">Receives the enquiry form and adds it to the enquiry sheet</td><td data-label="What it receives">The fields you submit: name, business email, company, service, budget range and your description</td></tr><tr><th scope="row">Google Sheets</th><td data-label="What it does">Stores enquiries in Elite Bot Studios | Client Inquiries, a private spreadsheet in our Drive</td><td data-label="What it receives">The same fields, plus a submission timestamp and an enquiry reference</td></tr><tr><th scope="row">Google Analytics 4</th><td data-label="What it does">Aggregate traffic measurement</td><td data-label="What it receives">Page views, referrer, approximate location, cookie identifiers</td></tr><tr><th scope="row">Cloudflare</th><td data-label="What it does">DNS and proxy for the domain</td><td data-label="What it receives">Standard request data</td></tr></tbody>
           </table>
         </div>
         <p style="margin-top:16px">No other third party receives enquiry data. We do not sell, rent or share it, and we
           do not add you to a marketing list you did not ask for.</p>
 
-        <h2>How long enquiries are kept</h2>
-        <p>For as long as needed to answer you and, if we work together, to deliver the project. Ask us to delete an
-          enquiry and it is deleted, subject to any record we are required to keep.</p>
+        <h2>How long enquiries are kept, and how to have one deleted</h2>
+        <p>An enquiry stays in the spreadsheet for as long as needed to answer you and, if we work together, to
+          deliver the project: in practice, we clear enquiries that went no further once a year has passed. Rows hold
+          no attachments and no analytics identifiers, so deleting a row removes that enquiry completely, apart from
+          any copies in our email correspondence, which follow the same rule.</p>
+        <p>To have an enquiry deleted, email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> with the enquiry reference shown when you
+          submitted the form (or the email address you used if you no longer have it). We confirm when the row is
+          gone. Google, as the provider of Apps Script and Sheets, processes the data on our instructions and holds
+          it in our account; their retention of backups is outside our control and is described in Google's own
+          terms.</p>
 
         <h2>Your rights</h2>
         <p>You can ask what personal data we hold about you, ask for it to be corrected, ask for a copy, or ask for it
@@ -446,7 +458,7 @@
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=a2c23441" defer></script>
+  <script src="/assets/site.js?v=1a410f9f" defer></script>
   <script>
   /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

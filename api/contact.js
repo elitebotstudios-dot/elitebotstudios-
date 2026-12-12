@@ -1,4 +1,15 @@
 /**
+ * ARCHIVED — NOT USED BY THE WEBSITE.
+ *
+ * The contact form no longer posts here. Enquiries now go to a Google Apps
+ * Script web app and are appended to a private Google Sheet; see
+ * apps-script/README.md. This function is kept only so the retired Resend
+ * implementation remains reviewable, and it is unreferenced by every page.
+ *
+ * It cannot deliver anything as configured: with no RESEND_API_KEY it answers
+ * 503 not_configured and sends nothing. Safe to delete in a later branch.
+ *
+/**
  * Contact delivery endpoint (Vercel serverless function).
  *
  * Delivery requires two environment variables set in the Vercel project:

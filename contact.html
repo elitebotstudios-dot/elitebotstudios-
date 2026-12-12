@@ -376,13 +376,18 @@
     <section class="sect">
       <div class="rail">
         <span class="rail-num">01 · Write to us</span>
-        <p class="rail-note">Email is the reliable route. The form below works the same way, but delivery is not
-          switched on yet, so email is the safest option today.</p>
+        <p class="rail-note">Email is the reliable route, and always will be. The form below writes your enquiry
+          straight into the studio's own records and shows you a reference once it is stored. If it cannot confirm
+          that, it says so and keeps your answers, so email stays the fallback.</p>
       </div>
       <div class="split split--12">
         <div>
           
-        <form id="contactForm" action="/api/contact" method="post" novalidate>
+        <!-- The submit path is JavaScript: assets/site.js posts to a Google Apps
+             Script web app. The action is a mailto so that, with scripting off,
+             the button still does something honest rather than posting to an
+             endpoint that is no longer there. See apps-script/README.md. -->
+        <form id="contactForm" action="mailto:contact@elitebotstudios.me" method="post" enctype="text/plain" novalidate>
           <div class="form-grid">
             <div class="field">
               <label for="name">Your name</label>
@@ -435,14 +440,15 @@
               newsletter, no sequence.</span>
           </div>
           <div class="form-status" id="formStatus" aria-live="polite"></div>
-          <p class="small" style="margin-top:14px">If the form does not confirm that your message was delivered, it
-            was not delivered. Email <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-deep);font-weight:600">contact@elitebotstudios.me</a>
+          <p class="small" style="margin-top:14px">If the form does not confirm that your enquiry was received, it was
+            not received: the page only says so once the enquiry is stored. Email <a href="mailto:contact@elitebotstudios.me" style="color:var(--gold-deep);font-weight:600">contact@elitebotstudios.me</a>
             instead; it reaches the same inbox.</p>
           <noscript>
             <div class="callout callout--oxide" style="margin-top:18px">
               <span class="mono">This form needs JavaScript</span>
               Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> with a short description of the process and we will reply
-              within one working day.
+              within one working day. With scripting off, this form hands the details to
+              your own mail app rather than sending anything from the page.
             </div>
           </noscript>
         </form>
@@ -539,7 +545,7 @@
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=a2c23441" defer></script>
+  <script src="/assets/site.js?v=1a410f9f" defer></script>
   <script>
   /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

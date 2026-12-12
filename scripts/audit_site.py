@@ -16,7 +16,8 @@ accessibility. This script checks the things a browser cannot see:
   * sitemap.xml matches the set of canonical URLs
   * sw.js only precaches files that exist
   * the GA4 measurement ID survives on every page
-  * form endpoint and service slugs agree with api/contact.js
+  * the form endpoint is the Apps Script web app, its slugs agree with
+    apps-script/Code.gs, and success is only claimed on confirmed storage
 
 Usage:  python3 scripts/audit_site.py
 Exit code 1 on any failure.
@@ -36,7 +37,7 @@ REQUIRED = [
     'index.html', 'services.html', 'solutions.html', 'work.html', 'about.html',
     'contact.html', 'privacy.html', 'terms.html', '404.html',
     'offline.html', 'sitemap.xml', 'robots.txt', 'site.webmanifest', 'sw.js',
-    'vercel.json', 'api/contact.js', 'assets/site.css', 'assets/site.js',
+    'vercel.json', 'assets/site.css', 'assets/site.js',
 ]
 
 # Identity of the discontinued engineering portfolio. Any of these strings on a
@@ -259,8 +260,12 @@ def main():
         if not candidate.exists():
             err('sw.js precaches missing file: %s' % target)
 
-    # ------------------------------------------------------- form and endpoint --
-    api = (ROOT / 'api/contact.js').read_text(encoding='utf-8')
+    # ------------------------------------------------ form and its endpoint --
+    # The form submits to a Google Apps Script web app from assets/site.js. The
+    # endpoint is public and lives in one constant there; the spreadsheet id and
+    # every credential stay in Apps Script Script Properties, so they must never
+    # appear anywhere in the published site.
+    script = (ROOT / 'assets/site.js').read_text(encoding='utf-8')
     contact = pages['contact.html'][1]
 
     def select_values(html, name):
@@ -269,25 +274,63 @@ def main():
             return set()
         return set(re.findall(r'<option value="([a-z-]*)"', block[1].split('</select>', 1)[0]))
 
-    def api_list(const):
-        return set(re.findall(r"'([a-z-]*)'", api.split('const %s' % const, 1)[1].split('];', 1)[0]))
+    # The service and budget slugs the form offers must be the ones the Apps
+    # Script accepts, or a valid choice comes back as a validation error.
+    source = (ROOT / 'apps-script/Code.gs').read_text(encoding='utf-8')
+
+    def script_keys(const):
+        block = source.split('var %s = {' % const, 1)
+        if len(block) < 2:
+            return set()
+        return set(re.findall(r"'([a-z0-9-]+)':", block[1].split('};', 1)[0]))
 
     form_services = {v for v in select_values(contact, 'service') if v}
-    api_services = api_list('SERVICES')
+    form_budgets = {v for v in select_values(contact, 'budget') if v}  # '' is the optional blank option
     if not form_services:
         err('contact form has no service options')
-    if not form_services <= api_services:
-        err('contact form offers services the API rejects: %s' % ', '.join(sorted(form_services - api_services)))
-    form_budgets = select_values(contact, 'budget')  # '' is the optional blank option
-    api_budgets = api_list('BUDGETS')
-    if not form_budgets <= api_budgets:
-        err('contact form offers budgets the API rejects: %s' % ', '.join(sorted(form_budgets - api_budgets)))
-    if 'action="/api/contact"' not in contact:
-        err('contact form does not post to /api/contact')
+    script_services = script_keys('SERVICE_LABELS')
+    script_budgets = script_keys('BUDGET_LABELS')
+    if not script_services:
+        err('apps-script/Code.gs has no SERVICE_LABELS')
+    if not form_services <= script_services:
+        err('contact form offers services the Apps Script rejects: %s'
+            % ', '.join(sorted(form_services - script_services)))
+    if not form_budgets <= script_budgets:
+        err('contact form offers budgets the Apps Script rejects: %s'
+            % ', '.join(sorted(form_budgets - script_budgets)))
+    if "'' :" not in source.replace("'':", "'' :") and "'':" not in source:
+        err('apps-script/Code.gs does not allow an empty budget')
+
+    if 'LEAD_ENDPOINT' not in script:
+        err('assets/site.js has no the LEAD_ENDPOINT constant for the Apps Script web app')
     if 'name="website"' not in contact:
         err('contact form has no honeypot field')
-    if 'not_configured' not in api:
-        err('contact API no longer reports its unconfigured state honestly')
+    if 'id="formStatus"' not in contact:
+        err('contact form has no status region to report the outcome honestly')
+    if 'action="/api/contact"' in contact or '/api/contact' in script:
+        err('the retired /api/contact endpoint is still referenced by the site')
+
+    # Success may only be claimed from the body of the answer, because Apps Script
+    # returns HTTP 200 even for a rejected submission.
+    if 'stored === true' not in script:
+        err('assets/site.js does not require stored:true before claiming success')
+    if re.search(r'mode\s*:\s*[\'"]no-cors', script):
+        err('assets/site.js uses an opaque cross-origin mode; it cannot confirm storage')
+    lead_call = script.find("track('generate_lead'")
+    if lead_call < 0:
+        err('assets/site.js never fires generate_lead')
+    elif 'stored === true' not in script[max(0, lead_call - 500):lead_call]:
+        err('generate_lead is not gated on confirmed storage')
+
+    # The spreadsheet id must never be published. It is a 44-character base64-ish
+    # string in Apps Script; nothing in the site may resemble one.
+    for name, page_html in pages.items():
+        if re.search(r'docs\.google\.com/spreadsheets', page_html[1]):
+            err('%s links to a spreadsheet' % name)
+    # A Google spreadsheet id is 44 characters mixing upper case, lower case and
+    # digits. Comment rules made of dashes are not (they have neither).
+    if re.search(r'(?=[A-Za-z0-9_-]*[0-9])(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{43,}', script):
+        err('assets/site.js contains a long opaque token; spreadsheet ids stay in Script Properties')
 
     # ------------------------------------------------- authenticity checks --
     def flat(html):
@@ -371,13 +414,14 @@ def main():
         err('contact.html has no <noscript> fallback')
     if contact_flat.count('contact@elitebotstudios.me') < 2:
         err('contact.html needs a mailto fallback visible next to the form')
-    if 'was not delivered' not in contact_flat:
-        err('contact.html must say plainly when a submission was not delivered')
+    if 'not confirm that your enquiry was received' not in contact_flat:
+        err('contact.html must say plainly when a submission was not received')
 
     # Legal pages must describe the integrations that actually exist.
     legal_required = {
-        'privacy.html': ['G-HLQ4G5HBMZ', 'Vercel', 'Resend', 'Cloudflare', 'Google Analytics 4',
-                         'Last updated', '503'],
+        'privacy.html': ['G-HLQ4G5HBMZ', 'Vercel', 'Cloudflare', 'Google Analytics 4',
+                         'Google Apps Script', 'Google Sheets', 'Last updated',
+                         'Elite Bot Studios | Client Inquiries', 'deleted'],
         'terms.html': ['Last updated', 'illustrative', 'how enquiries work'],
     }
     for name, phrases in legal_required.items():

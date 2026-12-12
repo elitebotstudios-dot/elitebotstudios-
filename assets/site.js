@@ -7,7 +7,7 @@
    2. mobile navigation
    3. scroll reveal (respects prefers-reduced-motion)
    4. footer year
-   5. contact form -> POST /api/contact, with honest error states
+   5. contact form -> POST to a Google Apps Script web app (private Sheet)
    6. lead qualification demo (transparent, deterministic, local)
    ===================================================================== */
 (function () {
@@ -31,8 +31,8 @@
      "conversions" measures nothing:
 
        enquiry_click   someone chose a channel (mailto or the form page)
-       generate_lead   the form was delivered — fired ONLY when the API answers
-                       with ok:true, never on the click of a submit button
+       generate_lead   the enquiry was stored — fired ONLY when the endpoint
+                       answers ok:true and stored:true, never on a submit click
        form_failed     a submission that did not deliver, with the reason, so a
                        drop in leads can be told apart from a drop in traffic
        demo_run        the lead qualification demonstration was used on /work
@@ -215,10 +215,39 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   /* ----------------------------------------------------------- 5. contact -- */
+  /* The form posts to a Google Apps Script web app which appends one row to a
+     private spreadsheet owned by the studio.
+
+     Two things about that endpoint shape the code below and are worth stating
+     plainly:
+
+     1. Apps Script answers HTTP 200 even when it rejects a submission, so the
+        status line proves nothing. Success is read from the JSON body: the
+        enquiry counts as stored only when the body says ok:true AND stored:true.
+        Short of that, the visitor is told it did not send and keeps their text.
+
+     2. Custom request headers cannot be set on an Apps Script response and a
+        CORS preflight is not reliably answered, so this must stay a "simple
+        request": the body travels as text/plain and is JSON inside. Posting
+        application/json would trigger a preflight and fail. An opaque
+        cross-origin request is never used here either: its response cannot
+        confirm anything, and claiming success from one would be a lie.
+
+     The endpoint URL is public by design. It is not a secret and it grants no
+     read access: the script only ever writes a row, and the spreadsheet stays
+     private to the studio's account. */
+  var LEAD_ENDPOINT = ''; /* paste the /exec deployment URL here */
   var form = document.getElementById('contactForm');
   if (form) {
     var status = document.getElementById('formStatus');
     var submit = form.querySelector('button[type="submit"]');
+    /* Baseline for the server's minimum-submission-time check: the moment this
+       page finished loading. Deliberately NOT reset on the first keystroke,
+       because a password manager or browser autofill can fill the whole form
+       instantly and a person can click Send a moment later; measuring from the
+       first interaction would refuse that perfectly honest submission. */
+    var formOpenedAt = Date.now();
+
     var setStatus = function (tone, html) {
       if (!status) return;
       status.setAttribute('data-tone', tone);
@@ -234,6 +263,7 @@
       });
     };
     var markError = function (input, message) {
+      if (!input) return;
       var field = input.closest('.field');
       if (!field) return;
       field.classList.add('has-error');
@@ -241,6 +271,25 @@
       msg.className = 'field-error';
       msg.textContent = message;
       field.appendChild(msg);
+    };
+    var mailto = '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>';
+
+    /* A reference comes back from the script and is shown to the visitor, so it
+       is checked against the exact format before it goes anywhere near innerHTML. */
+    var cleanReference = function (value) {
+      return (typeof value === 'string' && /^EBS-\d{6}-[2-9A-HJ-NP-Z]{4}$/.test(value)) ? value : '';
+    };
+    var failure = function (message) {
+      setStatus('error', message + ' Your answers are still in the form, so you can send again. '
+        + 'If it keeps failing, email ' + mailto + '.');
+    };
+    var fieldMessages = {
+      name: 'Please enter your name.',
+      email: 'Please enter a valid business email address.',
+      service: 'Please choose the service you need.',
+      budget: 'Please choose a budget range from the list.',
+      message: 'Please describe the process you want automated (at least 20 characters).',
+      company: 'That company name is too long.'
     };
 
     form.addEventListener('submit', function (e) {
@@ -255,18 +304,20 @@
         service: (form.elements.service.value || '').trim(),
         budget: (form.elements.budget.value || '').trim(),
         message: (form.elements.message.value || '').trim(),
-        website: (form.elements.website.value || '').trim() /* honeypot */
+        website: (form.elements.website.value || '').trim(), /* honeypot */
+        page: window.location.pathname || '/contact.html',
+        startedAt: formOpenedAt
       };
 
+      /* Fast local feedback only. The server validates everything again and is
+         the only authority on what gets stored. */
       var problems = 0;
-      if (data.name.length < 2) { markError(form.elements.name, 'Please enter your name.'); problems++; }
+      if (data.name.length < 2) { markError(form.elements.name, fieldMessages.name); problems++; }
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email)) {
-        markError(form.elements.email, 'Please enter a valid business email address.'); problems++;
+        markError(form.elements.email, fieldMessages.email); problems++;
       }
-      if (!data.service) { markError(form.elements.service, 'Please choose the service you need.'); problems++; }
-      if (data.message.length < 20) {
-        markError(form.elements.message, 'Please describe the process you want automated (at least 20 characters).'); problems++;
-      }
+      if (!data.service) { markError(form.elements.service, fieldMessages.service); problems++; }
+      if (data.message.length < 20) { markError(form.elements.message, fieldMessages.message); problems++; }
       if (problems) {
         setStatus('error', 'Please fix the ' + problems + ' highlighted field' + (problems > 1 ? 's' : '') + ' and send again.');
         var first = form.querySelector('.has-error input, .has-error select, .has-error textarea');
@@ -274,65 +325,117 @@
         return;
       }
 
+      /* No endpoint configured means nothing is transmitted at all. Say so;
+         never show a success message for a form that cannot send. */
+      if (!LEAD_ENDPOINT) {
+        track('form_failed', { reason: 'endpoint_not_configured', form_id: 'contact_form' });
+        setStatus('warn', '<strong>The enquiry form is not connected on this deployment yet.</strong> '
+          + 'Nothing was sent. Please email ' + mailto + ' directly and we will reply there.');
+        return;
+      }
+
       if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = 'Sending…'; }
 
-      /* A request that never answers is a failure, not a wait. After 20s the
-         visitor is told plainly and given the email address. */
+      /* A request that never answers is a failure, not a wait. */
       var controller = ('AbortController' in window) ? new AbortController() : null;
       var timedOut = false;
       var timer = setTimeout(function () {
         timedOut = true;
         if (controller) controller.abort();
-      }, 20000);
+      }, 25000);
 
-      fetch(form.getAttribute('action'), {
+      fetch(LEAD_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        /* text/plain keeps this a CORS "simple request": application/json would
+           add a preflight that Apps Script does not answer. */
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(data),
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
         signal: controller ? controller.signal : undefined
       }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (json) {
-          return { ok: res.ok, status: res.status, json: json };
+        /* The status line is advisory. Apps Script returns 200 for a rejected
+           submission, and an error page would not be JSON at all. */
+        return res.text().then(function (text) {
+          var json = null;
+          try { json = JSON.parse(text); } catch (err) { json = null; }
+          return { status: res.status, json: json };
         });
       }).then(function (out) {
-        if (!(out.ok && out.json && out.json.ok)) {
-          track('form_failed', {
-            reason: out.status === 503 ? 'endpoint_not_configured' : (out.json && out.json.error) || ('http_' + out.status),
-            status_code: out.status
-          });
-        }
-        if (out.ok && out.json && out.json.ok) {
-          /* The server has already accepted the message and handed it to the
-             mail provider at this point. A submit click proves nothing; this
-             line only runs when the API says the enquiry was delivered. */
+        var body = out.json || {};
+        var reference = cleanReference(body.reference);
+
+        if (body.ok === true && body.stored === true) {
+          /* The row exists in the spreadsheet. Only now is it a lead. */
           track('generate_lead', {
-            service: data.service || 'unspecified',
+            service: data.service,
             budget: data.budget || 'unspecified',
             has_company: data.company ? 'yes' : 'no',
-            delivery: 'accepted_by_provider',
+            delivery: 'stored_in_google_sheets',
+            inquiry_ref: reference || 'unknown',
             form_id: 'contact_form'
           });
           form.reset();
-          setStatus('ok', '<strong>Enquiry received.</strong> We reply to business enquiries within one working day. '
-            + 'If it is urgent, email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
-        } else if (out.status === 503) {
-          setStatus('warn', '<strong>The enquiry form is not connected on this deployment yet.</strong> '
-            + 'Nothing was sent. Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> directly '
-            + 'and we will respond to your message there.');
-        } else {
-          setStatus('error', '<strong>That did not send.</strong> '
-            + (out.json && out.json.error ? 'The server said: ' + out.json.error + '. ' : '')
-            + 'Please try again, or email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+          setStatus('ok', '<strong>Enquiry received' + (reference ? ' — reference ' + reference : '') + '.</strong> '
+            + 'It is logged with the studio and we reply to business enquiries within one working day. '
+            + (reference ? 'Quote that reference if you write to us about it. ' : '')
+            + 'Urgent? Email ' + mailto + '.');
+          return;
         }
+
+        if (body.ok === true && body.duplicate === true) {
+          /* Already stored by an earlier submission of the same enquiry. It is
+             not a new lead, so no conversion event is fired. */
+          form.reset();
+          setStatus('ok', '<strong>We already have this enquiry.</strong> '
+            + 'The same message reached us a moment ago'
+            + (reference ? ', logged as ' + reference : '')
+            + ', so there is no need to send it twice. We will reply within one working day.');
+          return;
+        }
+
+        var reason = (body.error || 'http_' + out.status);
+        track('form_failed', { reason: reason, status_code: out.status, form_id: 'contact_form' });
+
+        if (body.error === 'validation' && body.fields) {
+          var shown = 0;
+          Object.keys(body.fields).forEach(function (key) {
+            markError(form.elements[key], fieldMessages[key] || 'Please check this field.');
+            shown++;
+          });
+          if (shown) {
+            setStatus('error', 'The server could not accept that. Please fix the highlighted field'
+              + (shown > 1 ? 's' : '') + ' and send again. Your answers are still here.');
+            var firstBad = form.querySelector('.has-error input, .has-error select, .has-error textarea');
+            if (firstBad) firstBad.focus();
+          } else {
+            failure('<strong>That did not send.</strong>');
+          }
+          return;
+        }
+        if (body.error === 'throttled') {
+          failure('<strong>That is several enquiries from this address in the last hour, so this one was not logged.</strong>');
+          return;
+        }
+        if (body.error === 'busy') {
+          failure('<strong>The enquiry form is briefly busy, so this was not logged.</strong> Please send again in a minute.');
+          return;
+        }
+        if (body.error === 'too_fast') {
+          failure('<strong>That submission arrived faster than a person could type it, so it was not logged.</strong>');
+          return;
+        }
+        /* Everything else — storage_failed, invalid_body, an HTML error page —
+           gets one honest sentence. Internal codes are for the log, not the page. */
+        failure('<strong>That did not send.</strong>');
       }).catch(function () {
-        track('form_failed', { reason: timedOut ? 'timeout' : 'network_error' });
+        track('form_failed', { reason: timedOut ? 'timeout' : 'network_error', form_id: 'contact_form' });
         setStatus('error', timedOut
-          ? '<strong>The form did not get an answer in time, so your message was not sent.</strong> '
-            + 'Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> instead; '
-            + 'it reaches the same inbox.'
-          : '<strong>Network error. Your message was not sent.</strong> '
-            + 'Please check your connection and try again, or email '
-            + '<a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
+          ? '<strong>The form did not get an answer in time, so your enquiry was not logged.</strong> '
+            + 'Your answers are still here. Please email ' + mailto + ' instead; it reaches the same inbox.'
+          : '<strong>Network error, so your enquiry was not logged.</strong> '
+            + 'Your answers are still here. Check your connection and send again, or email ' + mailto + '.');
       }).then(function () {
         clearTimeout(timer);
         if (submit) {
@@ -345,7 +448,6 @@
       });
     });
   }
-
   /* --------------------------------------------- 6. lead qualification demo -- */
   /* IMPORTANT: this is a deterministic rules engine, not a language model.
      It is published as a demonstration of the decision logic we implement in a

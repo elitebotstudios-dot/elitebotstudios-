@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 /**
+ * ARCHIVED. These tests cover api/contact.js, the Resend-based delivery
+ * endpoint that the site no longer posts to. The file is kept, unmerged into
+ * production and unreferenced by the website, so that the retired implementation
+ * stays verifiable rather than becoming a mystery. The live path is
+ * tests/apps-script.test.js and tests/browser/contact-form-sheets.browser.js.
+ *
  * Tests for api/contact.js, run with plain node — no framework, no network.
  *
  *   node tests/contact-endpoint.test.js
@@ -12,7 +18,7 @@
 
 const path = require('path');
 
-const handler = require(path.join(__dirname, '..', 'api', 'contact.js'));
+const handler = require(path.join(__dirname, '..', '..', 'api', 'contact.js'));
 
 let passed = 0;
 const failures = [];
