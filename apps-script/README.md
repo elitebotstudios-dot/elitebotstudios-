@@ -43,7 +43,11 @@ the Apps Script editor, and it lives in your own Google account.
    written twice.
 10. Appends exactly one row, with a UTC timestamp and a reference like
     `EBS-260822-7K2Q`, and answers
-    `{"ok":true,"stored":true,"reference":"EBS-…","receivedAt":"…"}`.
+    `{"ok":true,"stored":true,"reference":"EBS-…","receivedAt":"…"}`. The
+    timestamp is a real Date value, and `yyyy-mm-dd hh:mm:ss` is applied to that
+    cell as the row is written, so every new row reads the same way regardless of
+    the spreadsheet's locale. A formatting failure is logged and swallowed: the
+    enquiry is already stored, so it must not be reported as an error.
 
 Every failure answers `{"ok":false,"stored":false,"error":"<code>"}` where code
 is one of `invalid_body`, `validation`, `too_fast`, `throttled`, `busy`,
@@ -211,6 +215,41 @@ would not be a secret for one second, which is why nothing here depends on one.
 
 If step 3 fails: see §7.
 
+### Step 7 — pushing a code change without breaking the website
+
+The `/exec` URL belongs to a *deployment*, not to a version of the code. Editing
+`Code.gs` and saving changes nothing for visitors until a new **version** is
+attached to that same deployment. Do it this way and the URL the website already
+holds keeps working:
+
+1. Open the project at <https://script.google.com>, paste the new `Code.gs` over
+   the old contents (Ctrl+A, then paste), and press **Save** (⌘S / Ctrl+S).
+2. **Deploy → Manage deployments**.
+3. Find the deployment whose URL ends in `/exec` — the one in `assets/site.js`.
+   Click the **pencil** (Edit) on that row.
+4. In **Version**, choose **New version** from the dropdown. Do not type a
+   version number; the dropdown is the list.
+5. Give it a description that matches the code, e.g. `v2026-08-22.2 — timestamp
+   format on append`.
+6. Leave **Execute as** and **Who has access** exactly as they are, and click
+   **Deploy**. The `/exec` URL above the form does not change, and the website
+   needs no edit and no redeploy.
+7. Allow up to a minute for propagation, then check:
+   ```
+   curl -L <the /exec URL>
+   ```
+   The JSON `version` field is the proof. `VERSION` in `Code.gs` is bumped on
+   every change for exactly this reason, so `2026-08-22.2` means the new code is
+   live and `2026-08-22.1` means it is not yet.
+
+**Do not use Deploy → New deployment** for an update. That creates a second
+deployment with a *different* `/exec` URL, and the website would keep posting to
+the old code. If a second deployment is ever created by mistake, delete it from
+**Manage deployments** after confirming which URL the site uses.
+
+Rolling back is the same screen: edit the deployment, pick the previous version
+from the dropdown, deploy. Again, the URL stays put.
+
 ---
 
 ## 4. Limits you should know about
@@ -305,7 +344,7 @@ list.
 | "That did not send", log says `spreadsheet_not_configured` | `setup()` has not run, or the property was deleted | Re-run `setup()` |
 | Log says `worksheet_missing` | Someone renamed the `Inquiries` tab | Rename it back, or set `SHEET_NAME` in `Code.gs` |
 | `setup()` says "No spreadsheet found" | The `SPREADSHEET_ID` script property is missing | Add it (step 3) — do not let it create a second sheet |
-| Column A shows `12/12/2026 13:23:50` instead of the ISO pattern | A row appended by `appendRow` can arrive with the sheet's default date format, even inside a pre-formatted range | Add `sheet.getRange(sheet.getLastRow(), 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');` after `sheet.appendRow(row)` in `Code.gs`, or re-apply the format by hand |
+| Column A shows `12/12/2026 13:23:50` instead of the ISO pattern | The deployment is running an older version, from before the row was formatted on write | Push a new version (step 6) |
 | Log says `You do not have permission…` | The deploying account cannot open the sheet (wrong account, or the sheet was moved to another account's Drive) | Re-run `setup()` while signed in as the owner |
 | Every submission says "briefly busy" | Lock contention, or the global ceiling was hit | Check the log; raise `THROTTLE.globalPerHour` if it is genuine traffic |
 | Browser console shows a CORS error | The deployment is not "Anyone", or the URL is not the `/exec` one | Redeploy with the right access setting, re-copy the URL |

@@ -76,6 +76,7 @@ function makeSheet(existingRows) {
  * @param {Array}   [options.existingRows]    rows already in the sheet (col A..K)
  * @param {object}  [options.store]           {props, cache} to share between calls
  * @param {boolean} [options.driveHasSheet]   DriveApp finds the file by name
+ * @param {boolean} [options.formatThrows]    setNumberFormat fails (locked range)
  */
 function load(options) {
   const opts = options || {};
@@ -83,6 +84,18 @@ function load(options) {
     opts.store || {});
 
   const sheet = opts.sheet || makeSheet(opts.existingRows);
+
+  /* Simulate a sheet that refuses number formatting (a locked range, or a
+     permission the deploying account lacks). The write itself still succeeds,
+     which is the case the handler has to survive. */
+  if (opts.formatThrows) {
+    const realGetRange = sheet.getRange.bind(sheet);
+    sheet.getRange = function (r, c, nr, nc) {
+      const range = realGetRange(r, c, nr, nc);
+      range.setNumberFormat = function () { throw new Error('cannot set number format'); };
+      return range;
+    };
+  }
   const spreadsheet = {
     getId: () => 'sheet-id-123',
     getUrl: () => 'https://docs.google.com/spreadsheets/d/sheet-id-123/edit',
@@ -97,6 +110,7 @@ function load(options) {
   const env = {
     console: {
       log: (...a) => logs.push(a.join(' ')),
+      warn: (...a) => logs.push('WARN ' + a.join(' ')),
       error: (...a) => logs.push('ERROR ' + a.join(' ')),
     },
     SpreadsheetApp: {

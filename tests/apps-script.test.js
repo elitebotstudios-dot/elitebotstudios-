@@ -340,6 +340,38 @@ const VALID = {
   check(JSON.stringify(headers) === JSON.stringify(expected), 'the headers match the specification exactly',
     JSON.stringify(headers));
 
+  /* ---- 19. the appended row's timestamp is a real Date, formatted on write ---- */
+  env = makeEnv();
+  post(env, VALID);
+  const stamped = env.__sheet.numberFormats.filter(f => f[1] === 1);
+  /* instanceof does not survive the vm boundary, so the tag is compared instead */
+  check(Object.prototype.toString.call(env.__sheet.rows[0][0]) === '[object Date]',
+    'column A holds a real Date, not a string', Object.prototype.toString.call(env.__sheet.rows[0][0]));
+  check(stamped.some(f => f[4] === 'yyyy-mm-dd hh:mm:ss'),
+    'the ISO date format is applied to the appended row', JSON.stringify(stamped));
+  check(stamped.some(f => f[0] === 2 && f[2] === 1 && f[3] === 1),
+    'the format targets the row that was just written, not a fixed row', JSON.stringify(stamped));
+
+  /* the row number follows getLastRow(), so the third enquiry is formatted too */
+  const SECOND = Object.assign({}, VALID, {
+    message: 'A different enquiry from the same person, about a second workflow entirely.',
+  });
+  post(env, SECOND);
+  const secondRowFormats = env.__sheet.numberFormats.filter(f => f[0] === 3 && f[1] === 1);
+  check(env.__sheet.rows.length === 2, 'two enquiries, two rows', String(env.__sheet.rows.length));
+  check(secondRowFormats.some(f => f[4] === 'yyyy-mm-dd hh:mm:ss'),
+    'the second appended row is formatted at its own row number', JSON.stringify(secondRowFormats));
+
+  /* a formatting failure must never lose the lead */
+  env = makeEnv({ formatThrows: true });
+  const formatFail = post(env, VALID);
+  check(formatFail.json && formatFail.json.ok === true,
+    'a sheet that refuses formatting still stores the enquiry', JSON.stringify(formatFail.json));
+  check(env.__sheet.rows.length === 1, 'the row is written even when formatting fails',
+    String(env.__sheet.rows.length));
+  check(env.__logs.join(' ').includes('timestamp_format_not_applied'),
+    'the formatting failure is logged without any lead content', env.__logs.join(' '));
+
   /* ---- result ---- */
   console.log('\napps script: %d checks passed, %d failed', passed, failures.length);
   failures.forEach(f => console.log('  FAIL  ' + f));

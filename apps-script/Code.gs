@@ -86,6 +86,18 @@ var CONSENT_VALUE = 'implied-by-submission';
 
 var DEFAULT_STATUS = 'New';
 
+/**
+ * How column A is displayed: unambiguous, sortable, and readable in any locale.
+ *
+ * This is a display format only. The cell keeps a real Date value, so date
+ * filtering, sorting and formulas behave normally. It exists as a constant
+ * because it is applied in two places: to the whole column by setup(), and to
+ * each newly appended row (see doPost) — a row appended into a sheet still
+ * carrying Google's default format can display as 12/12/2026 rather than
+ * 2026-12-12, so the format is stamped on the row we just wrote.
+ */
+var TIMESTAMP_FORMAT = 'yyyy-mm-dd hh:mm:ss';
+
 /** A human takes at least this long to fill the form in. */
 var MIN_ELAPSED_MS = 1500;
 
@@ -118,7 +130,14 @@ var ALLOW_CREATE_IF_MISSING = false;
 var THROTTLE = { perEmailPerHour: 4, globalPerHour: 60 };
 
 var REF_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0/O/1/I
-var VERSION = '2026-08-22.1';
+/**
+ * Bumped on every change the owner deploys, so the health check can prove which
+ * version the /exec URL is actually serving.
+ *
+ *   2026-08-22.1  first deployment: validate, dedupe, append, throttle
+ *   2026-08-22.2  stamp yyyy-mm-dd hh:mm:ss onto each row as it is appended
+ */
+var VERSION = '2026-08-22.2';
 
 // ----------------------------------------------------------------- utilities --
 
@@ -392,6 +411,20 @@ function doPost(e) {
     reference = makeReference_(now);
     var row = buildRow_(form, reference, now);
     sheet.appendRow(row);
+
+    // Stamp the display format onto the row that was just written. The value
+    // stays a real Date; without this a row can inherit the spreadsheet's
+    // default date format (12/12/2026) instead of the ISO pattern set by
+    // setup(), because appendRow can bring a row in outside the pre-formatted
+    // range. Formatting is cosmetic: if it ever fails, the enquiry is still
+    // stored, so it must not turn a stored lead into an error.
+    try {
+      sheet.getRange(sheet.getLastRow(), 1, 1, 1).setNumberFormat(TIMESTAMP_FORMAT);
+    } catch (formatError) {
+      // Deliberately swallowed, and logged without any lead content.
+      console.warn('timestamp_format_not_applied');
+    }
+
     rememberFingerprint_(form);
 
     return ok_({ reference: reference, receivedAt: now.toISOString() });
@@ -498,7 +531,7 @@ function formatSheet_(sheet) {
   // Every column is plain text except the timestamp, so nothing a visitor types
   // can be interpreted as a formula, a date or a number.
   sheet.getRange(2, 1, sheet.getMaxRows() - 1, COLUMNS.length).setNumberFormat('@');
-  sheet.getRange(2, 1, sheet.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  sheet.getRange(2, 1, sheet.getMaxRows() - 1, 1).setNumberFormat(TIMESTAMP_FORMAT);
   sheet.getRange(2, 8, sheet.getMaxRows() - 1, 1).setWrap(true);
   sheet.getRange(2, 2, sheet.getMaxRows() - 1, COLUMNS.length)
     .setVerticalAlignment('top').setFontFamily('Inter').setFontSize(10);

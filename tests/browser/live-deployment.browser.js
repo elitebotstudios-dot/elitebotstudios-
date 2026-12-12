@@ -47,14 +47,24 @@ function check(ok, label, detail) {
   failures.push(label + (detail === undefined ? '' : ' — ' + String(detail).slice(0, 400)));
 }
 
-/* Deliberately synthetic, and unmistakably so in the sheet. */
+/* Deliberately synthetic, and unmistakably so in the sheet.
+   The description carries a per-run nonce because the script treats an identical
+   name + email + description as a duplicate — a fixed message would turn every
+   run after the first into a duplicate test and never exercise a fresh store.
+   Both submissions within one run share the nonce, so the duplicate check still
+   gets something to detect. */
+const RUN_NONCE = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 12);
 const TEST = {
   name: 'SYNTHETIC TEST — Elite Bot Studios',
-  email: 'synthetic.test@example.com',
+  /* A fresh address per run. The script allows four submissions per address per
+     hour, so a fixed address makes a second run in the same hour a throttle test
+     rather than a store test. Same nonce, so the duplicate check still works. */
+  email: 'synthetic.test+' + RUN_NONCE + '@example.com',
   company: 'Synthetic Test Co (delete this row)',
   service: 'lead-management',
   budget: '5k-15k',
-  message: 'Synthetic end-to-end test submitted by automation to verify the live form. Not a real enquiry; ignore and delete.',
+  message: 'Synthetic end-to-end test submitted by automation to verify the live form. ' +
+    'Not a real enquiry; ignore and delete. Run ' + RUN_NONCE + '.',
 };
 
 function serve(port, transform) {
