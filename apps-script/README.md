@@ -184,6 +184,13 @@ use them.)
 While `LEAD_ENDPOINT` is empty the form transmits nothing at all and says so
 plainly. It never fakes a success message.
 
+**Status: done.** The constant holds the live deployment URL on
+`integration/leads-google-sheets-2027`, verified end to end by a real submission
+(one synthetic row, reference echoed back by the web app). The URL itself is not
+repeated in this file: it is public, but there is no reason to keep a second copy
+of it in the repository. `scripts/audit_site.py` fails the build if the constant
+is ever blank again.
+
 The web app URL is public. That is unavoidable and harmless: it grants write-only
 access to one function, and the spreadsheet id, the sheet itself and the logs
 stay private to your account. A secret pasted into a public JavaScript file
@@ -298,6 +305,7 @@ list.
 | "That did not send", log says `spreadsheet_not_configured` | `setup()` has not run, or the property was deleted | Re-run `setup()` |
 | Log says `worksheet_missing` | Someone renamed the `Inquiries` tab | Rename it back, or set `SHEET_NAME` in `Code.gs` |
 | `setup()` says "No spreadsheet found" | The `SPREADSHEET_ID` script property is missing | Add it (step 3) — do not let it create a second sheet |
+| Column A shows `12/12/2026 13:23:50` instead of the ISO pattern | A row appended by `appendRow` can arrive with the sheet's default date format, even inside a pre-formatted range | Add `sheet.getRange(sheet.getLastRow(), 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');` after `sheet.appendRow(row)` in `Code.gs`, or re-apply the format by hand |
 | Log says `You do not have permission…` | The deploying account cannot open the sheet (wrong account, or the sheet was moved to another account's Drive) | Re-run `setup()` while signed in as the owner |
 | Every submission says "briefly busy" | Lock contention, or the global ceiling was hit | Check the log; raise `THROTTLE.globalPerHour` if it is genuine traffic |
 | Browser console shows a CORS error | The deployment is not "Anyone", or the URL is not the `/exec` one | Redeploy with the right access setting, re-copy the URL |

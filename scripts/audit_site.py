@@ -328,9 +328,16 @@ def main():
         if re.search(r'docs\.google\.com/spreadsheets', page_html[1]):
             err('%s links to a spreadsheet' % name)
     # A Google spreadsheet id is 44 characters mixing upper case, lower case and
-    # digits. Comment rules made of dashes are not (they have neither).
-    if re.search(r'(?=[A-Za-z0-9_-]*[0-9])(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{43,}', script):
+    # digits, and must never be published. An Apps Script deployment URL is the one
+    # long token that is allowed here, because the form has to know where to post
+    # and the URL grants append-only access to one function. Strip the deployment
+    # paths, then anything long that remains is a secret that leaked.
+    scrubbed = re.sub(r'script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec', '', script)
+    scrubbed = re.sub(r'script\.googleusercontent\.com[A-Za-z0-9_./-]*', '', scrubbed)
+    if re.search(r'(?=[A-Za-z0-9_-]*[0-9])(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{43,}', scrubbed):
         err('assets/site.js contains a long opaque token; spreadsheet ids stay in Script Properties')
+    if 'LEAD_ENDPOINT = \'\'' in script:
+        err('LEAD_ENDPOINT is empty, so the deployed form would transmit nothing')
 
     # ------------------------------------------------- authenticity checks --
     def flat(html):

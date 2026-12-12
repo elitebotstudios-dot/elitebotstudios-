@@ -115,6 +115,9 @@ async function fieldValues(page) {
        pushes to dataLayer, which is where the tests read events from. */
     await page.route('**://*.googletagmanager.com/**', r => r.abort());
     await page.route('**://*.google-analytics.com/**', r => r.abort());
+    /* Belt and braces: if the mock ever fails to redirect LEAD_ENDPOINT, kill the
+       request instead of letting a simulated enquiry reach the live deployment. */
+    await page.route('**://script.google.com/**', r => r.abort());
     await page.goto(server.siteUrl + '/contact.html', { waitUntil: 'load' });
     return { context, page };
   }

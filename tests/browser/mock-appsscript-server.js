@@ -195,8 +195,17 @@ function start(options) {
        this and the real site, and the only edit the owner makes in production. */
     if (url.pathname === '/assets/site.js') {
       const endpoint = scenario === 'unset' ? '' : apiOrigin + '/exec?scenario=' + scenario;
-      body = Buffer.from(String(body).replace(
-        "var LEAD_ENDPOINT = '';", "var LEAD_ENDPOINT = '" + endpoint + "';"));
+      const source = String(body);
+      const pattern = /var LEAD_ENDPOINT = '[^']*';/;
+      /* Refuse to serve a page still pointing at the real deployment. A silent
+         miss here would send test enquiries to production, which is exactly the
+         mistake this guard exists to prevent. */
+      if (!pattern.test(source)) {
+        throw new Error('site.js no longer contains a LEAD_ENDPOINT assignment; ' +
+          'the mock cannot redirect it, so the test would post to the live endpoint.');
+      }
+      body = Buffer.from(source.replace(
+        pattern, "var LEAD_ENDPOINT = '" + endpoint + "';"));
     }
 
     res.writeHead(200, {

@@ -236,7 +236,10 @@
      The endpoint URL is public by design. It is not a secret and it grants no
      read access: the script only ever writes a row, and the spreadsheet stays
      private to the studio's account. */
-  var LEAD_ENDPOINT = ''; /* paste the /exec deployment URL here */
+  /* The Apps Script web app this form posts to. Public by design: it grants
+     append-only access to one function. The spreadsheet id and every
+     credential stay in Apps Script Script Properties. */
+  var LEAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw0Vuxgh4JyZ432OP6OPMr182223RruR3Zzqt1C5UcYUQN30xB1ZZghw_7fZ8afUdjA/exec';
   var form = document.getElementById('contactForm');
   if (form) {
     var status = document.getElementById('formStatus');
