@@ -18,7 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = str(ROOT)
 SITE = 'https://elitebotstudios.me'
-SITE_BUILD = 'EBS-DRAWING-2027.08.22-R1'
+# The build marker in every page head is public: anyone can read it in the page
+# source. It must never carry an internal drawing reference or a date that has
+# not happened yet, so it is the publication date and nothing else.
+SITE_BUILD = '2026.08.22'
 # The date shown on the legal pages. Kept next to the build marker so the two
 # cannot drift apart.
 SITE_UPDATED = '22 August 2026'
