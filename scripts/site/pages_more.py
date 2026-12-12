@@ -5,8 +5,10 @@ The work page carries the one genuinely interactive system on the site. Anything
 not built is presented as a written specification, with its status in the same
 row — never as a product.
 """
+import re
+
 from build import page, EMAIL, SITE_UPDATED
-from pages_agency import cta_band, faq_block, faq_schema
+from pages_agency import FAQ_ABOUT, cta_band, faq_block, faq_node
 
 # --------------------------------------------------------------------------- #
 # Work
@@ -40,12 +42,13 @@ SPECS = [
 
 def work():
     specs = ''.join('''
-              <tr>
+              <tr id="%s">
                 <th scope="row">%s</th>
                 <td data-label="What it does">%s</td>
                 <td data-label="Status"><span class="state %s">%s</span></td>
                 <td data-label="Why it is not a live demo">%s</td>
-              </tr>''' % (name, does, 'state--spec', status, why) for name, does, status, why in SPECS)
+              </tr>''' % ('spec-' + re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-'), name, does, 'state--spec',
+                          status, why) for name, does, status, why in SPECS)
 
     body = '''
     <div class="sheet-head">
@@ -208,9 +211,9 @@ def work():
         text='Pick the closest one, tell us how your version differs, and we will scope it from there.',
         idx='03 · Next')
 
-    page('Work and demonstrations | what is built, what is specified',
-         'One working demonstration you can use in your browser, and four written specifications for the automation '
-         'systems we build most often. Each labelled for what it is.',
+    page('Work: a lead qualification demo and four specifications',
+         'One lead qualification engine you can run in your browser, with its scoring weights on the page, and four '
+         'written specifications for the systems we build most often.',
          '/work.html', body)
 
 
@@ -368,12 +371,62 @@ def about():
         </div>
       </div>
     </section>
-''' % (areas, rules, EMAIL, EMAIL) + cta_band(idx='05 · Start here')
+''' % (areas, rules, EMAIL, EMAIL) + international_block() + faq_block(
+        FAQ_ABOUT, '06', 'Questions about working together.') + cta_band(idx='07 · Start here')
 
-    page('About | how this automation studio works',
-         'Elite Bot Studios builds automation for small and mid-sized companies: agents, workflows, lead management, '
-         'support and CRM integration.',
-         '/about.html', body)
+    page('About Elite Bot Studios: an independent automation studio',
+         'Who builds the work, how an engagement runs, the four rules this studio does not bend, and how it works '
+         'across the US, UK, Australia and Germany.',
+         '/about.html', body, nodes=[faq_node(FAQ_ABOUT)])
+
+
+# --------------------------------------------------------------------------- #
+# International positioning.
+#
+# The studio sells into four countries and works from none of their cities. That
+# is stated plainly here: what an international client actually needs to know
+# (language, time zones, where data goes, how the first reply works) without a
+# claim of local presence, without a fabricated address, and without a country
+# page for every market. There is no hreflang on this site because there is one
+# language version, and inventing translated duplicates would be worse than the
+# problem it pretends to solve.
+# --------------------------------------------------------------------------- #
+def international_block():
+    return '''
+    <section class="sect" id="where-we-work">
+      <div class="rail">
+        <span class="rail-num">05 · Across borders</span>
+        <p class="rail-note">An international client deserves a straight answer about where the work happens and who
+          they are dealing with, so here it is, including the part where there is no office.</p>
+      </div>
+      <div>
+        <div class="sect-head">
+          <h2 class="h2">No offices in those countries. The work still gets done in them.</h2>
+          <p class="lede">Elite Bot Studios is a remote studio. Most of the companies we talk to are in the United
+            States, the United Kingdom, Australia and Germany, and none of them have ever needed us to have a desk
+            nearby.</p>
+        </div>
+        <dl class="svc-rows">
+          <div class="svc-row"><dt>Where the work happens</dt><dd>Remotely, in written form and inside the tools you
+            already run. There is no office to visit in any market we serve, and none is implied anywhere on this
+            site.</dd></div>
+          <div class="svc-row"><dt>Language</dt><dd>English, written. Proposals, documentation and handover notes are
+            all in the same language, and written so somebody who joins the business later can follow them.</dd></div>
+          <div class="svc-row"><dt>Time zones</dt><dd>Business enquiries are answered within one working day. Where a
+            build needs live questions and answers, overlap is arranged around your working hours rather than
+            ours.</dd></div>
+          <div class="svc-row"><dt>Data and processors</dt><dd>The systems handling this website are listed in the
+            <a href="/privacy.html">privacy notice</a>, including where they are based. Client systems stay in client
+            accounts, and access is granted to the studio and removed at handover.</dd></div>
+          <div class="svc-row"><dt>What is not claimed</dt><dd>No local presence, no regional case studies and no
+            country-specific certifications. When there is client work to publish, it will be published with the
+            client\'s agreement, and it will say where that client is.</dd></div>
+        </dl>
+        <p class="small" style="margin-top:18px">Reading this from somewhere else entirely? The process matters more
+          than the postcode. <a href="/contact.html">Describe it in an email</a> and the reply will say whether it is
+          a fit.</p>
+      </div>
+    </section>'''
 
 
 # --------------------------------------------------------------------------- #
@@ -524,9 +577,9 @@ def contact():
         secondary=('/services.html', 'Read the services'),
         idx='03 · Also useful')
 
-    page('Contact | email first, a reply within one working day',
-         'Email contact@elitebotstudios.me or use the form. Describe the process as it runs today and you will get a '
-         'written reply within one working day.',
+    page('Contact Elite Bot Studios: email first, one working day',
+         'Email contact@elitebotstudios.me or use the form. Describe the process as it runs today and you get a written '
+         'reply within one working day. No call to book.',
          '/contact.html', body)
 
 
@@ -607,7 +660,7 @@ def privacy():
       </div>
     </section>
 ''' % (SITE_UPDATED, EMAIL, EMAIL, rows, EMAIL, EMAIL)
-    page('Privacy notice | Elite Bot Studios', 'What this website collects, where an enquiry goes, which third '
+    page('Privacy notice: cookies, enquiries and data | Elite Bot Studios', 'What this website collects, where an enquiry goes, which third '
          'parties receive data, and how to ask for it to be deleted.', '/privacy.html', body)
 
 
@@ -665,7 +718,7 @@ def terms():
       </div>
     </section>
 ''' % (SITE_UPDATED, EMAIL, EMAIL, SITE_UPDATED)
-    page('Terms of use | Elite Bot Studios', 'Terms for using this website, how demonstrations and specifications '
+    page('Terms of use: demonstrations, specifications and enquiries', 'Terms for using this website, how demonstrations and specifications '
          'differ from delivered work, and how enquiries are handled.', '/terms.html', body)
 
 

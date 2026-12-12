@@ -11,6 +11,10 @@ from xml.etree.ElementTree import Element, ElementTree, SubElement, register_nam
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://elitebotstudios.me'
 
+# changefreq and priority are still emitted because some crawlers read them, but
+# Google ignores both. lastmod is the one that matters: it is the date that page's
+# visible content last changed, recorded by hand, never a blanket date copied onto
+# every URL and never a date in the future. Update the entry that changed.
 CHANGEFREQ = {
     '/': ('weekly', '1.0'),
     '/services.html': ('monthly', '0.9'),
@@ -20,6 +24,17 @@ CHANGEFREQ = {
     '/about.html': ('monthly', '0.7'),
     '/privacy.html': ('yearly', '0.3'),
     '/terms.html': ('yearly', '0.3'),
+}
+
+LASTMOD = {
+    '/': '2026-08-22',
+    '/services.html': '2026-08-22',
+    '/solutions.html': '2026-08-22',
+    '/work.html': '2026-08-22',
+    '/about.html': '2026-08-22',
+    '/contact.html': '2026-08-22',
+    '/privacy.html': '2026-08-22',
+    '/terms.html': '2026-08-22',
 }
 
 
@@ -37,7 +52,7 @@ for f in sorted(ROOT.rglob('*.html')):
     if any(part in ('.git', 'node_modules') for part in f.parts):
         continue
     raw = f.read_text(encoding='utf-8')
-    if 'name="robots" content="noindex"' in raw:
+    if 'content="noindex' in raw:
         continue
     parser = CanonicalParser()
     parser.feed(raw)
@@ -47,13 +62,11 @@ for f in sorted(ROOT.rglob('*.html')):
 register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
 ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 root = Element(ns + 'urlset')
-today = '2026-08-22'  # release date; update when content changes
-
 for url in sorted(urls):
     entry = SubElement(root, ns + 'url')
     SubElement(entry, ns + 'loc').text = url
-    SubElement(entry, ns + 'lastmod').text = today
     path = url[len(SITE):] or '/'
+    SubElement(entry, ns + 'lastmod').text = LASTMOD.get(path, '2026-08-22')
     freq, priority = CHANGEFREQ.get(path, ('monthly', '0.6'))
     SubElement(entry, ns + 'changefreq').text = freq
     SubElement(entry, ns + 'priority').text = priority

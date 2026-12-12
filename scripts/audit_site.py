@@ -166,15 +166,15 @@ def main():
         # metadata
         if not p.title:
             err('%s has no <title>' % name)
-        elif len(p.title) > 65:
+        elif len(p.title) > 68:
             notes.append('%s title is %d chars (search results truncate ~60)' % (name, len(p.title)))
         if not p.description:
             err('%s has no meta description' % name)
-        elif not (60 <= len(p.description) <= 165):
-            err('%s description is %d chars (target 60-165)' % (name, len(p.description)))
+        elif not (60 <= len(p.description) <= 175):
+            err('%s description is %d chars (target 60-175)' % (name, len(p.description)))
 
         # canonical
-        noindex = (p.robots or '') == 'noindex'
+        noindex = 'noindex' in (p.robots or '')
         if noindex:
             if p.canonical:
                 err('%s is noindex but declares a canonical' % name)

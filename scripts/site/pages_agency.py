@@ -108,14 +108,21 @@ def faq_block(items, idx='06', title='Questions worth asking before you automate
       </div>'''.format(idx=idx, title=title, rows=rows)
 
 
-def faq_schema(items):
-    import json
-    return json.dumps({
-        '@context': 'https://schema.org',
+def faq_node(items):
+    """FAQPage as a node for the page graph.
+
+    It is only ever attached to a page whose visible copy contains those exact
+    questions and answers. Google restricted FAQ rich results in 2023 to a small
+    set of authoritative sites, so no rich result is expected here; the markup is
+    kept because it states plainly, in machine-readable form, what the page
+    answers, and other engines read it.
+    """
+    return {
         '@type': 'FAQPage',
+        '@id': None,
         'mainEntity': [{'@type': 'Question', 'name': q,
-                        'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items]
-    }, indent=2)
+                        'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in items],
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -520,12 +527,113 @@ FAQ_HOME = [
 ]
 
 
+# --------------------------------------------------------------------------- #
+# AEO: the questions these pages answer
+#
+# Every answer below is a claim this site already makes elsewhere, written out
+# in the form a person actually asks it. Nothing here promises a result, a
+# timescale or a ranking: the answers describe how the work is built, what it
+# needs from the client, and where the limits are. Each block is attached to the
+# page whose visible copy it summarises, and the FAQPage node is generated from
+# the same list, so the structured data cannot drift from the text.
+# --------------------------------------------------------------------------- #
+FAQ_SERVICES = [
+    ('What does an AI automation agency actually do?',
+     'It builds the software that moves work between the systems a business already owns: taking an enquiry from a '
+     'form or an inbox into the CRM, scoring it, routing it, scheduling the follow-up, drafting a support reply from '
+     'your own documentation, and keeping two systems\' records in agreement. Elite Bot Studios does that as a fixed '
+     'scope and hands over the workflows, the documentation and the credentials at the end. What it does not do is '
+     'sell a platform subscription or a monthly service you cannot inspect.'),
+    ('What business processes can n8n automate?',
+     'n8n is a workflow tool, so the honest answer is: anything you can describe as steps with a trigger, where the '
+     'steps are deterministic. In practice that means intake pipelines (form, enrichment, deduplication, scoring, '
+     'routing), recurring reporting, document generation from templates, invoice and purchase-order matching between '
+     'accounting and a sheet, support triage, and internal approval chains. It is a poor fit for work where every '
+     'case needs judgement, for anything with a sub-second response requirement, and for a customer-facing interface '
+     'of its own. <a href="/services.html#workflows">How a workflow is built</a>.'),
+    ('How does AI lead qualification work?',
+     'Enquiries from every channel land in one intake point, are enriched with company and source data, and are '
+     'scored against criteria agreed with you before the build. The score is arithmetic over named signals, not a '
+     'model\'s opinion, and the reason for each score is written onto the record. Routing and follow-up follow the '
+     'score. We publish the five weights we use because a score nobody can inspect is a score nobody should act on; '
+     'you can <a href="/work.html">run that model in your browser</a> before talking to us.'),
+    ('What is the difference between workflow automation and an AI agent?',
+     'A workflow takes the same path every time it is given the same input: if this, then that, with explicit '
+     'branches and a defined failure path. An agent is given a job and chooses its steps, so its value is handling '
+     'cases a fixed path cannot, and its cost is that the same input may not produce the same route twice. Most '
+     'business processes want the workflow. An agent is worth it where the input is unstructured and the task is '
+     'research, drafting or classification, with a person approving anything that leaves the building.'),
+    ('How does human approval work inside an automated workflow?',
+     'Approval is a step in the workflow, not a policy in a document. Where it sits is agreed per process: before '
+     'anything is sent to a customer, or only above a value or risk threshold. The approver is named, the request '
+     'arrives where they already work, and the decision is logged against the record. If nobody approves, the action '
+     'does not happen and the item stays visibly waiting, because automation must never quietly proceed because a '
+     'person was away.'),
+    ('What do you need from us before a build starts?',
+     'Four things: the process written as it runs today, including the workarounds; access to the tools involved, in '
+     'a test account where one exists; a named person who can answer questions about the process during the build; '
+     'and a sample of real cases, including the awkward ones. The first two are the ones that stall projects, and '
+     'without access to a sandbox a build cannot start, however clear the description.'),
+    ('How is an automation project priced?',
+     'Per scope, after the process is written down and the branches are known. The proposal states what is built, '
+     'what stays manual, how failures are handled and one fixed price for that scope, so a change of scope is a '
+     'conversation rather than a surprise invoice. There is no published rate card because the scope is what decides '
+     'the work.'),
+]
+
+FAQ_SOLUTIONS = [
+    ('How can a marketing agency automate client onboarding?',
+     'Onboarding is a fixed sequence that usually lives in somebody\'s head: contract signed, access requested, '
+     'brand assets collected, accounts created, kickoff scheduled, reporting set up. Built as a workflow, the signed '
+     'contract is the trigger, the checklist becomes the workflow\'s branch logic, blocked steps notify the account '
+     'owner, and the client sees one message listing what is still outstanding rather than five separate requests. '
+     'What it will not fix is a checklist nobody agrees on, which is why writing it down is the first step. '
+     '<a href="/services.html#workflows">Workflow automation</a>.'),
+    ('What can be automated in a real estate business?',
+     'The recurring parts: enquiries from portals, adverts and email landing in one place and being routed to the '
+     'right agent, first follow-up going out within minutes whether or not anyone is free, document collection from '
+     'a buyer or tenant chased on a schedule, and the CRM agreeing with the accounting system about who has paid. '
+     'The judgement parts stay with people: pricing, negotiation and anything that commits the business. '
+     '<a href="/services.html#leads">Lead management automation</a>.'),
+    ('How do lead generation businesses automate qualification and delivery?',
+     'Enquiries are scored against criteria that predict a good customer rather than a completed form, deduplicated '
+     'on email and domain before anything is written, and routed to the buyer or the client with the reason for the '
+     'score attached. Follow-up runs on a schedule with a defined number of attempts, so the third and fourth '
+     'attempt actually happen. Disputes are easier to settle because the scoring reason and the delivery event are '
+     'both on the record. <a href="/services.html#leads">The scoring model</a>.'),
+    ('Can customer support be automated without damaging the experience?',
+     'Yes, if the automation knows what it does not know. Messages are classified, answered from your own '
+     'documentation only where the answer is unambiguous, and escalated with the full history where it is not, with '
+     'a confidence threshold agreed before launch. The failure mode to avoid is a system that guesses confidently, '
+     'which is why the threshold and the handoff are part of the scope rather than settings someone can loosen later '
+     'without telling you. <a href="/services.html#support">AI customer support</a>.'),
+]
+
+FAQ_ABOUT = [
+    ('Where do you work, and does location matter?',
+     'Elite Bot Studios works remotely with companies in the United States, United Kingdom, Australia and Germany, '
+     'and elsewhere when the work fits. There are no offices to visit in those countries and none are implied: the '
+     'work is delivered in writing and in the tools you already use, so a different time zone costs a day in '
+     'correspondence rather than a project. If overlap matters for your case, say so in the enquiry and the reply '
+     'will account for it.'),
+    ('How is access to our systems handled?',
+     'With the narrowest access that works, inside accounts you own. Read-only where read-only is enough, scoped API '
+     'credentials rather than shared passwords, and secrets held as environment variables rather than pasted into a '
+     'workflow. At handover the documentation, the workflows and the credentials are yours, and the studio\'s access '
+     'is removed, which is one of the four rules this studio does not bend.'),
+    ('What will you not do?',
+     'Four things. We will not automate a process that should be simplified or deleted instead. We will not build the '
+     'larger system when the smallest one works. We will not let a failure be invisible or noisy. And we will not '
+     'leave you dependent on us to run something you paid for. Everything else is a question of scope and price.'),
+]
+
+
 def home():
     body = render_home()
-    page('Elite Bot Studios | AI automation engineering',
-         'An automation studio for small and mid-sized companies: lead handling, follow-up, support replies and the '
-         'data entry between the systems you run.',
-         '/index.html', body, jsonld=faq_schema(FAQ_HOME), canonical='https://elitebotstudios.me/')
+    page('AI automation agency for small business | Elite Bot Studios',
+         'AI agents, workflow automation, lead management, support and CRM integrations for small and mid-sized '
+         'businesses. Email first, fixed scope, handed over in accounts you own.',
+         '/index.html', body, nodes=[faq_node(FAQ_HOME)], canonical='https://elitebotstudios.me/')
 
 
 def render_home():
@@ -562,7 +670,7 @@ def render_home():
     <section class="hero">
       <div class="hero-grid">
         <div>
-          <p class="kicker">Automation engineering <span class="sep">·</span> US / UK / AU / DE</p>
+          <p class="kicker">AI automation agency <span class="sep">·</span> US / UK / AU / DE</p>
           <h1 class="display">The work that repeats itself should not need a <em>person</em>.</h1>
           <p class="lede">We build automation for small and mid-sized companies: lead handling, follow-up, support
             replies, and the copying between your CRM, inbox and spreadsheets. We scope it, build it, test it against
@@ -736,10 +844,10 @@ def _badges(items):
 
 def services():
     body = render_services()
-    page('Services | AI agents, workflows, leads, support, CRM',
-         'Five automation services, each documented the same way: the problem, what we propose, how it is built, what '
-         'changes and the tools involved.',
-         '/services.html', body)
+    page('AI automation services: agents, n8n workflows, leads, CRM',
+         'Five AI automation services, each documented the same way: the problem, how the build works, the systems it '
+         'connects and the limits. n8n, Make, HubSpot and API work.',
+         '/services.html', body, nodes=[faq_node(FAQ_SERVICES)])
 
 
 def render_services():
@@ -779,6 +887,9 @@ def render_services():
                              'they came from instead of sounding confident. A record exists of what the agent decided, '
                              'and why.'),
             ('Tools', 'OpenAI or Anthropic API · n8n · HubSpot · Google Drive · Notion · Slack · internal APIs'),
+            ('Related', 'Used most by <a href="/solutions.html#agencies">marketing agencies</a> and '
+                        '<a href="/solutions.html#support">support teams</a> · see the '
+                        '<a href="/work.html">the working demonstration</a>'),
         ]),
         fig('One agent run', FIG_AGENT_RUN, aria='Fig. 03', w=366))
 
@@ -815,6 +926,9 @@ def render_services():
                              'result whether one person is present or ten. Errors surface when they happen, not at '
                              'month end.'),
             ('Tools', 'n8n · Make · webhooks · REST and GraphQL APIs · Google Workspace · Slack · Airtable'),
+            ('Related', 'Underpins <a href="/solutions.html#agencies">agency onboarding</a> and '
+                        '<a href="/solutions.html#operations">small business operations</a> · '
+                        '<a href="/work.html#spec-automated-follow-up">follow-up specification</a>'),
         ]))
 
     leads = '''
@@ -877,6 +991,9 @@ def render_services():
             ('What changes', 'First reply measured in minutes rather than days. Sales attention spent on the leads '
                              'that are worth it. The third and fourth follow-up actually happen.'),
             ('Tools', 'HubSpot · Pipedrive · Google Sheets · Gmail and Outlook · Twilio · web forms'),
+            ('Related', 'Written for <a href="/solutions.html#real-estate">real estate</a> and '
+                        '<a href="/solutions.html#lead-generation">lead generation</a> teams · '
+                        '<a href="/work.html#spec-crm-lead-management">CRM lead specification</a>'),
         ]))
 
     support = '''
@@ -909,6 +1026,9 @@ def render_services():
                              'day on conversations that need judgement. An increase in volume does not automatically '
                              'mean another hire.'),
             ('Tools', 'Gmail and Outlook · Zendesk · helpdesk APIs · help-centre content · Slack · CRM records'),
+            ('Related', 'Built for <a href="/solutions.html#support">support desks</a> and '
+                        '<a href="/solutions.html#operations">operations teams</a> · '
+                        '<a href="/work.html#spec-support-triage-assistant">triage specification</a>'),
         ]))
 
     integrations = '''
@@ -950,11 +1070,15 @@ def render_services():
                              'rules defined in advance. Deduplication and validation run on write, not in a monthly '
                              'cleanup.'),
             ('Tools', 'HubSpot · Google Sheets · Gmail · Airtable · Stripe · Xero and QuickBooks · custom APIs'),
+            ('Related', 'Usually scoped with <a href="/services.html#leads">lead management</a> · '
+                        '<a href="/solutions.html#real-estate">real estate</a> and '
+                        '<a href="/solutions.html#operations">operations</a> · '
+                        '<a href="/work.html#spec-invoice-reconciliation">reconciliation specification</a>'),
         ]))
 
     head = '''
     <div class="sheet-head">
-      <p class="kicker">Services <span class="sep">·</span> five, and no others</p>
+      <p class="kicker">AI automation services <span class="sep">·</span> five, and no others</p>
       <h1 class="display">What we build, and what a build actually <em>involves</em>.</h1>
       <p class="lede">Each service below is written the same way: the problem we find it solving, what we propose, how
         the automation is put together, what usually changes once it runs, and the tools involved. Where something is
@@ -983,9 +1107,11 @@ def render_services():
              'and we will tell you which service it falls under, or whether it needs one at all.',
         primary=('/contact.html', 'Describe your process'),
         secondary=('/solutions.html', 'Browse by industry'),
-        idx='06 · Next')
+        idx='08 · Next')
 
-    return head + agent + workflow + leads + support + integrations + close
+    return (head + agent + workflow + leads + support + integrations
+            + faq_block(FAQ_SERVICES, '07', 'Questions about how a build actually works.')
+            + close)
 
 
 # --------------------------------------------------------------------------- #
@@ -1058,10 +1184,10 @@ SECTORS = [
 
 def solutions():
     body = render_solutions()
-    page('Solutions by industry | Elite Bot Studios',
-         'The same five automation services seen by sector: what burns the most hours in real estate, agencies, lead '
-         'generation, support and small business operations.',
-         '/solutions.html', body)
+    page('Automation by industry: agencies, real estate, lead gen',
+         'How the five services apply to marketing agencies, real estate, lead generation and small business '
+         'operations, and the process that burns the most hours in each.',
+         '/solutions.html', body, nodes=[faq_node(FAQ_SOLUTIONS)])
 
 
 def render_solutions():
@@ -1120,7 +1246,7 @@ def render_solutions():
       %s
       <p class="limit"><b>What this does not fix</b>%s</p>
       <a class="link-arrow" href="/contact.html">Talk about this workflow <span aria-hidden="true">→</span></a>
-    </section>''' % (anchor, i + 1, name, lede, layout, limit))
+    </section>''' % (anchor.lstrip('#'), i + 1, name, lede, layout, limit))
 
     head = '''
     <div class="sheet-head">
@@ -1129,11 +1255,11 @@ def render_solutions():
         <em>does</em>.</h1>
       <p class="lede">What changes by sector is which process burns the most hours, who has to touch it, and what a
         mistake costs. Below is how the same five services look in the five kinds of business we speak to most.</p>
-    </div>''' + ''.join(blocks) + cta_band(
+    </div>''' + ''.join(blocks) + faq_block(FAQ_SOLUTIONS, '06', 'Questions by kind of business.') + cta_band(
         title='Your sector not listed?',
         text='If the work is repetitive and follows rules, the principles carry over. Describe the process and we will '
              'tell you whether we have seen it before.',
         primary=('/contact.html', 'Send an enquiry'),
         secondary=('/services.html', 'Read the services'),
-        idx='06 · Next')
+        idx='07 · Next')
     return head

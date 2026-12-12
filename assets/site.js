@@ -25,9 +25,20 @@
   };
   window.ebsTrack = track;
 
-  /* Enquiry intent. Email is the channel this site is built around, so a mailto
-     click and a click through to the enquiry form are the two things worth
-     counting. No booking or scheduling event exists any more. */
+  /* Enquiry intent.
+     ------------------------------------------------------------------------
+     Three events, and only three, because a measurement plan with twelve
+     "conversions" measures nothing:
+
+       enquiry_click   someone chose a channel (mailto or the form page)
+       generate_lead   the form was delivered — fired ONLY when the API answers
+                       with ok:true, never on the click of a submit button
+       form_failed     a submission that did not deliver, with the reason, so a
+                       drop in leads can be told apart from a drop in traffic
+       demo_run        the lead qualification demonstration was used on /work
+
+     The enquiry_click delegate stays here; the other three are fired from the
+     places that can actually prove they happened. */
   document.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('a[href^="mailto:"], a[href*="contact.html"]');
     if (!link) return;
@@ -284,11 +295,22 @@
           return { ok: res.ok, status: res.status, json: json };
         });
       }).then(function (out) {
+        if (!(out.ok && out.json && out.json.ok)) {
+          track('form_failed', {
+            reason: out.status === 503 ? 'endpoint_not_configured' : (out.json && out.json.error) || ('http_' + out.status),
+            status_code: out.status
+          });
+        }
         if (out.ok && out.json && out.json.ok) {
+          /* The server has already accepted the message and handed it to the
+             mail provider at this point. A submit click proves nothing; this
+             line only runs when the API says the enquiry was delivered. */
           track('generate_lead', {
             service: data.service || 'unspecified',
             budget: data.budget || 'unspecified',
-            has_company: data.company ? 'yes' : 'no'
+            has_company: data.company ? 'yes' : 'no',
+            delivery: 'accepted_by_provider',
+            form_id: 'contact_form'
           });
           form.reset();
           setStatus('ok', '<strong>Enquiry received.</strong> We reply to business enquiries within one working day. '
@@ -303,6 +325,7 @@
             + 'Please try again, or email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a>.');
         }
       }).catch(function () {
+        track('form_failed', { reason: timedOut ? 'timeout' : 'network_error' });
         setStatus('error', timedOut
           ? '<strong>The form did not get an answer in time, so your message was not sent.</strong> '
             + 'Please email <a href="mailto:contact@elitebotstudios.me">contact@elitebotstudios.me</a> instead; '
@@ -417,6 +440,17 @@
       }
       return total;
     };
+
+    /* One event per visit, not one per keystroke: the point of the measurement is
+       whether anybody starts using the demonstration, not how fast they type. */
+    var demoCounted = false;
+    var countDemo = function () {
+      if (demoCounted) return;
+      demoCounted = true;
+      track('demo_run', { demo: 'lead_qualification', page: '/work.html' });
+    };
+    demo.addEventListener('input', countDemo, { once: false });
+    demo.addEventListener('change', countDemo, { once: false });
 
     demo.addEventListener('input', score);
     demo.addEventListener('change', score);

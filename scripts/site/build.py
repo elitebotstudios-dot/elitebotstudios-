@@ -10,6 +10,7 @@ preserved in git at branch `archive/engineering-portfolio` and in
 `elitebotstudios-engineering-portfolio-20261107.tar.gz`; nothing was destroyed.
 """
 import hashlib
+import json
 import os
 import re
 
@@ -92,54 +93,140 @@ FOOTER_COLUMNS = [
 # Structured data. One @graph emitted by every page so the organisation reads
 # the same wherever it appears.
 # --------------------------------------------------------------------------- #
-SCHEMA_GRAPH = r'''{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://elitebotstudios.me/#organization",
-      "name": "Elite Bot Studios",
-      "url": "https://elitebotstudios.me/",
-      "email": "contact@elitebotstudios.me",
-      "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "Elite Bot Studios is an automation studio building AI agents, workflow automation, lead management, support automation and CRM integrations for small and mid-sized businesses.",
-      "areaServed": [
-        { "@type": "Country", "name": "United States" },
-        { "@type": "Country", "name": "United Kingdom" },
-        { "@type": "Country", "name": "Australia" },
-        { "@type": "Country", "name": "Germany" }
-      ],
-      "knowsAbout": [
-        "AI agent development", "workflow automation", "n8n", "Make", "lead qualification",
-        "CRM integration", "HubSpot", "customer support automation", "API integration"
-      ]
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://elitebotstudios.me/#website",
-      "url": "https://elitebotstudios.me/",
-      "name": "Elite Bot Studios",
-      "publisher": { "@id": "https://elitebotstudios.me/#organization" },
-      "inLanguage": "en"
-    },
-    {
-      "@type": "ProfessionalService",
-      "@id": "https://elitebotstudios.me/#service",
-      "name": "Elite Bot Studios",
-      "description": "AI automation agency: AI agents, business workflow automation, lead management, AI customer support and CRM integrations.",
-      "url": "https://elitebotstudios.me/",
-      "email": "contact@elitebotstudios.me",
-      "areaServed": ["US", "GB", "AU", "DE"],
-      "serviceType": [
-        "AI agent development",
-        "Business workflow automation",
-        "Lead management automation",
-        "AI customer support",
-        "CRM and business integrations"
-      ]
+# --------------------------------------------------------------------------- #
+# Structured data.
+#
+# Two rules decide what is here. Every property must be true of the visible page,
+# and nothing may imply a thing the studio cannot show: no address, no telephone
+# number, no ratings, no reviews, no employee count, no certifications. That is
+# why the graph carries Organization and Service rather than LocalBusiness or
+# ProfessionalService — both of those are local-business types, and Google asks
+# for a genuine physical location behind them. The studio works remotely and
+# publishes no address, so it does not claim one.
+#
+# The homepage used to ship FAQPage instead of this graph, because passing a
+# JSON-LD string to page() replaced the shell's schema rather than extending it.
+# Page-level nodes are now merged into one @graph instead.
+# --------------------------------------------------------------------------- #
+SERVICES = [
+    ('AI agent development', '/services.html#agents',
+     'Scoped AI agents with defined tools, decision boundaries and an escalation path to a person.'),
+    ('Business workflow automation', '/services.html#workflows',
+     'Multi-step processes between existing apps, rebuilt with explicit branches, retries, idempotency and alerting.'),
+    ('Lead management automation', '/services.html#leads',
+     'Capture, enrichment, scoring, routing and scheduled follow-up, with the scoring weights published.'),
+    ('AI customer support', '/services.html#support',
+     'Classification, documentation-grounded reply drafting, confidence thresholds and handover to a person.'),
+    ('CRM and business integrations', '/services.html#integrations',
+     'One owning system per record, deduplication, conflict rules and API work between CRM, inbox, accounting and sheets.'),
+]
+
+# Trail labels for BreadcrumbList. Home is implied, so interior pages start at
+# themselves.
+BREADCRUMB_LABELS = {
+    '/services.html': 'Services',
+    '/solutions.html': 'Solutions',
+    '/work.html': 'Work and demonstrations',
+    '/about.html': 'About',
+    '/contact.html': 'Contact',
+    '/privacy.html': 'Privacy',
+    '/terms.html': 'Terms',
+}
+
+
+def organization_node():
+    return {
+        '@type': 'Organization',
+        '@id': SITE + '/#organization',
+        'name': BRAND,
+        'url': SITE + '/',
+        'email': EMAIL,
+        'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/logo-512.png',
+                 'width': 512, 'height': 512},
+        'description': ('Elite Bot Studios is an independent automation studio. It builds AI agents, workflow '
+                        'automation, lead management, customer support automation and CRM integrations for small '
+                        'and mid-sized businesses.'),
+        'slogan': 'Automation built to order, handed over in accounts you own.',
+        'areaServed': [
+            {'@type': 'Country', 'name': 'United States'},
+            {'@type': 'Country', 'name': 'United Kingdom'},
+            {'@type': 'Country', 'name': 'Australia'},
+            {'@type': 'Country', 'name': 'Germany'},
+        ],
+        'knowsAbout': [
+            'AI agent development', 'workflow automation', 'n8n', 'Make', 'lead qualification',
+            'lead scoring', 'CRM integration', 'HubSpot', 'customer support automation',
+            'API integration', 'human in the loop approval',
+        ],
+        'contactPoint': [{
+            '@type': 'ContactPoint',
+            'contactType': 'business enquiries',
+            'email': EMAIL,
+            'availableLanguage': ['en'],
+        }],
+        'hasOfferCatalog': {
+            '@type': 'OfferCatalog',
+            'name': 'Automation services',
+            'itemListElement': [
+                {'@type': 'Offer', 'itemOffered': {'@type': 'Service', '@id': SITE + path, 'name': name}}
+                for name, path, _desc in SERVICES
+            ],
+        },
     }
-  ]
-}'''
+
+
+def website_node():
+    return {
+        '@type': 'WebSite',
+        '@id': SITE + '/#website',
+        'url': SITE + '/',
+        'name': BRAND,
+        'description': ONELINER,
+        'publisher': {'@id': SITE + '/#organization'},
+        'inLanguage': 'en',
+    }
+
+
+def service_nodes():
+    return [{
+        '@type': 'Service',
+        '@id': SITE + path,
+        'name': name,
+        'description': desc,
+        'serviceType': name,
+        'url': SITE + path,
+        'provider': {'@id': SITE + '/#organization'},
+        'areaServed': [{'@type': 'Country', 'name': n} for n in
+                       ('United States', 'United Kingdom', 'Australia', 'Germany')],
+        'audience': {'@type': 'BusinessAudience',
+                     'name': 'Small and mid-sized businesses, marketing agencies and lead generation teams'},
+    } for name, path, desc in SERVICES]
+
+
+def breadcrumb_node(path):
+    label = BREADCRUMB_LABELS.get(path)
+    if not label:
+        return None
+    return {
+        '@type': 'BreadcrumbList',
+        '@id': SITE + path + '#breadcrumb',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': label, 'item': SITE + path},
+        ],
+    }
+
+
+def schema_document(path, extra=()):
+    """One @graph per page: the shared identity, the trail, then page nodes."""
+    graph = [organization_node(), website_node()] + service_nodes()
+    crumb = breadcrumb_node(path)
+    if crumb:
+        graph.append(crumb)
+    for node in extra:
+        if node:
+            graph.append(node)
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, indent=2)
 
 
 def _nav_links(current, cls=''):
@@ -154,9 +241,15 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
          jsonld=None, canonical=None):
     """The <head> for every page. Title and description are required."""
     canon = canonical or (SITE + path)
-    canon_tag = '<link rel="canonical" href="%s" />' % canon if path not in ('/404.html', '/offline.html') else '<meta name="robots" content="noindex" />'
+    if path in ('/404.html', '/offline.html'):
+        canon_tag = '<meta name="robots" content="noindex,follow" />'
+    else:
+        # max-image-preview:large is what lets large image previews, and therefore
+        # much of the visual surface, be used in search results.
+        canon_tag = ('<link rel="canonical" href="%s" />\n'
+                     '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />' % canon)
     ogurl_tag = '<meta property="og:url" content="%s" />' % canon
-    schema = jsonld or SCHEMA_GRAPH
+    schema = jsonld or schema_document(path)
     return '''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -189,7 +282,11 @@ def head(title, desc, path, extra_head='', og_image='/assets/social-preview.png'
   <meta name="theme-color" content="#F2EEE4" />
   <meta name="ebs-build" content="{build_id}" />
 
+  <link rel="alternate" type="text/plain" href="{site}/llms.txt" title="Machine-readable site summary" />
+  <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+
   <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="{css_href}" as="style" />
   <link rel="stylesheet" href="{css_href}" />
   {extra}
@@ -281,7 +378,7 @@ def footer():
            cols=''.join(cols), js=asset('assets/site.js'))
 
 
-def page(title, desc, path, body, jsonld=None, extra_head='', canonical=None):
+def page(title, desc, path, body, jsonld=None, extra_head='', canonical=None, nodes=()):
     # <body> and </html> are explicit: the shell used to rely on the browser
     # inserting them, which also meant the header and footer sat outside any
     # marker that could protect them.
@@ -291,7 +388,8 @@ def page(title, desc, path, body, jsonld=None, extra_head='', canonical=None):
     # Cloudflare's Scrape Shield would rewrite every visible address to
     # "[email protected]" and every mailto to /cdn-cgi/l/email-protection. These two
     # HTML comments are Cloudflare's documented opt-out; harmless anywhere else.
-    shell = (head(title, desc, path, extra_head=extra_head, jsonld=jsonld, canonical=canonical)
+    schema = jsonld or schema_document(path, nodes)
+    shell = (head(title, desc, path, extra_head=extra_head, jsonld=schema, canonical=canonical)
              + '\n<body>\n<!--email_off-->'
              + header(path) + '\n  <main id="main">\n' + body + '\n  </main>\n'
              + footer() + '<!--/email_off-->\n</body>\n</html>\n')

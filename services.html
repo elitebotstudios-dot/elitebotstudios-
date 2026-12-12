@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Services | AI agents, workflows, leads, support, CRM</title>
-  <meta name="description" content="Five automation services, each documented the same way: the problem, what we propose, how it is built, what changes and the tools involved." />
+  <title>AI automation services: agents, n8n workflows, leads, CRM</title>
+  <meta name="description" content="Five AI automation services, each documented the same way: the problem, how the build works, the systems it connects and the limits. n8n, Make, HubSpot and API work." />
 <link rel="canonical" href="https://elitebotstudios.me/services.html" />
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
 <meta property="og:url" content="https://elitebotstudios.me/services.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Elite Bot Studios" />
-  <meta property="og:title" content="Services | AI agents, workflows, leads, support, CRM" />
-  <meta property="og:description" content="Five automation services, each documented the same way: the problem, what we propose, how it is built, what changes and the tools involved." />
+  <meta property="og:title" content="AI automation services: agents, n8n workflows, leads, CRM" />
+  <meta property="og:description" content="Five AI automation services, each documented the same way: the problem, how the build works, the systems it connects and the limits. n8n, Make, HubSpot and API work." />
   <meta property="og:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Elite Bot Studios | AI automation agency" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Services | AI agents, workflows, leads, support, CRM" />
-  <meta name="twitter:description" content="Five automation services, each documented the same way: the problem, what we propose, how it is built, what changes and the tools involved." />
+  <meta name="twitter:title" content="AI automation services: agents, n8n workflows, leads, CRM" />
+  <meta name="twitter:description" content="Five AI automation services, each documented the same way: the problem, how the build works, the systems it connects and the limits. n8n, Make, HubSpot and API work." />
   <meta name="twitter:image" content="https://elitebotstudios.me/assets/social-preview.png" />
   <meta name="twitter:image:alt" content="Elite Bot Studios | AI automation agency" />
 
@@ -30,9 +31,13 @@
   <meta name="theme-color" content="#F2EEE4" />
   <meta name="ebs-build" content="2026.08.22" />
 
+  <link rel="alternate" type="text/plain" href="https://elitebotstudios.me/llms.txt" title="Machine-readable site summary" />
+  <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+
   <link rel="preload" href="/assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/site.css?v=71d30707" as="style" />
-  <link rel="stylesheet" href="/assets/site.css?v=71d30707" />
+  <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/site.css?v=f9e13adb" as="style" />
+  <link rel="stylesheet" href="/assets/site.css?v=f9e13adb" />
   
   <script type="application/ld+json">
 {
@@ -44,41 +49,356 @@
       "name": "Elite Bot Studios",
       "url": "https://elitebotstudios.me/",
       "email": "contact@elitebotstudios.me",
-      "logo": "https://elitebotstudios.me/assets/logo-512.png",
-      "description": "Elite Bot Studios is an automation studio building AI agents, workflow automation, lead management, support automation and CRM integrations for small and mid-sized businesses.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://elitebotstudios.me/assets/logo-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "description": "Elite Bot Studios is an independent automation studio. It builds AI agents, workflow automation, lead management, customer support automation and CRM integrations for small and mid-sized businesses.",
+      "slogan": "Automation built to order, handed over in accounts you own.",
       "areaServed": [
-        { "@type": "Country", "name": "United States" },
-        { "@type": "Country", "name": "United Kingdom" },
-        { "@type": "Country", "name": "Australia" },
-        { "@type": "Country", "name": "Germany" }
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
       ],
       "knowsAbout": [
-        "AI agent development", "workflow automation", "n8n", "Make", "lead qualification",
-        "CRM integration", "HubSpot", "customer support automation", "API integration"
-      ]
+        "AI agent development",
+        "workflow automation",
+        "n8n",
+        "Make",
+        "lead qualification",
+        "lead scoring",
+        "CRM integration",
+        "HubSpot",
+        "customer support automation",
+        "API integration",
+        "human in the loop approval"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "business enquiries",
+          "email": "contact@elitebotstudios.me",
+          "availableLanguage": [
+            "en"
+          ]
+        }
+      ],
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Automation services",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://elitebotstudios.me/services.html#agents",
+              "name": "AI agent development"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://elitebotstudios.me/services.html#workflows",
+              "name": "Business workflow automation"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://elitebotstudios.me/services.html#leads",
+              "name": "Lead management automation"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://elitebotstudios.me/services.html#support",
+              "name": "AI customer support"
+            }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "@id": "https://elitebotstudios.me/services.html#integrations",
+              "name": "CRM and business integrations"
+            }
+          }
+        ]
+      }
     },
     {
       "@type": "WebSite",
       "@id": "https://elitebotstudios.me/#website",
       "url": "https://elitebotstudios.me/",
       "name": "Elite Bot Studios",
-      "publisher": { "@id": "https://elitebotstudios.me/#organization" },
+      "description": "An automation studio for small and mid-sized businesses: lead handling, follow-up, support replies and the data entry between the systems you already run.",
+      "publisher": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
       "inLanguage": "en"
     },
     {
-      "@type": "ProfessionalService",
-      "@id": "https://elitebotstudios.me/#service",
-      "name": "Elite Bot Studios",
-      "description": "AI automation agency: AI agents, business workflow automation, lead management, AI customer support and CRM integrations.",
-      "url": "https://elitebotstudios.me/",
-      "email": "contact@elitebotstudios.me",
-      "areaServed": ["US", "GB", "AU", "DE"],
-      "serviceType": [
-        "AI agent development",
-        "Business workflow automation",
-        "Lead management automation",
-        "AI customer support",
-        "CRM and business integrations"
+      "@type": "Service",
+      "@id": "https://elitebotstudios.me/services.html#agents",
+      "name": "AI agent development",
+      "description": "Scoped AI agents with defined tools, decision boundaries and an escalation path to a person.",
+      "serviceType": "AI agent development",
+      "url": "https://elitebotstudios.me/services.html#agents",
+      "provider": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
+      ],
+      "audience": {
+        "@type": "BusinessAudience",
+        "name": "Small and mid-sized businesses, marketing agencies and lead generation teams"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://elitebotstudios.me/services.html#workflows",
+      "name": "Business workflow automation",
+      "description": "Multi-step processes between existing apps, rebuilt with explicit branches, retries, idempotency and alerting.",
+      "serviceType": "Business workflow automation",
+      "url": "https://elitebotstudios.me/services.html#workflows",
+      "provider": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
+      ],
+      "audience": {
+        "@type": "BusinessAudience",
+        "name": "Small and mid-sized businesses, marketing agencies and lead generation teams"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://elitebotstudios.me/services.html#leads",
+      "name": "Lead management automation",
+      "description": "Capture, enrichment, scoring, routing and scheduled follow-up, with the scoring weights published.",
+      "serviceType": "Lead management automation",
+      "url": "https://elitebotstudios.me/services.html#leads",
+      "provider": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
+      ],
+      "audience": {
+        "@type": "BusinessAudience",
+        "name": "Small and mid-sized businesses, marketing agencies and lead generation teams"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://elitebotstudios.me/services.html#support",
+      "name": "AI customer support",
+      "description": "Classification, documentation-grounded reply drafting, confidence thresholds and handover to a person.",
+      "serviceType": "AI customer support",
+      "url": "https://elitebotstudios.me/services.html#support",
+      "provider": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
+      ],
+      "audience": {
+        "@type": "BusinessAudience",
+        "name": "Small and mid-sized businesses, marketing agencies and lead generation teams"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://elitebotstudios.me/services.html#integrations",
+      "name": "CRM and business integrations",
+      "description": "One owning system per record, deduplication, conflict rules and API work between CRM, inbox, accounting and sheets.",
+      "serviceType": "CRM and business integrations",
+      "url": "https://elitebotstudios.me/services.html#integrations",
+      "provider": {
+        "@id": "https://elitebotstudios.me/#organization"
+      },
+      "areaServed": [
+        {
+          "@type": "Country",
+          "name": "United States"
+        },
+        {
+          "@type": "Country",
+          "name": "United Kingdom"
+        },
+        {
+          "@type": "Country",
+          "name": "Australia"
+        },
+        {
+          "@type": "Country",
+          "name": "Germany"
+        }
+      ],
+      "audience": {
+        "@type": "BusinessAudience",
+        "name": "Small and mid-sized businesses, marketing agencies and lead generation teams"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://elitebotstudios.me/services.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://elitebotstudios.me/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Services",
+          "item": "https://elitebotstudios.me/services.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": null,
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does an AI automation agency actually do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It builds the software that moves work between the systems a business already owns: taking an enquiry from a form or an inbox into the CRM, scoring it, routing it, scheduling the follow-up, drafting a support reply from your own documentation, and keeping two systems' records in agreement. Elite Bot Studios does that as a fixed scope and hands over the workflows, the documentation and the credentials at the end. What it does not do is sell a platform subscription or a monthly service you cannot inspect."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What business processes can n8n automate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "n8n is a workflow tool, so the honest answer is: anything you can describe as steps with a trigger, where the steps are deterministic. In practice that means intake pipelines (form, enrichment, deduplication, scoring, routing), recurring reporting, document generation from templates, invoice and purchase-order matching between accounting and a sheet, support triage, and internal approval chains. It is a poor fit for work where every case needs judgement, for anything with a sub-second response requirement, and for a customer-facing interface of its own. <a href=\"/services.html#workflows\">How a workflow is built</a>."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does AI lead qualification work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enquiries from every channel land in one intake point, are enriched with company and source data, and are scored against criteria agreed with you before the build. The score is arithmetic over named signals, not a model's opinion, and the reason for each score is written onto the record. Routing and follow-up follow the score. We publish the five weights we use because a score nobody can inspect is a score nobody should act on; you can <a href=\"/work.html\">run that model in your browser</a> before talking to us."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between workflow automation and an AI agent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A workflow takes the same path every time it is given the same input: if this, then that, with explicit branches and a defined failure path. An agent is given a job and chooses its steps, so its value is handling cases a fixed path cannot, and its cost is that the same input may not produce the same route twice. Most business processes want the workflow. An agent is worth it where the input is unstructured and the task is research, drafting or classification, with a person approving anything that leaves the building."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does human approval work inside an automated workflow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Approval is a step in the workflow, not a policy in a document. Where it sits is agreed per process: before anything is sent to a customer, or only above a value or risk threshold. The approver is named, the request arrives where they already work, and the decision is logged against the record. If nobody approves, the action does not happen and the item stays visibly waiting, because automation must never quietly proceed because a person was away."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do you need from us before a build starts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Four things: the process written as it runs today, including the workarounds; access to the tools involved, in a test account where one exists; a named person who can answer questions about the process during the build; and a sample of real cases, including the awkward ones. The first two are the ones that stall projects, and without access to a sandbox a build cannot start, however clear the description."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is an automation project priced?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Per scope, after the process is written down and the branches are known. The proposal states what is built, what stays manual, how failures are handled and one fixed price for that scope, so a change of scope is a conversation rather than a surprise invoice. There is no published rate card because the scope is what decides the work."
+          }
+        }
       ]
     }
   ]
@@ -108,7 +428,7 @@
   <main id="main">
 
     <div class="sheet-head">
-      <p class="kicker">Services <span class="sep">·</span> five, and no others</p>
+      <p class="kicker">AI automation services <span class="sep">·</span> five, and no others</p>
       <h1 class="display">What we build, and what a build actually <em>involves</em>.</h1>
       <p class="lede">Each service below is written the same way: the problem we find it solving, what we propose, how
         the automation is put together, what usually changes once it runs, and the tools involved. Where something is
@@ -140,7 +460,7 @@
           <h2 class="svc-title">AI agent development</h2>
           <p class="svc-lede">Scoped agents that do one job with defined tools and limits. Not a product, and we do
             not sell it as one.</p>
-          <dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>Answering one customer question can mean five tabs: the CRM for the account, a shared drive for the contract, email for the latest thread, a sheet for pricing, and a chat for status. The information exists. Assembling it is the work.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>An agent given one defined job, access to the sources that job needs, and explicit limits on what it may do without a person. It gathers context, drafts or decides, and logs why.</dd></div><div class="svc-row"><dt>How it works</dt><dd>The job is written down first. Sources are connected with the narrowest access that works, read-only where read-only is enough. Escalation rules are agreed before the build, so "when it is unsure" has a defined answer. Every run is logged: input, sources used, output, and whether a person approved it.</dd></div><div class="svc-row"><dt>What changes</dt><dd>Research and first drafts stop occupying the working day. Answers cite the document they came from instead of sounding confident. A record exists of what the agent decided, and why.</dd></div><div class="svc-row"><dt>Tools</dt><dd>OpenAI or Anthropic API · n8n · HubSpot · Google Drive · Notion · Slack · internal APIs</dd></div></dl>
+          <dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>Answering one customer question can mean five tabs: the CRM for the account, a shared drive for the contract, email for the latest thread, a sheet for pricing, and a chat for status. The information exists. Assembling it is the work.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>An agent given one defined job, access to the sources that job needs, and explicit limits on what it may do without a person. It gathers context, drafts or decides, and logs why.</dd></div><div class="svc-row"><dt>How it works</dt><dd>The job is written down first. Sources are connected with the narrowest access that works, read-only where read-only is enough. Escalation rules are agreed before the build, so "when it is unsure" has a defined answer. Every run is logged: input, sources used, output, and whether a person approved it.</dd></div><div class="svc-row"><dt>What changes</dt><dd>Research and first drafts stop occupying the working day. Answers cite the document they came from instead of sounding confident. A record exists of what the agent decided, and why.</dd></div><div class="svc-row"><dt>Tools</dt><dd>OpenAI or Anthropic API · n8n · HubSpot · Google Drive · Notion · Slack · internal APIs</dd></div><div class="svc-row"><dt>Related</dt><dd>Used most by <a href="/solutions.html#agencies">marketing agencies</a> and <a href="/solutions.html#support">support teams</a> · see the <a href="/work.html">the working demonstration</a></dd></div></dl>
         </div>
         <div>
           
@@ -265,7 +585,7 @@
         </figure>
       <div class="split split--even" style="margin-top:32px">
         <div><dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>A process that takes six manual steps across four apps, where step four is skipped whenever the person who owns it is away. Nobody designed it. It accumulated.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>The process is mapped step by step, then rebuilt in n8n or Make with explicit branches, retries, and a named person notified when something needs a human.</dd></div></dl></div>
-        <div><dl class="svc-rows"><div class="svc-row"><dt>What changes</dt><dd>Hours returned each week, measured against the process you started with. The same result whether one person is present or ten. Errors surface when they happen, not at month end.</dd></div><div class="svc-row"><dt>Tools</dt><dd>n8n · Make · webhooks · REST and GraphQL APIs · Google Workspace · Slack · Airtable</dd></div></dl></div>
+        <div><dl class="svc-rows"><div class="svc-row"><dt>What changes</dt><dd>Hours returned each week, measured against the process you started with. The same result whether one person is present or ten. Errors surface when they happen, not at month end.</dd></div><div class="svc-row"><dt>Tools</dt><dd>n8n · Make · webhooks · REST and GraphQL APIs · Google Workspace · Slack · Airtable</dd></div><div class="svc-row"><dt>Related</dt><dd>Underpins <a href="/solutions.html#agencies">agency onboarding</a> and <a href="/solutions.html#operations">small business operations</a> · <a href="/work.html#spec-automated-follow-up">follow-up specification</a></dd></div></dl></div>
       </div>
     </section>
     <section class="svc" id="leads">
@@ -291,7 +611,7 @@
       <div class="split split--even" style="margin-top:34px">
         <div>
           <dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>Enquiries arrive through a form, a direct message, an email and a phone call. One is answered in ten minutes, another in two days, a third never. At the top the pipeline looks healthy. At the bottom it leaks.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>Every enquiry lands in one place, is enriched and scored against criteria that predict a good customer rather than a completed form, and is routed with a follow-up schedule that runs whether or not anyone remembers.</dd></div></dl>
-          <dl class="svc-rows"><div class="svc-row"><dt>How it works</dt><dd>Capture from every channel into a single intake point. Automatic enrichment: company, source, size. Scoring against agreed criteria with the reason recorded on the record. Routing to an owner, a CRM stage and a follow-up sequence. Human handoff the moment the system is uncertain.</dd></div><div class="svc-row"><dt>What changes</dt><dd>First reply measured in minutes rather than days. Sales attention spent on the leads that are worth it. The third and fourth follow-up actually happen.</dd></div><div class="svc-row"><dt>Tools</dt><dd>HubSpot · Pipedrive · Google Sheets · Gmail and Outlook · Twilio · web forms</dd></div></dl>
+          <dl class="svc-rows"><div class="svc-row"><dt>How it works</dt><dd>Capture from every channel into a single intake point. Automatic enrichment: company, source, size. Scoring against agreed criteria with the reason recorded on the record. Routing to an owner, a CRM stage and a follow-up sequence. Human handoff the moment the system is uncertain.</dd></div><div class="svc-row"><dt>What changes</dt><dd>First reply measured in minutes rather than days. Sales attention spent on the leads that are worth it. The third and fourth follow-up actually happen.</dd></div><div class="svc-row"><dt>Tools</dt><dd>HubSpot · Pipedrive · Google Sheets · Gmail and Outlook · Twilio · web forms</dd></div><div class="svc-row"><dt>Related</dt><dd>Written for <a href="/solutions.html#real-estate">real estate</a> and <a href="/solutions.html#lead-generation">lead generation</a> teams · <a href="/work.html#spec-crm-lead-management">CRM lead specification</a></dd></div></dl>
         </div>
         <div>
           <p class="stack-head">Fig. 05 · the scoring model, in full</p>
@@ -373,7 +693,7 @@
           <h2 class="svc-title">AI customer support</h2>
           <p class="svc-lede">Classification, documentation-grounded replies, and a clean handoff to a person. We do
             not claim an untested support bot is ready to switch on.</p>
-          <dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>The support inbox grows with the customer base, so the answer to volume is always another hire, and customers still wait overnight for an answer you have given a hundred times.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>Inbound messages are classified, answered from your own documentation where the answer is clear, and escalated with the full history where it is not. A person stays in charge of anything that carries risk.</dd></div><div class="svc-row"><dt>What changes</dt><dd>A first response within minutes, including outside office hours. The team spends the day on conversations that need judgement. An increase in volume does not automatically mean another hire.</dd></div><div class="svc-row"><dt>Tools</dt><dd>Gmail and Outlook · Zendesk · helpdesk APIs · help-centre content · Slack · CRM records</dd></div></dl>
+          <dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>The support inbox grows with the customer base, so the answer to volume is always another hire, and customers still wait overnight for an answer you have given a hundred times.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>Inbound messages are classified, answered from your own documentation where the answer is clear, and escalated with the full history where it is not. A person stays in charge of anything that carries risk.</dd></div><div class="svc-row"><dt>What changes</dt><dd>A first response within minutes, including outside office hours. The team spends the day on conversations that need judgement. An increase in volume does not automatically mean another hire.</dd></div><div class="svc-row"><dt>Tools</dt><dd>Gmail and Outlook · Zendesk · helpdesk APIs · help-centre content · Slack · CRM records</dd></div><div class="svc-row"><dt>Related</dt><dd>Built for <a href="/solutions.html#support">support desks</a> and <a href="/solutions.html#operations">operations teams</a> · <a href="/work.html#spec-support-triage-assistant">triage specification</a></dd></div></dl>
         </div>
       </div>
     </section>
@@ -428,7 +748,7 @@
           
         </figure></div>
       <div class="split split--even" style="margin-top:30px">
-        <div><dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>The CRM says one thing, the spreadsheet another, and the invoice a third. Every report starts with an argument about which number is correct.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>For each kind of record, one system is chosen as the owner. Everything else reads from it or writes through it, and every change is logged.</dd></div><div class="svc-row"><dt>How it works</dt><dd>We audit where each record is created today and who believes they own it. One system of record is agreed per entity. Sync is bidirectional only where it must be, with conflict rules defined in advance. Deduplication and validation run on write, not in a monthly cleanup.</dd></div><div class="svc-row"><dt>Tools</dt><dd>HubSpot · Google Sheets · Gmail · Airtable · Stripe · Xero and QuickBooks · custom APIs</dd></div></dl></div>
+        <div><dl class="svc-rows"><div class="svc-row"><dt>The problem</dt><dd>The CRM says one thing, the spreadsheet another, and the invoice a third. Every report starts with an argument about which number is correct.</dd></div><div class="svc-row"><dt>What we propose</dt><dd>For each kind of record, one system is chosen as the owner. Everything else reads from it or writes through it, and every change is logged.</dd></div><div class="svc-row"><dt>How it works</dt><dd>We audit where each record is created today and who believes they own it. One system of record is agreed per entity. Sync is bidirectional only where it must be, with conflict rules defined in advance. Deduplication and validation run on write, not in a monthly cleanup.</dd></div><div class="svc-row"><dt>Tools</dt><dd>HubSpot · Google Sheets · Gmail · Airtable · Stripe · Xero and QuickBooks · custom APIs</dd></div><div class="svc-row"><dt>Related</dt><dd>Usually scoped with <a href="/services.html#leads">lead management</a> · <a href="/solutions.html#real-estate">real estate</a> and <a href="/solutions.html#operations">operations</a> · <a href="/work.html#spec-invoice-reconciliation">reconciliation specification</a></dd></div></dl></div>
         <div>
           <p class="stack-head">Fig. 07 · who owns which record</p>
           <div class="table-wrap">
@@ -445,10 +765,20 @@
         </div>
       </div>
     </section>
+      <div class="sect" id="questions">
+        <div class="rail">
+          <span class="rail-num">07</span>
+          <p class="rail-note">Questions about how a build actually works.</p>
+        </div>
+        <div>
+          <h2 class="h2" style="margin-bottom:26px">Questions about how a build actually works.</h2>
+          <div class="faq"><details><summary>What does an AI automation agency actually do?</summary><div class="faq-body">It builds the software that moves work between the systems a business already owns: taking an enquiry from a form or an inbox into the CRM, scoring it, routing it, scheduling the follow-up, drafting a support reply from your own documentation, and keeping two systems' records in agreement. Elite Bot Studios does that as a fixed scope and hands over the workflows, the documentation and the credentials at the end. What it does not do is sell a platform subscription or a monthly service you cannot inspect.</div></details><details><summary>What business processes can n8n automate?</summary><div class="faq-body">n8n is a workflow tool, so the honest answer is: anything you can describe as steps with a trigger, where the steps are deterministic. In practice that means intake pipelines (form, enrichment, deduplication, scoring, routing), recurring reporting, document generation from templates, invoice and purchase-order matching between accounting and a sheet, support triage, and internal approval chains. It is a poor fit for work where every case needs judgement, for anything with a sub-second response requirement, and for a customer-facing interface of its own. <a href="/services.html#workflows">How a workflow is built</a>.</div></details><details><summary>How does AI lead qualification work?</summary><div class="faq-body">Enquiries from every channel land in one intake point, are enriched with company and source data, and are scored against criteria agreed with you before the build. The score is arithmetic over named signals, not a model's opinion, and the reason for each score is written onto the record. Routing and follow-up follow the score. We publish the five weights we use because a score nobody can inspect is a score nobody should act on; you can <a href="/work.html">run that model in your browser</a> before talking to us.</div></details><details><summary>What is the difference between workflow automation and an AI agent?</summary><div class="faq-body">A workflow takes the same path every time it is given the same input: if this, then that, with explicit branches and a defined failure path. An agent is given a job and chooses its steps, so its value is handling cases a fixed path cannot, and its cost is that the same input may not produce the same route twice. Most business processes want the workflow. An agent is worth it where the input is unstructured and the task is research, drafting or classification, with a person approving anything that leaves the building.</div></details><details><summary>How does human approval work inside an automated workflow?</summary><div class="faq-body">Approval is a step in the workflow, not a policy in a document. Where it sits is agreed per process: before anything is sent to a customer, or only above a value or risk threshold. The approver is named, the request arrives where they already work, and the decision is logged against the record. If nobody approves, the action does not happen and the item stays visibly waiting, because automation must never quietly proceed because a person was away.</div></details><details><summary>What do you need from us before a build starts?</summary><div class="faq-body">Four things: the process written as it runs today, including the workarounds; access to the tools involved, in a test account where one exists; a named person who can answer questions about the process during the build; and a sample of real cases, including the awkward ones. The first two are the ones that stall projects, and without access to a sandbox a build cannot start, however clear the description.</div></details><details><summary>How is an automation project priced?</summary><div class="faq-body">Per scope, after the process is written down and the branches are known. The proposal states what is built, what stays manual, how failures are handled and one fixed price for that scope, so a change of scope is a conversation rather than a surprise invoice. There is no published rate card because the scope is what decides the work.</div></details></div>
+        </div>
+      </div>
     <section class="plate-ink close-plate">
       <div class="sect">
         <div class="rail">
-          <span class="rail-num">06 · Next</span>
+          <span class="rail-num">08 · Next</span>
           <p class="rail-note">A written reply, usually within one working day. No sequence, no newsletter.</p>
         </div>
         <div class="close-inner">
@@ -486,7 +816,7 @@
       <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/contact.html">Contact</a></nav>
     </div>
   </footer>
-  <script src="/assets/site.js?v=be78b136" defer></script>
+  <script src="/assets/site.js?v=a2c23441" defer></script>
   <script>
   /* Google Analytics 4: measurement ID preserved from the previous build
      (G-HLQ4G5HBMZ). Loading is deferred until the page is idle or the visitor

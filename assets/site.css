@@ -1255,6 +1255,14 @@ code {
 .index-strip .index a { color: var(--ink); }
 .index-strip .index a:hover { color: var(--gold-deep); }
 
+/* -------------------------------------------- 22b. anchored targets -------- */
+/* Deep links (a footer entry, a cross-link from a service) land the section just
+   below the sticky header instead of underneath it. No visual change anywhere
+   else. */
+section[id], .sector[id], tr[id], [id^="spec-"], #questions, #where-we-work {
+  scroll-margin-top: 84px;
+}
+
 /* ---------------------------------------------------------- 23. print -- */
 @media print {
   @page { margin: 16mm 14mm; }

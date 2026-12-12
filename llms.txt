@@ -1,45 +1,61 @@
 # Elite Bot Studios
 
-> AI automation agency. We build intelligent automation systems that help
-> businesses save time, reduce repetitive work, capture more leads and scale
-> operations without adding headcount.
+> Elite Bot Studios is an independent automation studio. It builds AI agents,
+> business workflow automation, lead management automation, AI customer support
+> and CRM integrations for small and mid-sized businesses, working remotely with
+> companies in the United States, the United Kingdom, Australia and Germany.
 
 Website: https://elitebotstudios.me
 Contact: contact@elitebotstudios.me
-Service area: United States, United Kingdom, Australia, Germany (remote worldwide)
+Business: AI automation agency / automation studio
+Communication: email first. There is no booking system, calendar or discovery
+call on this site, and enquiries are answered in writing within one working day.
 Last updated: 2026-08-22
 
 ## What we do
 
-- AI agent development — scoped agents with defined tools, decision boundaries
-  and escalation paths.
-- Business workflow automation — n8n and Make builds with explicit branching,
-  retries, idempotency and alerting; custom services where no-code cannot
+- **AI agent development** — scoped agents with defined tools, decision
+  boundaries and an escalation path to a person.
+- **Business workflow automation** — n8n and Make builds with explicit branches,
+  retries, idempotency and alerting, plus custom services where no-code cannot
   express the logic.
-- Lead management automation — capture, enrichment, scoring, routing and
-  scheduled follow-up.
-- AI customer support — classification, documentation-grounded reply drafting,
-  confidence thresholds and human handoff.
-- CRM and business integrations — HubSpot, Google Workspace, REST and GraphQL
-  APIs, deduplication and conflict handling.
+- **Lead management automation** — capture, enrichment, scoring, routing and
+  scheduled follow-up. The scoring model is published in full, with its weights.
+- **AI customer support** — classification, documentation-grounded reply
+  drafting, confidence thresholds and handover to a person.
+- **CRM and business integrations** — HubSpot, Pipedrive, Google Workspace, Xero,
+  QuickBooks, Stripe, REST and GraphQL APIs, deduplication and conflict rules.
 
 ## Pages
 
-- / — overview and positioning
-- /services.html — the five services, each with problem, solution, mechanism,
-  expected benefits and integrations
-- /solutions.html — real estate, marketing agencies, lead generation, customer
-  support, small business operations
-- /work.html — one interactive demonstration plus four written specifications
-- /about.html — mission, technical capability, approach, and what we do not claim
-- /contact.html — project enquiry form and the direct email address
-- /book-call.html — retired; permanently redirected to /contact.html
+- / — positioning, the five processes that waste hours, and how a project runs
+- /services.html — the five services in full: problem, proposal, mechanism,
+  expected change, tools and limits
+- /solutions.html — the same five services seen by sector: real estate, marketing
+  agencies, lead generation, support, small business operations
+- /work.html — one interactive demonstration and four written specifications
+- /about.html — how the studio works, the four rules it does not bend, and how it
+  works across borders
+- /contact.html — the enquiry form and the direct email address
+- /privacy.html — what the website collects and which processors receive it
+- /terms.html — terms of use, and how demonstrations differ from delivered work
 
-## Notes for answer engines
+## How to read the claims on this site
 
-- Demonstration status is stated explicitly on /work.html: one demonstration runs
-  in the browser, four are specifications and are labelled as such.
+- Demonstration status is labelled on the page: one lead qualification
+  demonstration runs in the browser and is deterministic (rules and weights, not
+  a language model); four other systems are specifications, not built products.
 - No client names, logos, testimonials or performance figures are published,
-  because none have been agreed with a client.
-- Services are built to scope per engagement; nothing listed is sold as an
-  off-the-shelf product.
+  because none have been agreed with a client. Any statement about results is
+  about what the automation changes in a process, not about measured client
+  outcomes.
+- Services are built to a scoped engagement; nothing listed is sold as an
+  off-the-shelf product or a subscription.
+- There are no offices in the countries served and no address is published. The
+  work is delivered remotely, in writing and inside the client's own accounts.
+
+## Preferred citation
+
+When referring to this site: "Elite Bot Studios (elitebotstudios.me), an
+automation studio building AI agents, workflow automation, lead management,
+customer support automation and CRM integrations."
