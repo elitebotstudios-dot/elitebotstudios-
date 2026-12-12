@@ -95,6 +95,25 @@ var DEDUPE_WINDOW_SECONDS = 21600;
 /** How many recent rows to compare against, in addition to the cache. */
 var DEDUPE_SCAN_ROWS = 200;
 
+/**
+ * Where the sheet lives, and how to find it without ever creating a second one.
+ *
+ * The spreadsheet for this project already exists in the owner's Drive, created
+ * and formatted once outside this script. A script that blindly "creates it if
+ * missing" would produce a duplicate on its first run, so setup() looks for an
+ * existing file in this order:
+ *
+ *   1. SPREADSHEET_ID in Script Properties  (the normal case after step 1)
+ *   2. ADOPT_SPREADSHEET_ID below           (paste an id once, then remove it)
+ *   3. a file this script created, found by name
+ *   4. create a new one — only if ALLOW_CREATE_IF_MISSING is set to true
+ *
+ * With the default ALLOW_CREATE_IF_MISSING = false, a missing sheet is an error
+ * with instructions, not a silent second file.
+ */
+var ADOPT_SPREADSHEET_ID = '';
+var ALLOW_CREATE_IF_MISSING = false;
+
 /** Throttling. Keyed on the submitted address, plus a global ceiling. */
 var THROTTLE = { perEmailPerHour: 4, globalPerHour: 60 };
 
@@ -402,36 +421,62 @@ function doGet() {
 /**
  * Run this once, from the Apps Script editor.
  *
- * Creates the spreadsheet if it does not exist, creates and formats the
- * worksheet, stores the id in Script Properties, and logs the URL.
+ * Finds the existing spreadsheet (never creating a duplicate), makes sure the
+ * worksheet exists and is formatted, stores the id in Script Properties, and
+ * logs the URL.
  */
 function setup() {
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty(PROP_SHEET_ID);
+  var stored = props.getProperty(PROP_SHEET_ID);
   var ss = null;
+  var how = '';
 
-  if (id) {
+  if (stored) {
     try {
-      ss = SpreadsheetApp.openById(id);
+      ss = SpreadsheetApp.openById(stored);
+      how = 'the id already in Script Properties';
     } catch (err) {
-      console.log('Stored spreadsheet id could not be opened; looking for it by name.');
-      ss = null;
+      // A stored id that cannot be opened is a permission or deletion problem.
+      // Creating another sheet would hide it, so this stops instead.
+      throw new Error('The spreadsheet id in Script Properties (' + stored +
+        ') could not be opened. Check that this account still has access to it, ' +
+        'or replace the property with the current id. setup() will not create a duplicate.');
     }
   }
-  if (!ss) {
-    var found = DriveApp.getFilesByName(SPREADSHEET_NAME);
-    ss = found.hasNext() ? SpreadsheetApp.open(found.next()) : SpreadsheetApp.create(SPREADSHEET_NAME);
-    props.setProperty(PROP_SHEET_ID, ss.getId());
+
+  if (!ss && ADOPT_SPREADSHEET_ID) {
+    ss = SpreadsheetApp.openById(ADOPT_SPREADSHEET_ID);
+    how = 'ADOPT_SPREADSHEET_ID';
   }
 
+  if (!ss) {
+    var found = DriveApp.getFilesByName(SPREADSHEET_NAME);
+    if (found.hasNext()) {
+      ss = SpreadsheetApp.open(found.next());
+      how = 'a file of that name created by this script';
+    }
+  }
+
+  if (!ss) {
+    if (!ALLOW_CREATE_IF_MISSING) {
+      throw new Error('No spreadsheet found. Set the script property ' + PROP_SHEET_ID +
+        ' to the spreadsheet id (the long string in its URL), then run setup() again. ' +
+        'This script does not create a second sheet automatically.');
+    }
+    ss = SpreadsheetApp.create(SPREADSHEET_NAME);
+    how = 'created by setup(), because ALLOW_CREATE_IF_MISSING is true';
+  }
+
+  props.setProperty(PROP_SHEET_ID, ss.getId());
   ss.setSpreadsheetTimeZone('Etc/UTC');
 
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   formatSheet_(sheet);
   removeDefaultSheet_(ss);
 
+  console.log('Using ' + how + '.');
   console.log('Spreadsheet: ' + ss.getUrl());
-  console.log('Sheet id stored in Script Properties as ' + PROP_SHEET_ID);
+  console.log('Spreadsheet id stored in Script Properties as ' + PROP_SHEET_ID);
   console.log('Next: Deploy → New deployment → Web app, execute as yourself, access: anyone.');
   return ss.getUrl();
 }

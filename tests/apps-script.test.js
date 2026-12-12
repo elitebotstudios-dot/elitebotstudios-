@@ -277,17 +277,29 @@ const VALID = {
   check(!getOut.text.includes('sheet-id-123'), 'doGet exposes no spreadsheet id');
 
   /* ---- 17. setup() ---- */
+  /* The sheet now exists in the owner's Drive, created outside the script. The
+     important behaviour is that setup() adopts it and never makes a second one. */
   env = makeEnv({ store: { props: {}, cache: {} } });
+  let setupError = null;
+  try { env.__fn('setup')(); } catch (err) { setupError = String(err.message); }
+  check(setupError !== null && /No spreadsheet found/.test(setupError),
+    'setup() refuses to create a duplicate when no sheet is configured', setupError);
+  check(/SPREADSHEET_ID/.test(setupError || '') && /second sheet/.test(setupError || ''),
+    'the refusal says how to fix it and why it stopped', setupError);
+  check(Object.keys(env.__sheet.rows).length === 0, 'the refused setup wrote no row');
+
+  /* adopting an id from Script Properties is the normal path */
+  env = makeEnv();
   const url = env.__fn('setup')();
   check(typeof url === 'string' && url.includes('docs.google.com'), 'setup returns the spreadsheet URL', String(url));
-  check(env.__store.props.SPREADSHEET_ID === 'sheet-id-123', 'setup stores the spreadsheet id in Script Properties');
+  check(env.__store.props.SPREADSHEET_ID === 'sheet-id-123', 'setup keeps the spreadsheet id in Script Properties');
   check(env.__spreadsheet.timeZone === 'Etc/UTC', 'setup pins the spreadsheet to UTC');
   check(env.__sheet.frozen === 1, 'the header row is frozen');
   check(Array.isArray(env.__sheet.header) && env.__sheet.header[0] === 'Submission Date (UTC)',
     'the header row is written', JSON.stringify(env.__sheet.header));
   check(env.__sheet.header.length === 11, 'eleven headers', String(env.__sheet.header.length));
   check(env.__sheet.filter === true, 'a filter is created on the header row');
-  check(env.__sheet.widths[8] === 460, 'thedescription column is wide', String(env.__sheet.widths[8]));
+  check(env.__sheet.widths[8] === 460, 'the description column is wide', String(env.__sheet.widths[8]));
   check(env.__sheet.numberFormats.some(f => f[4] === 'yyyy-mm-dd hh:mm:ss'), 'the timestamp column has a date format');
   check(env.__sheet.numberFormats.some(f => f[4] === '@'), 'the other columns are forced to plain text');
   check(Array.isArray(env.__sheet.conditionalRules) && env.__sheet.conditionalRules.length === 5,
@@ -298,6 +310,27 @@ const VALID = {
   const idAfterFirst = env.__store.props.SPREADSHEET_ID;
   env.__fn('setup')();
   check(env.__store.props.SPREADSHEET_ID === idAfterFirst, 'running setup again reuses the same spreadsheet');
+
+  /* adopting an id pasted into ADOPT_SPREADSHEET_ID, then leaving it in place */
+  env = makeEnv({ store: { props: {}, cache: {} } });
+  env.__fn("ADOPT_SPREADSHEET_ID = 'sheet-id-123'");
+  env.__fn('setup')();
+  check(env.__store.props.SPREADSHEET_ID === 'sheet-id-123',
+    'an id pasted into ADOPT_SPREADSHEET_ID is adopted and then remembered');
+
+  /* a stored id that cannot be opened stops rather than creating a duplicate */
+  env = makeEnv({ openByIdThrows: true });
+  let storedError = null;
+  try { env.__fn('setup')(); } catch (err) { storedError = String(err.message); }
+  check(storedError !== null && /could not be opened/.test(storedError),
+    'a stored id that cannot be opened stops setup with the reason', storedError);
+
+  /* creation is possible, but only when explicitly allowed */
+  env = makeEnv({ store: { props: {}, cache: {} } });
+  env.__fn('ALLOW_CREATE_IF_MISSING = true');
+  env.__fn('setup')();
+  check(env.__store.props.SPREADSHEET_ID === 'sheet-id-123',
+    'creation happens only when ALLOW_CREATE_IF_MISSING is set');
 
   /* ---- 18. columns are exactly the eleven the owner asked for ---- */
   const headers = env.__sheet.header;

@@ -56,8 +56,18 @@ submission counts as delivered only when the body says `stored: true`.
 
 ## 2. The spreadsheet
 
-Name: `Elite Bot Studios | Client Inquiries`. Created by `setup()` in your own
-Drive, if it does not already exist. One worksheet, `Inquiries`, eleven columns:
+**This exists already.** It was created through the authorized Google Sheets
+connection, in the owner's account, and is fully formatted:
+
+- Name: `Elite Bot Studios | Client Inquiries`
+- ID: `11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE`
+- URL: <https://docs.google.com/spreadsheets/d/11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE/edit>
+- Owner: `elitebotstudios@gmail.com`
+
+`setup()` therefore **adopts** it; it does not create a second one. See the
+adoption rules at the top of `Code.gs`.
+
+One worksheet, `Inquiries`, eleven columns:
 
 | # | Column | Notes |
 |---|---|---|
@@ -88,6 +98,11 @@ You need a Google account. Use the account that should own the leads. Never send
 your Google password or any OAuth token to anyone, including me; the steps below
 never require it.
 
+### Step 0 — the spreadsheet already exists
+
+Do not create it again. You need two things from it: the ID above (for step 3)
+and the URL (to look at the leads).
+
 ### Step 1 — create the Apps Script project
 
 1. Go to <https://script.google.com/home> and sign in with the account that
@@ -115,27 +130,30 @@ means the script runs as you, so visitors never see or need a Google account;
 `access: ANYONE_ANONYMOUS` means the form can reach it without a login. Both are
 needed for a public form and neither grants read access to the sheet.
 
-### Step 3 — run `setup()`
+### Step 3 — tell the script which spreadsheet to use, then run `setup()`
 
-1. In the editor's function dropdown (next to **Debug**), choose `setup`.
-2. Click **Run**.
-3. Google shows **Authorization required**. Click **Review permissions**, pick
-   the account, then **Advanced → Go to Elite Bot Studios — Lead Capture (unsafe)**.
-   The "(unsafe)" wording is normal for a personal script Google has not reviewed.
-4. Grant the two scopes it asks for: see, edit, create and delete your Google
-   Sheets spreadsheets, and see, edit, create and delete *specific* files this
-   app has created in Drive. Neither is account-wide access to your Drive.
+1. In the Apps Script editor, open **Project Settings** (the gear) and scroll to
+   **Script Properties**.
+2. **Add script property**: name `SPREADSHEET_ID`, value
+   `11bKrhIwTfYm-ajrozkYk72mjvowefRcXQyvFL70P6RE`. Save.
+3. In the editor's function dropdown choose **`setup`** and click **Run**.
+4. Google asks for authorisation: **Review permissions** → choose the account →
+   **Advanced** → **Go to Elite Bot Studios — Lead Capture (unsafe)**. The
+   "(unsafe)" wording is routine for a personal script Google has not reviewed.
+5. Approve the two scopes it lists: Sheets, and Drive access limited to files
+   this app creates.
 
-`setup()` then does five things: creates the spreadsheet if it is missing,
-creates and formats the `Inquiries` worksheet, stores the spreadsheet id in
-**Script Properties** under `SPREADSHEET_ID`, sets the spreadsheet time zone to
-UTC, and writes the spreadsheet URL into the execution log.
+`setup()` then confirms it can open that spreadsheet, creates the `Inquiries`
+worksheet only if the tab is somehow missing, re-applies the formatting (safe to
+repeat), pins the time zone to UTC, and logs which spreadsheet it used and its
+URL.
 
-Open **Execution log** at the bottom of the editor and copy the URL. That is your
-sheet. Open it once and check the header row looks right.
-
-Re-running `setup()` is safe: it reuses the existing file and re-applies the
-formatting.
+**It will not create a duplicate.** If `SPREADSHEET_ID` is absent and no file of
+that name was created by the script, `setup()` stops with an error telling you to
+set the property. Creating a second sheet silently is exactly the failure this
+guard exists to prevent. (`ADOPT_SPREADSHEET_ID` and `ALLOW_CREATE_IF_MISSING` at
+the top of `Code.gs` are the escape hatches; leave both alone unless you mean to
+use them.)
 
 ### Step 4 — deploy as a web app
 
@@ -279,6 +297,7 @@ list.
 | "not connected on this deployment" | `LEAD_ENDPOINT` is empty | Step 5 |
 | "That did not send", log says `spreadsheet_not_configured` | `setup()` has not run, or the property was deleted | Re-run `setup()` |
 | Log says `worksheet_missing` | Someone renamed the `Inquiries` tab | Rename it back, or set `SHEET_NAME` in `Code.gs` |
+| `setup()` says "No spreadsheet found" | The `SPREADSHEET_ID` script property is missing | Add it (step 3) — do not let it create a second sheet |
 | Log says `You do not have permission…` | The deploying account cannot open the sheet (wrong account, or the sheet was moved to another account's Drive) | Re-run `setup()` while signed in as the owner |
 | Every submission says "briefly busy" | Lock contention, or the global ceiling was hit | Check the log; raise `THROTTLE.globalPerHour` if it is genuine traffic |
 | Browser console shows a CORS error | The deployment is not "Anyone", or the URL is not the `/exec` one | Redeploy with the right access setting, re-copy the URL |

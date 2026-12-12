@@ -100,6 +100,7 @@ function load(options) {
       error: (...a) => logs.push('ERROR ' + a.join(' ')),
     },
     SpreadsheetApp: {
+      open(file) { return spreadsheet; },
       openById() {
         if (opts.openByIdThrows) {
           throw new Error('You do not have permission to access the requested document.');
@@ -117,6 +118,8 @@ function load(options) {
       getActiveSpreadsheet: () => spreadsheet,
     },
     DriveApp: {
+      /* drive.file scope means this only ever sees files the app created, which
+         is exactly why setup() must not rely on it alone. */
       getFilesByName(name) {
         const found = opts.driveHasSheet && name === 'Elite Bot Studios | Client Inquiries';
         let served = false;
